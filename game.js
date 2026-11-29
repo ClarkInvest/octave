@@ -613,6 +613,8 @@
     A.onLeave(() => { E.expect = null; });
     window.OctaveGame = { get beat() { return run ? run.beat : null; }, get view() { return view; }, get spb() { return spb(); } }; /* pour le diagnostic et les tests */
     A.onLeave(() => { window.OctaveGame = null; });
+    /* note longue tenue : si l'entrée la « rejoue » pendant qu'elle sonne encore, ce n'est pas une fausse note */
+    const sustained = (m, b) => view.some((n) => !n.auto && n.hit && n.m === m && b >= n.t - 0.05 && b <= n.t + n.d + 0.25);
     const offInput = E.on((ev) => {
       if (ev.type === 'pedal') return;
       const el = keyEls[ev.midi]; if (el) { el.classList.toggle('on', ev.type === 'on'); if (ev.type === 'on') el.dataset.h = handFor(ev.midi); }
@@ -628,7 +630,7 @@
             run.gi++; run.pressed = new Set();
             if (run.combo % (kid ? 5 : 10) === 0) react('happy', CHEERS[Math.floor(Math.random() * CHEERS.length)]);
           }
-        } else if (!view.some((n) => n.auto && n.m === ev.midi && Math.abs(n.t - run.beat) < 1)) { run.wrong++; run.hw[handOf(ev.midi, g.notes)]++; run.combo = 0; markWeak(g.t); react('oops', kid ? 'Presque ! Regarde la touche qui brille' : null); }
+        } else if (!sustained(ev.midi, run.beat) && !view.some((n) => n.auto && n.m === ev.midi && Math.abs(n.t - run.beat) < 1)) { run.wrong++; run.hw[handOf(ev.midi, g.notes)]++; run.combo = 0; markWeak(g.t); react('oops', kid ? 'Presque ! Regarde la touche qui brille' : null); }
       } else {
         /* moment où la touche a vraiment été jouée, retard de l'entrée déduit */
         const b = run.beat - lat() / spb(), S = spb();
@@ -648,7 +650,7 @@
         const late = view.filter((n) => !n.auto && n.miss && !n.late && n.m === ev.midi && (b - n.t) * S <= WIN.late + 0.15).sort((x, y) => y.t - x.t)[0];
         if (late) { late.miss = false; late.hit = true; late.late = true; late.q = 0.4; run.missN--; run.lateN++; fx(late.m, 'En retard', 'soft'); return; }
         /* même touche qu'une note toute proche (doublon du micro, touche rejouée) : on ignore */
-        if (view.some((n) => n.m === ev.midi && Math.abs(n.t - b) * S < 0.7)) return;
+        if (view.some((n) => n.m === ev.midi && Math.abs(n.t - b) * S < 0.7) || sustained(ev.midi, b)) return;
         run.wrong++; run.hw[handOf(ev.midi, view.filter((n) => !n.auto && Math.abs(n.t - b) * S < 1))]++; run.combo = 0; markWeak(b); fx(ev.midi, 'Fausse note', 'bad');
       }
     });
