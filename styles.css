@@ -731,18 +731,6 @@ body:has(.main-game) .dj-pill{display:none}
 .game.v-score .g-kbd{margin-top:auto}
 /* ---------- mains animées ---------- */
 .hands-host{position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:4}
-.hands-svg{display:block;overflow:visible}
-.hand-shadow{filter:blur(4px)}
-.hand-shadow path{fill:rgba(12,6,24,.38);stroke:none}
-.f-body{stroke-width:1.1;stroke-opacity:.55}
-.p-body{stroke-width:1.1;stroke-opacity:.45}
-.f-shine,.f-nshine{fill:none;stroke:#FFFFFF;stroke-opacity:.16;stroke-linecap:round}
-.f-nshine{stroke-opacity:.7}
-.f-crease{fill:none;stroke-width:1.3;stroke-opacity:.55;stroke-linecap:round}
-.f-nail{stroke-width:.8;stroke-opacity:.45}
-.p-knuckles{opacity:.55}
-.p-thenar{fill:none;stroke-width:1.4;stroke-opacity:.35;stroke-linecap:round}
-.f-glow{mix-blend-mode:screen;transition:opacity .08s}
 .f-badge circle{stroke:#FFFFFF;stroke-width:2}
 .f-badge text{fill:#1B1530;font-weight:800;font-family:Inter,sans-serif}
 .game.with-hands .g-kbd{padding-bottom:98px;overflow:hidden}
@@ -752,8 +740,6 @@ body:has(.main-game) .dj-pill{display:none}
 .skin-pick{display:flex;gap:8px;justify-content:center;width:100%}
 .skin-pick button{width:30px;height:30px;border-radius:15px;border:2px solid rgba(255,255,255,.4);padding:0}
 .skin-pick button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
-.p-cuff{stroke:rgba(20,10,30,.35);stroke-width:1.2}
-.p-ribs{fill:none;stroke:rgba(255,255,255,.35);stroke-width:3;stroke-linecap:round}
 /* révisions espacées & lecture du jour */
 .rv-card{display:flex;flex-direction:column;gap:12px;margin:16px 0 0}
 .rv-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
@@ -992,3 +978,4 @@ body:has(.main-game) .dj-pill{display:none}
 @media (min-width:641px){.av-door{aspect-ratio:1.25/1}}
 .av-grid,.av-grid{grid-template-columns:repeat(5,1fr)}
 @media (max-width:640px){.av-grid{grid-template-columns:repeat(5,1fr);gap:6px}.av-board{padding:52px 8px 10px}.av-num{font-size:26px}.av-tag{font-size:8px;padding:1px 4px}}
+.hands3d{position:absolute;left:0;top:0;display:block;pointer-events:none}

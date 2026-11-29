@@ -261,8 +261,8 @@
     function setupHands() {
       const gm = document.querySelector('.game'); if (!gm) return;
       gm.classList.toggle('with-hands', !!(st.hands && window.Hands));
-      if (!st.hands || !window.Hands) { if (HD) { HD.svg.parentNode.remove(); HD = null; } return; }
-      if (!HD) { const host = document.createElement('div'); host.className = 'hands-host'; kbd.appendChild(host); HD = window.Hands.create(host, { skin: st.skin }); }
+      if (!st.hands || !window.Hands) { if (HD) { HD.dispose && HD.dispose(); HD.svg.parentNode.remove(); HD = null; } return; }
+      if (!HD) { const host = document.createElement('div'); host.className = 'hands-host'; kbd.appendChild(host); HD = window.Hands.create(host, { skin: st.skin }); const hd = HD; A.onLeave(() => { if (hd.dispose) hd.dispose(); }); }
       HD.setSkin(st.skin);
     }
     function drawHands(beat) {
