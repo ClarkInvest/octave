@@ -207,7 +207,7 @@
   /* ================= Jouer d'oreille : retrouver un air ================= */
   function Ear(param) {
     const p = A.prof(), kid = A.isKid(), DB = A.DB;
-    const pool = MU.SONGS.filter((s) => !s.perso && s.level <= 3 && s.kind !== 'exercice' && !s.lh && s.hand !== 'gauche');
+    const pool = MU.SONGS.filter((s) => !s.perso && !s.avent && s.level <= 3 && s.kind !== 'exercice' && !s.lh && s.hand !== 'gauche');
     p.ear = p.ear || {};
     let song = MU.song(param) && pool.includes(MU.song(param)) ? MU.song(param) : pool.find((s) => !p.ear[s.id]) || pool[0];
     MU.hands(song);
@@ -264,7 +264,7 @@
       S.ni++; S.tries = 0; S.hinted = false; clear();
       if (S.ni >= phrases[S.pi].length) {
         S.pi++; S.ni = 0;
-        if (S.pi >= phrases.length) { p.ear[song.id] = Date.now(); p.stats = p.stats || {}; p.stats.byEar = true; A.addCoins(p, 20); A.save(); if (window.Trophies) { window.Trophies.markDay(p); setTimeout(() => window.Trophies.check(), 800); } draw(); return; }
+        if (S.pi >= phrases.length) { p.ear[song.id] = Date.now(); p.stats = p.stats || {}; p.stats.byEar = true; A.addCoins(p, 20); A.save(); window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'ear', song: song.id } })); if (window.Trophies) { window.Trophies.markDay(p); setTimeout(() => window.Trophies.check(), 800); } draw(); return; }
         draw(T('Super ! Phrase suivante…', 'Phrase retrouvée. Suivante :'), 'happy');
         setTimeout(() => playPhrase(S.pi), 700);
         return;

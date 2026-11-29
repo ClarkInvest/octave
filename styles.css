@@ -923,3 +923,72 @@ body:has(.main-game) .dj-pill{display:none}
 .tm-bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 @media (prefers-reduced-motion:reduce){.tm-stop.now{animation:none}}
 .item.auto-src{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:10px 0 2px;padding:12px 16px;border-radius:16px;background:var(--surf)}
+/* décor enfant « Nuit de Noël » (gagné dans le calendrier de l'Avent) */
+[data-theme="noel"]{
+  --bg:#0B2A22; --surf:#12392E; --surf2:#194A3C; --line:#255A4A; --text:#FFFFFF; --muted:#BFD9CC;
+  --accent:#FF5A5A; --on-accent:#FFFFFF; --accent-text:#FF8080; --alt:#FFC23D; --kbd:#061712; --good:#FFC23D; --bad:#FF7A6B;
+  --font-display:'Bebas Neue', Impact, sans-serif; --font-body:Rubik, system-ui, sans-serif;
+  --spot1:rgba(255,90,90,.16); --spot2:rgba(255,194,61,.14);
+}
+[data-theme="noel"] body{background-image:radial-gradient(2px 2px at 10% 20%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 66% 12%,#fff8 50%,transparent 51%),radial-gradient(2px 2px at 38% 64%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 84% 76%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 22% 88%,#fff7 50%,transparent 51%);background-attachment:fixed}
+
+/* ---------- calendrier de l'Avent ---------- */
+.avent-page{--av-night:#0C1433;--av-ink:#F6F1FF;position:relative;margin-top:6px;padding:22px 18px 26px;border-radius:28px;color:var(--av-ink);
+  background:radial-gradient(120% 80% at 50% 0%,#24346B 0%,#101A42 45%,var(--av-night) 100%);overflow:hidden;isolation:isolate}
+.avent-page .h1{color:#fff;margin:0}
+.avent-page .help{color:#C9CFEA}
+.av-sky{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.av-sky i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.75;animation:avSnow linear infinite}
+@keyframes avSnow{from{translate:0 -10px}to{translate:24px 110vh}}
+@media (prefers-reduced-motion:reduce){.av-sky i{animation:none;display:none}}
+.av-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:16px}
+.av-count{font-family:var(--font-display,inherit);font-size:20px;color:#C9CFEA;white-space:nowrap}
+.av-count b{font-size:44px;line-height:1;color:#FFC23D}
+.av-board{position:relative;padding:58px 14px 16px;border-radius:22px;background:linear-gradient(180deg,#8E1B2B,#6E1322);box-shadow:inset 0 0 0 4px #E7B24C,inset 0 0 0 9px #8E1B2B,inset 0 0 0 11px rgba(231,178,76,.5),0 18px 40px rgba(0,0,0,.45)}
+.av-roof{position:absolute;left:0;right:0;top:0;height:48px;background:
+  radial-gradient(14px 10px at 8% 100%,#fff 98%,transparent),radial-gradient(18px 11px at 24% 100%,#fff 98%,transparent),radial-gradient(15px 10px at 42% 100%,#fff 98%,transparent),radial-gradient(19px 12px at 60% 100%,#fff 98%,transparent),radial-gradient(14px 10px at 78% 100%,#fff 98%,transparent),radial-gradient(17px 11px at 93% 100%,#fff 98%,transparent),
+  linear-gradient(180deg,#F4F7FF 0 34px,transparent 34px);border-radius:22px 22px 0 0;opacity:.96}
+.av-roof:after{content:"Noël 2026";position:absolute;left:50%;top:6px;translate:-50% 0;font-family:var(--font-display,inherit);font-size:24px;letter-spacing:1px;color:#8E1B2B}
+.av-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;perspective:900px}
+@media (max-width:640px){.av-grid{grid-template-columns:repeat(4,1fr);gap:8px}}
+.av-door{position:relative;aspect-ratio:1/1.08;border:0;padding:0;background:#1A0A10;border-radius:12px;cursor:pointer;font:inherit;box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
+.av-door.big{grid-column:span 2;aspect-ratio:auto}
+.av-in{position:absolute;inset:0;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 50% 40%,#3B2433,#1A0A10)}
+.av-in .av-art{display:block}
+.av-door.big .av-in .av-art{width:58px!important;height:58px!important}
+.av-leaf{position:absolute;inset:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transform-origin:left center;transition:transform .5s cubic-bezier(.3,.7,.2,1);backface-visibility:hidden;
+  background:var(--dc);color:var(--dn);box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),inset 0 -8px 0 rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.25)}
+.av-door.c0{--dc:#F4E9D2;--dn:#8E1B2B}.av-door.c1{--dc:#1F6B4A;--dn:#FFF3DA}.av-door.c2{--dc:#C8323F;--dn:#FFF3DA}.av-door.c3{--dc:#E7B24C;--dn:#5A1520}.av-door.c4{--dc:#24346B;--dn:#FFE39A}
+.av-num{font-family:var(--font-display,inherit);font-size:clamp(26px,5vw,40px);line-height:1}
+.av-door.big .av-num{font-size:clamp(34px,7vw,56px)}
+.av-tag{font-size:10px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.25)}
+.av-door.open .av-leaf{transform:rotateY(-118deg);pointer-events:none;box-shadow:none;filter:brightness(.8)}
+.av-door.opening .av-leaf{transform:rotateY(-118deg)}
+.av-door.wait .av-leaf{filter:saturate(.75) brightness(.92)}
+.av-door.today .av-leaf{box-shadow:inset 0 0 0 3px #FFE39A,0 0 0 3px #FFC23D,0 0 22px 4px rgba(255,194,61,.55)}
+@media (prefers-reduced-motion:no-preference){.av-door.today .av-leaf{animation:avWiggle 2.6s ease-in-out infinite}}
+@keyframes avWiggle{0%,86%,100%{rotate:0deg}90%{rotate:-3deg}94%{rotate:3deg}}
+.av-door.nope .av-leaf{animation:avNope .35s}
+@keyframes avNope{25%{translate:-4px 0}75%{translate:4px 0}}
+.av-badge{position:absolute;right:6px;bottom:6px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px;background:#FFC23D;color:#3A0E16}
+.av-door.pending .av-badge{background:#fff;color:#8E1B2B}
+.av-sheet{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(8,10,28,.62);backdrop-filter:blur(3px)}
+.av-sheet[hidden]{display:none}
+.av-card{width:min(420px,100%);padding:22px 20px 20px;border-radius:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;
+  background:linear-gradient(180deg,#FFF8EA,#F4E9D2);color:#2A1520;box-shadow:0 0 0 4px #E7B24C,0 24px 60px rgba(0,0,0,.5)}
+.av-card .h2{color:#8E1B2B}
+.av-card .help{color:#5B3E45}
+.av-card .btn.ghost{color:#8E1B2B;border-color:rgba(142,27,43,.35)}
+.av-card.fresh{animation:avPop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes avPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.av-cnum{font-family:var(--font-display,inherit);font-size:22px;letter-spacing:.5px;color:#C8323F}
+.av-card .av-art{display:block;margin:2px auto}
+.av-reward{font-weight:700;font-size:14px;padding:6px 12px;border-radius:99px;background:#FFE39A;color:#5A1520}
+.card.avent-home{display:flex;flex-direction:row;align-items:center;gap:14px;text-align:left;color:inherit;text-decoration:none;background:linear-gradient(120deg,#8E1B2B,#5E1220);color:#FFF3DA;border:0}
+.card.avent-home .help{color:#F3D9C2}
+.card.avent-home.glow{box-shadow:0 0 0 2px #E7B24C,0 8px 26px rgba(231,178,76,.3)}
+.avh-door{flex:none;width:54px;height:58px;border-radius:10px;display:grid;place-items:center;font-family:var(--font-display,inherit);font-size:30px;background:#F4E9D2;color:#8E1B2B;box-shadow:inset 0 0 0 3px rgba(255,255,255,.4),0 0 0 3px #E7B24C}
+.av-board{max-width:860px;margin:0 auto}
+@media (min-width:641px){.av-door{aspect-ratio:1.25/1}}
+.av-grid,.av-grid{grid-template-columns:repeat(5,1fr)}
+@media (max-width:640px){.av-grid{grid-template-columns:repeat(5,1fr);gap:6px}.av-board{padding:52px 8px 10px}.av-num{font-size:26px}.av-tag{font-size:8px;padding:1px 4px}}

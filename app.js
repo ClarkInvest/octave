@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.13.1';
+  const VERSION = '0.14.0';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -174,6 +174,7 @@
         '</div></div>' +
         '<div class="tip" style="color:var(--text)">' + M.svg(p.mascot) + '<div><div class="label muted" style="font-size:12px">Astuce de ' + esc(M.list[p.mascot].name) + '</div><div style="font-size:14px;line-height:1.35">' + tip + '</div></div></div>' +
       '</div><div class="stack">' +
+        (window.Avent ? window.Avent.homeCard() : '') +
         (window.Daily ? window.Daily.card() : '') +
         (window.Parent ? window.Parent.homeCard() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement adapté</span><span class="help">Avec vos notes (' + notes.join(', ') + '). Plus vous réussissez, plus il se corse.</span></a>' +
@@ -210,6 +211,7 @@
         '<div class="tour"><div class="tour-line" aria-hidden="true"></div>' +
         strip.map((s) => { const done = PA.isDone(p, s), here = s === cur; return '<a href="' + (done || here ? PA.href(s) : '#parcours') + '" class="tour-step' + (here ? ' here' : done ? ' done' : '') + '"><span class="tour-dot">' + (done ? '✓' : here ? PA.TICON[s.type] : s.n) + '</span><span class="tour-lab">' + PA.TLABEL[s.type] + '</span></a>'; }).join('') + '</div>' +
       '</div><div class="stack">' +
+        (window.Avent ? window.Avent.homeCard() : '') +
         (window.Daily ? window.Daily.card() : '') +
         (window.Parent ? window.Parent.homeCard() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement express</span><span class="help">Avec tes notes. Plus tu réussis, plus ça monte de niveau !</span></a>' +
@@ -384,7 +386,7 @@
   function Settings() {
     const p = prof();
     const themes = [['peche', 'Pêche', '#FBF2EC', '#26191A', '#6346CC', true], ['anthracite', 'Anthracite', '#17181C', '#EDEDE8', '#C8F04A', true], ['sauge', 'Sauge', '#EEF3EC', '#1C2A21', '#2F7A55', true], ['minuit', 'Minuit', '#111A2E', '#EEF1F8', '#FF8A65', true]];
-    const kidThemes = [['scene', 'Scène de concert', '#0E1630', '#FFFFFF', '#FFC23D'], ['jungle', 'Jungle', '#0F2A1D', '#FFFFFF', '#FFD23F'], ['espace', 'Espace', '#150F33', '#FFFFFF', '#3DF5D2']];
+    const kidThemes = [['scene', 'Scène de concert', '#0E1630', '#FFFFFF', '#FFC23D'], ['jungle', 'Jungle', '#0F2A1D', '#FFFFFF', '#FFD23F'], ['espace', 'Espace', '#150F33', '#FFFFFF', '#3DF5D2'], ['noel', 'Nuit de Noël', '#0B2A22', '#FFFFFF', '#FF5A5A']];
     const ownT = (id) => id === 'scene' || (p.owned || {})['theme-' + id];
     const mascots = M.forMode(p.mode, p);
     shell('reglages', header() +

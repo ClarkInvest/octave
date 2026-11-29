@@ -14,12 +14,12 @@
       const mine = p.songs || {};
       /* révision : un morceau déjà joué, pas encore à 3 étoiles, le plus anciennement travaillé */
       const played = MU.SONGS.filter((s) => mine[s.id] && mine[s.id].stars < 3).sort((a, b) => (mine[a.id].at || 0) - (mine[b.id].at || 0));
-      const review = played[0] || MU.SONGS.filter((s) => !s.perso && s.level <= 2 && !mine[s.id])[0] || MU.SONGS[0];
+      const review = played[0] || MU.SONGS.filter((s) => !s.perso && !s.avent && s.level <= 2 && !mine[s.id])[0] || MU.SONGS[0];
       /* cours : celui qui est entamé, sinon le morceau conseillé */
       let course = null;
       if (C) {
         const started = MU.SONGS.filter((s) => !s.perso && (p.courses || {})[s.id] && !p.courses[s.id].done);
-        course = started[0] || MU.SONGS.filter((s) => !s.perso && (!mine[s.id] || mine[s.id].stars < 2) && s.id !== review.id).sort((a, b) => a.level - b.level)[0] || null;
+        course = started[0] || MU.SONGS.filter((s) => !s.perso && !s.avent && (!mine[s.id] || mine[s.id].stars < 2) && s.id !== review.id).sort((a, b) => a.level - b.level)[0] || null;
       }
       /* un passage à revoir remplace l'échauffement */
       const RV = window.Review, dp = RV ? RV.due(p)[0] : null;
@@ -63,6 +63,7 @@
     const P2 = plan(p);
     if (P2.complete && before < P2.total) {
       p.stats = p.stats || {}; p.stats.daily = (p.stats.daily || 0) + 1;
+      setTimeout(() => window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'daily' } })), 0);
       A.addCoins(p, 25); A.save();
       setTimeout(() => { if (window.Trophies) window.Trophies.celebrate('stars', 2400); A.toast(T('Séance du jour terminée ! +25 pièces', 'Séance du jour terminée · +25 pièces')); }, 900);
     } else if (D.started) A.toast(T('Séance du jour : ' + P2.done + ' sur ' + P2.total + ' !', 'Séance du jour : ' + P2.done + ' sur ' + P2.total));

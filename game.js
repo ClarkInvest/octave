@@ -395,6 +395,7 @@
         if (style === 'notes-rainbow') { fill = 'hsl(' + Math.round((n.m % 12) * 30) + ',90%,62%)'; ink = '#1B1030'; }
         else if (style === 'notes-gold') { const g2 = ctx2.createLinearGradient(0, y, 0, yBottom); g2.addColorStop(0, '#FFF0B0'); g2.addColorStop(1, '#D99A00'); fill = g2; ink = '#3A2800'; }
         else if (style === 'notes-neon') { fill = n.m % 2 ? '#3DF5D2' : '#C86BFF'; ink = '#120C2C'; }
+        else if (style === 'notes-candy') { const sp = ctx2.createLinearGradient(0, y, 14, y + 14); [0, 0.25, 0.5, 0.75].forEach((o) => { sp.addColorStop(o, '#E8283C'); sp.addColorStop(o + 0.125, '#E8283C'); sp.addColorStop(o + 0.125, '#FFF7EE'); sp.addColorStop(Math.min(1, o + 0.25), '#FFF7EE'); }); fill = sp; ink = '#7A0F1C'; }
         const active = (curT !== null && Math.abs(curT - n.t) < 1e-6) || (st.mode === 'defi' && run && Math.abs(n.t - beat) < 0.5);
         if (n.miss) { ctx2.globalAlpha = 0.45; fill = '#5A3A55'; ink = '#F3D9E6'; }
         if (active) { ctx2.shadowColor = c.glow; ctx2.shadowBlur = 18; }
@@ -815,7 +816,7 @@
       else if (prev) prev.at = Date.now();
       const rres = passage ? RV.result(p, song.id, passage.from, passage.to, acc) : null;
       if (lecture) { sts.lecture = (sts.lecture || 0) + 1; if (nStars >= 2) sts.lecture2 = (sts.lecture2 || 0) + 1; }
-      if (!passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'song', song: song.id, acc, stars: nStars, work } }));
+      if (!passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'song', song: song.id, acc, stars: nStars, work, mode: st.mode } }));
       if (passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'passage', song: song.id, acc, ok: !!(rres && rres.ok) } }));
       let coins = 0;
       if (lecture) coins = 5 + nStars * 5;
@@ -848,7 +849,7 @@
       const gs = document.getElementById('gstuck');
       if (gs) gs.onclick = () => { Object.assign(pr, { from: spot.from, to: spot.to, loop: true, ramp: true }); savePr(); setSpeed(Math.max(0.4, Math.min(0.8, st.speed * 0.8))); build(); setControls(); ready(); };
       if (nStars >= 2) react('happy', kid ? 'Quelle star !' : 'Belle interprétation');
-      const fxw = (p.wear || {}).fx; if (T && fxw && nStars >= 2) T.celebrate({ 'fx-confetti': 'confetti', 'fx-stars': 'stars', 'fx-fireworks': 'fireworks' }[fxw]);
+      const fxw = (p.wear || {}).fx; if (T && fxw && nStars >= 2) T.celebrate({ 'fx-confetti': 'confetti', 'fx-stars': 'stars', 'fx-fireworks': 'fireworks', 'fx-snow': 'snow' }[fxw]);
       if (concert && window.Concert) window.Concert.finale({ song, stars: nStars, acc, mode: st.mode, res }, (ok) => { if (T) T.check(); if (!ok) ready(); });
       else if (T) setTimeout(() => T.check(), 1300);
       if (course && window.Course) window.Course.after(song, course, { acc, stars: nStars, mode: st.mode, speed: st.speed, passes: r.passes || [], fromLoop: !!fromLoop }, over);
@@ -909,7 +910,7 @@
           : '<a class="song-learn' + (pg && pg.done ? ' done' : '') + '" href="#apprendre-' + s.id + '">' + (pg && pg.done ? '✓ Appris' : pg && pg.n ? 'Cours ' + pg.n + '/' + pg.total : (kid ? 'Apprendre' : 'Apprendre')) + '</a>') +
         (extra || '') + '</div>';
     };
-    const base = MU.SONGS.filter((s) => !s.perso);
+    const base = MU.SONGS.filter((s) => !s.perso && (!window.Avent || window.Avent.visible(s)));
     /* morceau conseillé : le plus facile qui n'est pas encore bien joué (2 étoiles), en commençant par un cours entamé */
     const started = C ? base.filter((s) => { const g = C.progress(p, s); return g.n > 0 && !g.done; }) : [];
     const todo = base.filter((s) => !mine[s.id] || mine[s.id].stars < 2).sort((a, b) => a.level - b.level);

@@ -71,6 +71,13 @@
     { id: 'green', title: 'Greensleeves', by: 'Air anglais du XVIe siècle', level: 4, tempo: 84, kind: 'classique', bar: 3, pickup: 1,
       desc: 'Une mélodie ancienne en la mineur, à trois temps, avec des dièses (Sol♯, Fa♯) et des rythmes pointés.',
       rh: 'A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:2 A4 A4:1.5 G#4:0.5 A4 B4:2 G#4 E4:2 A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:1.5 B4:0.5 A4 G#4:1.5 F#4:0.5 G#4 A4:2' },
+    /* chants débloqués par le calendrier de l'Avent */
+    { id: 'deck', title: 'Deck the Halls', by: 'Chant gallois traditionnel', level: 2, tempo: 112, kind: 'noel', pack: 'noel', avent: 3,
+      desc: 'Le joyeux « fa la la la la » des fêtes : la gamme qui descend, puis qui remonte en croches.',
+      rh: 'G4:1.5 F4:0.5 E4 D4 C4 D4 E4 C4 D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 C4 B3 C4:2 G4:1.5 F4:0.5 E4 D4 C4 D4 E4 C4 D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 C4 B3 C4:2' },
+    { id: 'joy', title: 'Joy to the World', by: 'Air de L. Mason d\'après Haendel (1839)', level: 2, tempo: 88, kind: 'noel', pack: 'noel', avent: 10, bar: 2,
+      desc: 'Toute la gamme de Do qui descend, en chantant : le chant de Noël idéal pour les doigts.',
+      rh: 'C5 B4:0.75 A4:0.25 G4:1.5 F4:0.5 E4 D4 C4:1.5 G4:0.5 A4:1.5 A4:0.5 B4:1.5 B4:0.5 C5:3 r:1 C5 B4:0.75 A4:0.25 G4:1.5 F4:0.5 E4 D4 C4:2' },
     /* classiques du domaine public, arrangements simplifiés d'Octave */
     { id: 'berceuse', title: 'Berceuse de Brahms', by: 'J. Brahms (1868)', level: 2, tempo: 72, kind: 'classique', bar: 3, pickup: 1,
       desc: 'La plus célèbre des berceuses, à trois temps : tout doux, en laissant chanter les blanches.',
