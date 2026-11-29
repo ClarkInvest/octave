@@ -70,7 +70,22 @@
       lh: 'C3:2 G2:2 A2:2 E2:2 F2:2 C3:2 F2:2 G2:2 C3:2 G2:2 A2:2 E2:2 F2:2 C3:2 F2:2 G2:2 C3:4' },
     { id: 'green', title: 'Greensleeves', by: 'Air anglais du XVIe siècle', level: 4, tempo: 84, kind: 'classique', bar: 3, pickup: 1,
       desc: 'Une mélodie ancienne en la mineur, à trois temps, avec des dièses (Sol♯, Fa♯) et des rythmes pointés.',
-      rh: 'A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:2 A4 A4:1.5 G#4:0.5 A4 B4:2 G#4 E4:2 A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:1.5 B4:0.5 A4 G#4:1.5 F#4:0.5 G#4 A4:2' }
+      rh: 'A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:2 A4 A4:1.5 G#4:0.5 A4 B4:2 G#4 E4:2 A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:1.5 B4:0.5 A4 G#4:1.5 F#4:0.5 G#4 A4:2' },
+    /* classiques du domaine public, arrangements simplifiés d'Octave */
+    { id: 'berceuse', title: 'Berceuse de Brahms', by: 'J. Brahms (1868)', level: 2, tempo: 72, kind: 'classique', bar: 3, pickup: 1,
+      desc: 'La plus célèbre des berceuses, à trois temps : tout doux, en laissant chanter les blanches.',
+      rh: 'E4:0.5 E4:0.5 G4:2 E4:0.5 E4:0.5 G4:2 E4:0.5 G4:0.5 C5 B4:1.5 A4:0.5 A4 G4 D4:0.5 E4:0.5 F4 D4 D4:0.5 E4:0.5 F4:2 D4:0.5 F4:0.5 B4:0.5 A4:0.5 G4 B4 C5:2 C4:0.5 C4:0.5 C5:2 A4:0.5 F4:0.5 G4:2 E4:0.5 C4:0.5 F4 G4 A4 G4:2 C4:0.5 C4:0.5 C5:2 A4:0.5 F4:0.5 G4:2 E4:0.5 C4:0.5 F4 E4 D4 C4:3' },
+    { id: 'troll', title: 'Dans l\'antre du roi de la montagne', by: 'E. Grieg (1875)', level: 2, tempo: 112, kind: 'classique',
+      desc: 'Les trolls approchent sur la pointe des pieds… Des croches légères, avec un Ré♯ et un Si♭.',
+      rh: 'A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4 D#4:0.5 B3:0.5 D#4 D4:0.5 Bb3:0.5 D4 A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4:0.5 A4:0.5 G4:4 A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4 D#4:0.5 B3:0.5 D#4 D4:0.5 Bb3:0.5 D4 A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4:0.5 A4:0.5 A3:4' },
+    { id: 'menuet', title: 'Menuet en sol', by: 'C. Petzold (vers 1725)', level: 3, tempo: 104, kind: 'classique', bar: 3,
+      desc: 'Le menuet du petit cahier d\'Anna Magdalena Bach : une danse à trois temps, en sol majeur (Fa♯), avec des blanches pointées à gauche.',
+      rh: 'D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 D5 G4 G4 E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 G5 G4 G4 C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 F#4 G4:0.5 A4:0.5 B4:0.5 G4:0.5 A4:3 D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 D5 G4 G4 E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 G5 G4 G4 C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4 B4:0.5 A4:0.5 G4:0.5 F#4:0.5 G4:3',
+      lh: 'G3:3 B3:3 C4:3 B3:3 A3:3 G3:3 D4:3 D3:3 G3:3 B3:3 C4:3 B3:3 A3:3 G3:3 D3:3 G2:3' },
+    { id: 'mozart', title: 'Sonate facile, le thème', by: 'W. A. Mozart (1788)', level: 4, tempo: 80, kind: 'classique',
+      desc: 'Le thème de la Sonate en do K. 545, simplifié : une mélodie qui chante à droite, la « basse d\'Alberti » qui roule à gauche.',
+      rh: 'C5:2 E5 G5 B4:1.5 C5:0.25 D5:0.25 C5:2 A5:2 G5 C6 G5 F5:0.5 F5:0.5 E5:2 D5 G4 F5 E5:0.5 D5:0.5 C5:4',
+      lh: 'C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 D3:0.5 G3:0.5 F3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 A3:0.5 F3:0.5 A3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 B2:0.5 G3:0.5 D3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 B2:0.5 G3:0.5 D3:0.5 G3:0.5 B2:0.5 G3:0.5 D3:0.5 G3:0.5 C3+E3+G3:4' }
   ];
   songs.forEach((s) => { MU.build(s); MU.SONGS.push(s); });
 })();

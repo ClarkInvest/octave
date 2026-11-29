@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.12.1';
+  const VERSION = '0.13.0';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -175,6 +175,7 @@
         '<div class="tip" style="color:var(--text)">' + M.svg(p.mascot) + '<div><div class="label muted" style="font-size:12px">Astuce de ' + esc(M.list[p.mascot].name) + '</div><div style="font-size:14px;line-height:1.35">' + tip + '</div></div></div>' +
       '</div><div class="stack">' +
         (window.Daily ? window.Daily.card() : '') +
+        (window.Parent ? window.Parent.homeCard() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement adapté</span><span class="help">Avec vos notes (' + notes.join(', ') + '). Plus vous réussissez, plus il se corse.</span></a>' +
         rewardTiles(p) +
         '<div class="between"><div class="h2" style="font-size:18px">Vos morceaux</div><a href="#morceaux" class="accent-text" style="font-size:13px;text-decoration:none">Tout voir</a></div>' +
@@ -210,6 +211,7 @@
         strip.map((s) => { const done = PA.isDone(p, s), here = s === cur; return '<a href="' + (done || here ? PA.href(s) : '#parcours') + '" class="tour-step' + (here ? ' here' : done ? ' done' : '') + '"><span class="tour-dot">' + (done ? '✓' : here ? PA.TICON[s.type] : s.n) + '</span><span class="tour-lab">' + PA.TLABEL[s.type] + '</span></a>'; }).join('') + '</div>' +
       '</div><div class="stack">' +
         (window.Daily ? window.Daily.card() : '') +
+        (window.Parent ? window.Parent.homeCard() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement express</span><span class="help">Avec tes notes. Plus tu réussis, plus ça monte de niveau !</span></a>' +
         (today && !window.Daily ? '<a class="card line kid-row" href="#jeu-' + today.id + '"><span class="eyebrow">Défi du jour</span><span class="label">' + esc(today.title) + '</span><span class="help">' + (mine[today.id] ? 'Ton record : ' + mine[today.id].stars + ' étoile' + (mine[today.id].stars > 1 ? 's' : '') : 'Pas encore joué') + '</span></a>' : '') +
         (dad ? '<div class="card line" style="flex-direction:row;align-items:center"><div class="row" style="gap:4px"><span class="icon-btn" style="background:var(--alt);font-weight:700">' + esc(p.name[0]) + '</span><span style="font-family:var(--font-display);color:var(--accent);font-size:18px">VS</span><span class="icon-btn" style="font-weight:700">' + esc(dad.name[0]) + '</span></div>' +
@@ -385,6 +387,7 @@
     const mascots = M.forMode(p.mode, p);
     shell('reglages', header() +
       '<h1 class="h1">Réglages</h1>' +
+      '<a class="card gift-home parent-home" href="#parent" style="margin-bottom:14px"><div><div class="label">Espace parent</div><div class="help">Cadeaux à gagner avec les pièces, temps de pratique et progrès de chacun.</div></div></a>' +
       '<div class="cols"><div class="stack">' +
         '<div class="eyebrow">Mode du profil de ' + esc(p.name) + '</div>' +
         '<div class="seg" role="group" aria-label="Mode"><button data-mode="adulte" aria-pressed="' + (p.mode === 'adulte') + '">Adulte</button><button data-mode="enfant" aria-pressed="' + (p.mode === 'enfant') + '">Enfant</button></div>' +

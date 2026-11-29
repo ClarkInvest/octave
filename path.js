@@ -536,6 +536,7 @@
     const lessons = window.Learn.LESSONS;
     const early = cur && WORLDS.indexOf(cur.world) <= 1 && !p.placed && window.Niveau;
     A.shell('parcours', A.header() + '<h1 class="h1">' + (kid ? 'Ta tournée' : 'Parcours') + '</h1>' +
+      (kid && window.TourMap ? window.TourMap.html(p) : '') +
       (early ? '<a class="card lt-banner" href="#niveau"><div><div class="label">' + (kid ? 'Tu sais déjà jouer un peu ?' : 'Vous jouez déjà un peu ?') + '</div><div class="help">' + (kid ? 'Passe le test de niveau : en 3 minutes, Octave te place au bon endroit.' : 'Le test de niveau (3 minutes) valide les mondes que vous maîtrisez déjà.') + '</div></div><span class="btn small">' + (kid ? 'Passer le test' : 'Passer le test') + '</span></a>' : '') +
       '<div class="cols"><div class="stack">' + worlds + '</div><div class="stack">' +
         '<div class="h2">Révisions</div>' +
