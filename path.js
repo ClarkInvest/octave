@@ -498,6 +498,7 @@
       let coins = 0; if (!step) { coins = Math.round(acc * 10); A.addCoins(p, coins); }
       A.save();
       const res = step ? report('clavier', step.id, { acc }) : null;
+      window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'exo', libre: !step, acc } }));
       const lvlMsg = after > lvl ? (kid ? 'Niveau ' + after + ' débloqué ! ' : 'Vous passez au niveau ' + after + ' : ') + HINTS[kind][after - 1] + '.'
         : after < lvl ? 'On revient au niveau ' + after + ' pour consolider : ' + HINTS[kind][after - 1] + '.'
         : 'Niveau ' + lvl + ' : ' + (acc >= 0.6 ? 'encore un essai à 90 % pour monter.' : 'c\'est le premier niveau, on continue.');

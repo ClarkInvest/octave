@@ -63,6 +63,7 @@
   function progress(p, song) { const P = plan(song), c = (p.courses || {})[song.id]; const n = c ? P.filter((s) => c.s[s.id]).length : 0; return { n, total: P.length, done: !!(c && c.done) }; }
   function mark(p, song, s, info) {
     const c = state(p, song), first = !c.s[s.id];
+    window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'course', song: song.id } }));
     c.s[s.id] = Object.assign({ at: Date.now() }, info || {});
     if (first) A.addCoins(p, s.final ? 20 : 5);
     if (!c.done && plan(song).every((x) => c.s[x.id])) { c.done = Date.now(); A.addCoins(p, 30); A.toast(T('Cours terminé ! +30 pièces', 'Cours terminé')); }

@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.11.1';
+  const VERSION = '0.12.0';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -62,6 +62,8 @@
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400);
   }
   const ICON = {
+    voiceOn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+    voiceOff: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>',
     path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19c4 0 4-6 8-6s4-8 8-8"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="5" r="1.5"/></svg>',
     songs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
@@ -120,10 +122,12 @@
     const avatar = isKid()
       ? '<a href="#qui" class="row" style="text-decoration:none" aria-label="Changer de joueur"><span style="width:56px;height:56px;border-radius:28px;border:3px solid var(--accent);background:var(--surf);display:flex;align-items:center;justify-content:center;overflow:hidden">' + M.svg(p.mascot).replace('<svg ', '<svg width="48" height="48" ') + '</span>' +
         '<span><span style="display:block;font-family:var(--font-display);font-size:24px;letter-spacing:1px;line-height:1">' + esc(p.name.toUpperCase()) + '</span>' +
-        '<span class="row" style="gap:8px;margin-top:4px"><span style="font-size:12px;font-weight:700;color:var(--accent)">NIVEAU ' + (1 + Math.floor(earnedOf(p) / 100)) + '</span><span class="progress" style="width:84px"><i style="width:' + (earnedOf(p) % 100) + '%"></i></span></span></span></a>'
+        '<span class="row" style="gap:8px;margin-top:4px"><span style="font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap">NIVEAU ' + (1 + Math.floor(earnedOf(p) / 100)) + '</span><span class="progress" style="width:84px"><i style="width:' + (earnedOf(p) % 100) + '%"></i></span></span></span></a>'
       : '<a href="#qui" class="icon-btn" style="border:2px solid var(--accent);font-weight:600" aria-label="Changer de joueur">' + esc(p.name[0]) + '</a>';
     const gear = location.hash.indexOf('reglages') >= 0 ? '' : '<a href="#reglages" class="icon-btn" aria-label="Réglages">' + ICON.gear.replace('<svg ', '<svg width="20" height="20" ') + '</a>';
-    return '<div class="between">' + avatar + '<div class="row" style="gap:8px">' + (extra || '') + gear + '</div></div>';
+    /* voix : un bouton toujours visible pour l'activer ou la couper */
+    const voice = canSay && isKid() ? '<button class="icon-btn voice-tg" type="button" id="voicetg" aria-pressed="' + sayAuto() + '" aria-label="' + (sayAuto() ? 'Couper la voix' : 'Activer la voix') + '">' + (sayAuto() ? ICON.voiceOn : ICON.voiceOff) + '</button>' : '';
+    return '<div class="between">' + avatar + '<div class="row" style="gap:8px">' + (extra || '') + voice + gear + '</div></div>';
   }
 
   /* ---------- Écran : qui joue ? ---------- */
@@ -170,6 +174,7 @@
         '</div></div>' +
         '<div class="tip" style="color:var(--text)">' + M.svg(p.mascot) + '<div><div class="label muted" style="font-size:12px">Astuce de ' + esc(M.list[p.mascot].name) + '</div><div style="font-size:14px;line-height:1.35">' + tip + '</div></div></div>' +
       '</div><div class="stack">' +
+        (window.Daily ? window.Daily.card() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement adapté</span><span class="help">Avec vos notes (' + notes.join(', ') + '). Plus vous réussissez, plus il se corse.</span></a>' +
         rewardTiles(p) +
         '<div class="between"><div class="h2" style="font-size:18px">Vos morceaux</div><a href="#morceaux" class="accent-text" style="font-size:13px;text-decoration:none">Tout voir</a></div>' +
@@ -204,8 +209,9 @@
         '<div class="tour"><div class="tour-line" aria-hidden="true"></div>' +
         strip.map((s) => { const done = PA.isDone(p, s), here = s === cur; return '<a href="' + (done || here ? PA.href(s) : '#parcours') + '" class="tour-step' + (here ? ' here' : done ? ' done' : '') + '"><span class="tour-dot">' + (done ? '✓' : here ? PA.TICON[s.type] : s.n) + '</span><span class="tour-lab">' + PA.TLABEL[s.type] + '</span></a>'; }).join('') + '</div>' +
       '</div><div class="stack">' +
+        (window.Daily ? window.Daily.card() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement express</span><span class="help">Avec tes notes. Plus tu réussis, plus ça monte de niveau !</span></a>' +
-        (today ? '<a class="card line kid-row" href="#jeu-' + today.id + '"><span class="eyebrow">Défi du jour</span><span class="label">' + esc(today.title) + '</span><span class="help">' + (mine[today.id] ? 'Ton record : ' + mine[today.id].stars + ' étoile' + (mine[today.id].stars > 1 ? 's' : '') : 'Pas encore joué') + '</span></a>' : '') +
+        (today && !window.Daily ? '<a class="card line kid-row" href="#jeu-' + today.id + '"><span class="eyebrow">Défi du jour</span><span class="label">' + esc(today.title) + '</span><span class="help">' + (mine[today.id] ? 'Ton record : ' + mine[today.id].stars + ' étoile' + (mine[today.id].stars > 1 ? 's' : '') : 'Pas encore joué') + '</span></a>' : '') +
         (dad ? '<div class="card line" style="flex-direction:row;align-items:center"><div class="row" style="gap:4px"><span class="icon-btn" style="background:var(--alt);font-weight:700">' + esc(p.name[0]) + '</span><span style="font-family:var(--font-display);color:var(--accent);font-size:18px">VS</span><span class="icon-btn" style="font-weight:700">' + esc(dad.name[0]) + '</span></div>' +
           '<div style="flex:1"><div class="label">Défi contre ' + esc(dad.name) + '</div><div class="help">' + (dad.path ? 'Il a validé ' + Object.keys(dad.path).length + ' étape' + (Object.keys(dad.path).length > 1 ? 's' : '') + ', et toi ' + Object.keys(p.path || {}).length + '.' : 'Il n\'a pas encore commencé !') + '</div></div></div>' : '') +
         rewardTiles(p) +
@@ -246,9 +252,17 @@
   }
   const hush = () => { try { if (canSay) speechSynthesis.cancel(); } catch (e) { /* ignoré */ } };
   /* lecture automatique : activée par défaut pour les profils enfant */
-  const sayAuto = () => { const p = prof(); return !!p && (p.sayAuto !== undefined ? p.sayAuto : p.mode === 'enfant'); };
+  /* lecture automatique des consignes : coupée par défaut ; les boutons « Écouter » restent toujours là */
+  const sayAuto = () => { const p = prof(); return !!p && p.sayAuto === true; };
   const sayBtn = (text, label) => canSay ? '<button class="say" type="button" data-say="' + esc(plain(text)) + '" aria-label="' + (label || 'Écouter') + '">' + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>' + (label ? '<span>' + label + '</span>' : '') + '</button>' : '';
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) { e.preventDefault(); say(b.dataset.say); } });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#voicetg'); if (!b) return;
+    const p = prof(); if (!p) return;
+    p.sayAuto = !sayAuto(); save();
+    b.setAttribute('aria-pressed', p.sayAuto); b.setAttribute('aria-label', p.sayAuto ? 'Couper la voix' : 'Activer la voix'); b.innerHTML = p.sayAuto ? ICON.voiceOn : ICON.voiceOff;
+    if (p.sayAuto) say('D\'accord, je lis les consignes à voix haute.'); else { hush(); toast('Voix coupée. Touche les petits haut-parleurs pour écouter quand tu veux.'); }
+  });
 
   /* ---------- Décompte avant de jouer : le temps de poser les mains ---------- */
   function countdown(done, label) {
@@ -368,7 +382,7 @@
     const themes = [['peche', 'Pêche', '#FBF2EC', '#26191A', '#6346CC', true], ['anthracite', 'Anthracite', '#17181C', '#EDEDE8', '#C8F04A', true], ['sauge', 'Sauge', '#EEF3EC', '#1C2A21', '#2F7A55', true], ['minuit', 'Minuit', '#111A2E', '#EEF1F8', '#FF8A65', true]];
     const kidThemes = [['scene', 'Scène de concert', '#0E1630', '#FFFFFF', '#FFC23D'], ['jungle', 'Jungle', '#0F2A1D', '#FFFFFF', '#FFD23F'], ['espace', 'Espace', '#150F33', '#FFFFFF', '#3DF5D2']];
     const ownT = (id) => id === 'scene' || (p.owned || {})['theme-' + id];
-    const mascots = M.forMode(p.mode);
+    const mascots = M.forMode(p.mode, p);
     shell('reglages', header() +
       '<h1 class="h1">Réglages</h1>' +
       '<div class="cols"><div class="stack">' +
@@ -398,7 +412,7 @@
         '<div class="help">Octave · version ' + VERSION + '</div>' +
       '</div></div>');
     app.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => gate(() => {
-      p.mode = b.dataset.mode; if (!M.list[p.mascot].modes.includes(p.mode)) p.mascot = M.forMode(p.mode)[0];
+      p.mode = b.dataset.mode; if (!M.forMode(p.mode, p).includes(p.mascot)) p.mascot = M.forMode(p.mode, p)[0];
       save(); route();
     }));
     app.querySelectorAll('[data-theme-id]').forEach((b) => b.onclick = () => { if (b.disabled) return; p.theme = b.dataset.themeId; save(); route(); });

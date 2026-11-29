@@ -156,15 +156,21 @@
     volt: { hx: 100, hy: 42, hw: 96, ex: 100, ey: 81, eg: 34, er: 0, nx: 100, ny: 131 },
     croche: { hx: 80, hy: 108, hw: 68, ex: 86, ey: 135, eg: 24, er: -14, nx: 84, ny: 170 },
     boule: { hx: 100, hy: 40, hw: 92, ex: 100, ey: 96, eg: 44, er: 0, nx: 100, ny: 172 },
-    tempo: { hx: 100, hy: 44, hw: 66, ex: 100, ey: 130, eg: 22, er: 0, nx: 100, ny: 160 }
+    tempo: { hx: 100, hy: 44, hw: 66, ex: 100, ey: 131, eg: 22, er: 0, nx: 100, ny: 160 },
+    melo: { hx: 100, hy: 56, hw: 92, ex: 100, ey: 98, eg: 40, er: 0, nx: 100, ny: 146 },
+    hulotte: { hx: 100, hy: 44, hw: 84, ex: 100, ey: 93, eg: 44, er: 0, nx: 100, ny: 124 }
   };
+  const IK = '#231B3D';
   const ACC = {
-    couronne: { slot: 'head', draw: (a) => { const w = a.hw * 0.62, h = w * 0.55, x = a.hx - w / 2, y = a.hy - h + 4; return '<path d="M' + x + ' ' + (y + h) + 'L' + x + ' ' + (y + h * 0.25) + 'L' + (x + w * 0.25) + ' ' + (y + h * 0.6) + 'L' + (x + w / 2) + ' ' + y + 'L' + (x + w * 0.75) + ' ' + (y + h * 0.6) + 'L' + (x + w) + ' ' + (y + h * 0.25) + 'L' + (x + w) + ' ' + (y + h) + 'z" fill="#FFC928" stroke="#9A6A00" stroke-width="3" stroke-linejoin="round"/><circle cx="' + a.hx + '" cy="' + (y + h * 0.72) + '" r="' + (w * 0.07) + '" fill="#E2483D"/><circle cx="' + (x + w * 0.22) + '" cy="' + (y + h * 0.8) + '" r="' + (w * 0.05) + '" fill="#3D6BFF"/><circle cx="' + (x + w * 0.78) + '" cy="' + (y + h * 0.8) + '" r="' + (w * 0.05) + '" fill="#3D6BFF"/>'; } },
-    magicien: { slot: 'head', draw: (a) => { const w = a.hw * 0.5, h = w * 0.95, x = a.hx - w / 2, y = a.hy - h + 2; return '<rect x="' + (a.hx - w * 0.85) + '" y="' + (a.hy - 6) + '" width="' + (w * 1.7) + '" height="9" rx="4.5" fill="#1B1B24"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4" fill="#1B1B24"/><rect x="' + x + '" y="' + (y + h * 0.62) + '" width="' + w + '" height="' + (h * 0.18) + '" fill="#B04DFF"/>'; } },
-    fete: { slot: 'head', draw: (a) => { const w = a.hw * 0.4, h = w * 1.25, y = a.hy + 4; return '<path d="M' + (a.hx - w / 2) + ' ' + y + 'L' + a.hx + ' ' + (y - h) + 'L' + (a.hx + w / 2) + ' ' + y + 'z" fill="#FF5D8F" stroke="#B3245A" stroke-width="2.5" stroke-linejoin="round"/><path d="M' + (a.hx - w * 0.3) + ' ' + (y - h * 0.3) + 'l' + (w * 0.6) + ' ' + (-h * 0.12) + 'M' + (a.hx - w * 0.17) + ' ' + (y - h * 0.62) + 'l' + (w * 0.34) + ' ' + (-h * 0.08) + '" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/><circle cx="' + a.hx + '" cy="' + (y - h) + '" r="' + (w * 0.16) + '" fill="#FFD23F"/>'; } },
-    star: { slot: 'eyes', draw: (a) => { const g = a.eg / 2, s = a.eg * 0.42; const st = (cx) => { let d = ''; for (let k = 0; k < 10; k++) { const ang = k * Math.PI / 5, r = k % 2 ? s * 0.5 : s; d += (k ? 'L' : 'M') + (cx + Math.sin(ang) * r).toFixed(1) + ' ' + (a.ey - Math.cos(ang) * r).toFixed(1); } return '<path d="' + d + 'z" fill="#FF5D8F" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" opacity=".95"/>'; }; return '<g transform="rotate(' + a.er + ' ' + a.ex + ' ' + a.ey + ')">' + st(a.ex - g) + st(a.ex + g) + '<path d="M' + (a.ex - g * 0.35) + ' ' + a.ey + 'h' + (g * 0.7) + '" stroke="#FFFFFF" stroke-width="3"/></g>'; } },
-    soleil: { slot: 'eyes', draw: (a) => { const g = a.eg / 2, rx = a.eg * 0.36, ry = a.eg * 0.26; return '<g transform="rotate(' + a.er + ' ' + a.ex + ' ' + a.ey + ')"><ellipse cx="' + (a.ex - g) + '" cy="' + a.ey + '" rx="' + rx + '" ry="' + ry + '" fill="#111" stroke="#FFD23F" stroke-width="2.5"/><ellipse cx="' + (a.ex + g) + '" cy="' + a.ey + '" rx="' + rx + '" ry="' + ry + '" fill="#111" stroke="#FFD23F" stroke-width="2.5"/><path d="M' + (a.ex - g + rx) + ' ' + a.ey + 'H' + (a.ex + g - rx) + '" stroke="#FFD23F" stroke-width="3"/><path d="M' + (a.ex - g - rx * 0.4) + ' ' + (a.ey - ry * 0.3) + 'l' + (rx * 0.5) + ' ' + (-ry * 0.4) + '" stroke="#fff" stroke-width="2" opacity=".7"/></g>'; } },
-    noeud: { slot: 'neck', draw: (a) => { const w = 18; return '<path d="M' + a.nx + ' ' + a.ny + 'l-' + w + '-10v20zM' + a.nx + ' ' + a.ny + 'l' + w + '-10v20z" fill="#E2483D" stroke="#8E1F17" stroke-width="2" stroke-linejoin="round"/><circle cx="' + a.nx + '" cy="' + a.ny + '" r="5" fill="#B5281E"/>'; } }
+    couronne: { slot: 'head', draw: (a) => { const w = a.hw * 0.64, h = w * 0.56, x = a.hx - w / 2, y = a.hy - h + 6; return '<path d="M' + x + ' ' + (y + h) + 'L' + x + ' ' + (y + h * 0.22) + 'L' + (x + w * 0.25) + ' ' + (y + h * 0.58) + 'L' + (x + w / 2) + ' ' + y + 'L' + (x + w * 0.75) + ' ' + (y + h * 0.58) + 'L' + (x + w) + ' ' + (y + h * 0.22) + 'L' + (x + w) + ' ' + (y + h) + 'z" fill="#FFCE3A" stroke="' + IK + '" stroke-width="3.5" stroke-linejoin="round"/><path d="M' + (x + 3) + ' ' + (y + h - 7) + 'H' + (x + w - 3) + '" stroke="#E79A00" stroke-width="5"/><path d="M' + (x + w * 0.2) + ' ' + (y + h * 0.42) + 'l' + (w * 0.06) + ' ' + (h * 0.2) + '" stroke="#FFF6C8" stroke-width="3" stroke-linecap="round"/><circle cx="' + a.hx + '" cy="' + (y + h * 0.68) + '" r="' + (w * 0.08) + '" fill="#FF4D6D" stroke="' + IK + '" stroke-width="2"/><circle cx="' + (x + w * 0.2) + '" cy="' + (y + h * 0.78) + '" r="' + (w * 0.055) + '" fill="#3D8BFF" stroke="' + IK + '" stroke-width="2"/><circle cx="' + (x + w * 0.8) + '" cy="' + (y + h * 0.78) + '" r="' + (w * 0.055) + '" fill="#3D8BFF" stroke="' + IK + '" stroke-width="2"/><circle cx="' + (x + w / 2) + '" cy="' + y + '" r="3.5" fill="#FFF6C8" stroke="' + IK + '" stroke-width="2"/>'; } },
+    magicien: { slot: 'head', draw: (a) => { const w = a.hw * 0.5, h = w * 0.95, x = a.hx - w / 2, y = a.hy - h + 4; return '<path d="M' + (x + 2) + ' ' + (y + h) + 'L' + x + ' ' + y + 'H' + (x + w) + 'L' + (x + w - 2) + ' ' + (y + h) + 'z" fill="#2A2340" stroke="' + IK + '" stroke-width="3.5" stroke-linejoin="round"/><rect x="' + (x + 1) + '" y="' + (y + h * 0.58) + '" width="' + (w - 2) + '" height="' + (h * 0.2) + '" fill="#B04DFF"/><path d="M' + (x + w * 0.2) + ' ' + (y + 5) + 'v' + (h * 0.4) + '" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".25"/><ellipse cx="' + a.hx + '" cy="' + (a.hy + 2) + '" rx="' + (w * 0.9) + '" ry="6" fill="#2A2340" stroke="' + IK + '" stroke-width="3.5"/><path d="M' + (x + w * 0.72) + ' ' + (y + h * 0.3) + 'l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#FFD23F"/>'; } },
+    fete: { slot: 'head', draw: (a) => { const w = a.hw * 0.42, h = w * 1.3, y = a.hy + 6; return '<path d="M' + (a.hx - w / 2) + ' ' + y + 'L' + a.hx + ' ' + (y - h) + 'L' + (a.hx + w / 2) + ' ' + y + 'z" fill="#FF5D8F" stroke="' + IK + '" stroke-width="3.5" stroke-linejoin="round"/><path d="M' + (a.hx - w * 0.33) + ' ' + (y - h * 0.26) + 'l' + (w * 0.66) + ' ' + (-h * 0.1) + 'M' + (a.hx - w * 0.2) + ' ' + (y - h * 0.56) + 'l' + (w * 0.4) + ' ' + (-h * 0.07) + '" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><circle cx="' + a.hx + '" cy="' + (y - h) + '" r="' + (w * 0.17) + '" fill="#3DE0C8" stroke="' + IK + '" stroke-width="3"/>'; } },
+    beret: { slot: 'head', draw: (a) => { const w = a.hw * 0.78; return '<path d="M' + (a.hx - w / 2) + ' ' + (a.hy + 4) + 'q' + (w * 0.05) + ' -' + (w * 0.42) + ' ' + (w * 0.55) + ' -' + (w * 0.38) + 'q' + (w * 0.5) + ' ' + (w * 0.06) + ' ' + (w * 0.45) + ' ' + (w * 0.4) + 'z" fill="#E2483D" stroke="' + IK + '" stroke-width="3.5" stroke-linejoin="round"/><path d="M' + (a.hx + w * 0.05) + ' ' + (a.hy - w * 0.34) + 'l2 -8" stroke="' + IK + '" stroke-width="4" stroke-linecap="round"/><path d="M' + (a.hx - w * 0.3) + ' ' + (a.hy - w * 0.12) + 'q' + (w * 0.15) + ' -' + (w * 0.15) + ' ' + (w * 0.35) + ' -' + (w * 0.16) + '" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".3"/>'; } },
+    star: { slot: 'eyes', draw: (a) => { const g = a.eg / 2, s = a.eg * 0.44; const st = (cx) => { let d = ''; for (let k = 0; k < 10; k++) { const ang = k * Math.PI / 5, r = k % 2 ? s * 0.5 : s; d += (k ? 'L' : 'M') + (cx + Math.sin(ang) * r).toFixed(1) + ' ' + (a.ey - Math.cos(ang) * r).toFixed(1); } return '<path d="' + d + 'z" fill="#FF5D8F" stroke="' + IK + '" stroke-width="2.5" stroke-linejoin="round"/>'; }; return '<g transform="rotate(' + a.er + ' ' + a.ex + ' ' + a.ey + ')">' + st(a.ex - g) + st(a.ex + g) + '<path d="M' + (a.ex - g * 0.4) + ' ' + a.ey + 'h' + (g * 0.8) + '" stroke="' + IK + '" stroke-width="3"/></g>'; } },
+    soleil: { slot: 'eyes', draw: (a) => { const g = a.eg / 2, rx = a.eg * 0.38, ry = a.eg * 0.27; return '<g transform="rotate(' + a.er + ' ' + a.ex + ' ' + a.ey + ')"><ellipse cx="' + (a.ex - g) + '" cy="' + a.ey + '" rx="' + rx + '" ry="' + ry + '" fill="#1B1530" stroke="#FFD23F" stroke-width="3"/><ellipse cx="' + (a.ex + g) + '" cy="' + a.ey + '" rx="' + rx + '" ry="' + ry + '" fill="#1B1530" stroke="#FFD23F" stroke-width="3"/><path d="M' + (a.ex - g + rx) + ' ' + a.ey + 'H' + (a.ex + g - rx) + '" stroke="#FFD23F" stroke-width="3"/><path d="M' + (a.ex - g - rx * 0.45) + ' ' + (a.ey - ry * 0.2) + 'l' + (rx * 0.55) + ' ' + (-ry * 0.45) + 'M' + (a.ex + g - rx * 0.45) + ' ' + (a.ey - ry * 0.2) + 'l' + (rx * 0.55) + ' ' + (-ry * 0.45) + '" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></g>'; } },
+    coeur: { slot: 'eyes', draw: (a) => { const g = a.eg / 2, s = a.eg * 0.4; const h = (cx) => '<path d="M' + cx + ' ' + (a.ey + s * 0.7) + 'C' + (cx - s * 1.3) + ' ' + (a.ey - s * 0.1) + ' ' + (cx - s * 0.6) + ' ' + (a.ey - s * 1.1) + ' ' + cx + ' ' + (a.ey - s * 0.35) + 'C' + (cx + s * 0.6) + ' ' + (a.ey - s * 1.1) + ' ' + (cx + s * 1.3) + ' ' + (a.ey - s * 0.1) + ' ' + cx + ' ' + (a.ey + s * 0.7) + 'z" fill="#FF4D6D" fill-opacity=".9" stroke="' + IK + '" stroke-width="2.5" stroke-linejoin="round"/>'; return '<g transform="rotate(' + a.er + ' ' + a.ex + ' ' + a.ey + ')">' + h(a.ex - g) + h(a.ex + g) + '<path d="M' + (a.ex - g * 0.35) + ' ' + (a.ey - s * 0.2) + 'h' + (g * 0.7) + '" stroke="' + IK + '" stroke-width="3"/></g>'; } },
+    noeud: { slot: 'neck', draw: (a) => { const w = 19; return '<path d="M' + a.nx + ' ' + a.ny + 'l-' + w + '-11v22zM' + a.nx + ' ' + a.ny + 'l' + w + '-11v22z" fill="#E2483D" stroke="' + IK + '" stroke-width="3" stroke-linejoin="round"/><circle cx="' + a.nx + '" cy="' + a.ny + '" r="5.5" fill="#B5281E" stroke="' + IK + '" stroke-width="2.5"/>'; } },
+    echarpe: { slot: 'neck', draw: (a) => '<path d="M' + (a.nx - 30) + ' ' + (a.ny - 6) + 'q30 14 60 0l2 10q-32 16-64 0z" fill="#3D8BFF" stroke="' + IK + '" stroke-width="3" stroke-linejoin="round"/><path d="M' + (a.nx + 14) + ' ' + (a.ny + 2) + 'l6 26h-12l-2-24z" fill="#3D8BFF" stroke="' + IK + '" stroke-width="3" stroke-linejoin="round"/><path d="M' + (a.nx - 20) + ' ' + (a.ny - 1) + 'l4 4M' + (a.nx - 6) + ' ' + (a.ny + 2) + 'l4 4M' + (a.nx + 8) + ' ' + (a.ny + 1) + 'l4 4" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".7"/>' }
   };
   function dress(svg, id, wear) {
     const a = ANCH[id] || ANCH.volt; let add = '';
@@ -180,12 +186,17 @@
 
   /* ================= Boutique ================= */
   const ITEMS = [
+    { id: 'comp-melo', cat: 'compagnon', slot: 'mascot', mascot: 'melo', name: 'Mélo, le chat pianiste', price: 250 },
+    { id: 'comp-hulotte', cat: 'compagnon', slot: 'mascot', mascot: 'hulotte', name: 'Hulotte, la chouette cheffe', price: 320 },
     { id: 'couronne', cat: 'mascotte', slot: 'head', name: 'Couronne', price: 180 },
     { id: 'magicien', cat: 'mascotte', slot: 'head', name: 'Chapeau de magicien', price: 120 },
     { id: 'fete', cat: 'mascotte', slot: 'head', name: 'Chapeau de fête', price: 70 },
     { id: 'star', cat: 'mascotte', slot: 'eyes', name: 'Lunettes de star', price: 100 },
     { id: 'soleil', cat: 'mascotte', slot: 'eyes', name: 'Lunettes de soleil', price: 80 },
     { id: 'noeud', cat: 'mascotte', slot: 'neck', name: 'Nœud papillon', price: 60 },
+    { id: 'beret', cat: 'mascotte', slot: 'head', name: 'Béret d\'artiste', price: 90 },
+    { id: 'coeur', cat: 'mascotte', slot: 'eyes', name: 'Lunettes cœur', price: 90 },
+    { id: 'echarpe', cat: 'mascotte', slot: 'neck', name: 'Écharpe d\'hiver', price: 70 },
     { id: 'fx-confetti', cat: 'effet', slot: 'fx', fx: 'confetti', name: 'Confettis', price: 90 },
     { id: 'fx-stars', cat: 'effet', slot: 'fx', fx: 'stars', name: 'Pluie d\'étoiles', price: 120 },
     { id: 'fx-fireworks', cat: 'effet', slot: 'fx', fx: 'fireworks', name: 'Feu d\'artifice', price: 160 },
@@ -195,44 +206,77 @@
     { id: 'theme-jungle', cat: 'decor', slot: 'decor', theme: 'jungle', name: 'Décor Jungle', price: 200, kidOnly: true, sw: 'linear-gradient(135deg,#0F2A1D 50%,#FFD23F 50%)' },
     { id: 'theme-espace', cat: 'decor', slot: 'decor', theme: 'espace', name: 'Décor Espace', price: 200, kidOnly: true, sw: 'linear-gradient(135deg,#150F33 50%,#3DF5D2 50%)' }
   ];
-  const CATS = [['mascotte', 'Pour ta mascotte', 'Pour votre mascotte'], ['effet', 'Fête de fin de morceau', 'Effet de fin de morceau'], ['notes', 'Couleur des notes', 'Couleur des notes'], ['decor', 'Décors', 'Décors']];
+  const CATS = [['compagnon', 'Nouveaux compagnons', 'Nouveaux compagnons'], ['mascotte', 'Pour ta mascotte', 'Pour votre mascotte'], ['effet', 'Fête de fin de morceau', 'Effet de fin de morceau'], ['notes', 'Couleur des notes', 'Couleur des notes'], ['decor', 'Décors', 'Décors']];
 
-  function Shop() {
+  /* aperçus dessinés : effets de fin de morceau et couleurs des notes */
+  function fxArt(fx) {
+    if (fx === 'confetti') return '<svg viewBox="0 0 120 90" class="fx-art" aria-hidden="true">' + [[18, 20, '#FF5D8F', 20], [40, 54, '#FFD23F', -30], [62, 16, '#3DB4FF', 45], [84, 48, '#5DDB7A', 10], [102, 22, '#B04DFF', -50], [30, 74, '#FF8A3D', 60], [76, 76, '#FF5D8F', -15], [96, 66, '#FFD23F', 30]].map((c, i) => '<rect class="fx-fall" style="animation-delay:' + (i * 0.18).toFixed(2) + 's" x="' + c[0] + '" y="' + c[1] + '" width="10" height="5" rx="1.5" fill="' + c[2] + '" transform="rotate(' + c[3] + ' ' + (c[0] + 5) + ' ' + (c[1] + 2) + ')"/>').join('') + '</svg>';
+    if (fx === 'stars') { const st = (x, y, r, c, d) => { let pth = ''; for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; pth += (k ? 'L' : 'M') + (x + Math.sin(a) * rr).toFixed(1) + ' ' + (y - Math.cos(a) * rr).toFixed(1); } return '<path class="fx-twinkle" style="animation-delay:' + d + 's" d="' + pth + 'z" fill="' + c + '"/>'; }; return '<svg viewBox="0 0 120 90" class="fx-art" aria-hidden="true">' + st(30, 30, 13, '#FFD23F', 0) + st(78, 22, 9, '#FFF0A0', 0.4) + st(96, 60, 12, '#FFD23F', 0.8) + st(50, 66, 8, '#FFF0A0', 1.2) + '</svg>'; }
+    let rays = ''; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; rays += '<line x1="' + (60 + Math.cos(a) * 10).toFixed(1) + '" y1="' + (44 + Math.sin(a) * 10).toFixed(1) + '" x2="' + (60 + Math.cos(a) * 32).toFixed(1) + '" y2="' + (44 + Math.sin(a) * 32).toFixed(1) + '" stroke="' + ['#FF5D8F', '#FFD23F', '#3DB4FF'][k % 3] + '" stroke-width="3.5" stroke-linecap="round"/>'; }
+    return '<svg viewBox="0 0 120 90" class="fx-art" aria-hidden="true"><g class="fx-boom">' + rays + '</g><circle cx="60" cy="44" r="5" fill="#FFF6D6"/></svg>';
+  }
+  function notesArt(it) {
+    const cols = it.id === 'notes-rainbow' ? ['#FF5D5D', '#FFB13D', '#5DDB7A', '#3DB4FF'] : it.id === 'notes-gold' ? ['url(#ngold)', 'url(#ngold)', 'url(#ngold)', 'url(#ngold)'] : ['#3DF5D2', '#C86BFF', '#3DF5D2', '#C86BFF'];
+    return '<svg viewBox="0 0 120 90" class="fx-art" aria-hidden="true"><defs><linearGradient id="ngold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B0"/><stop offset="1" stop-color="#D99A00"/></linearGradient></defs>' +
+      [[14, 18, 34], [40, 40, 22], [66, 8, 46], [92, 30, 30]].map((c, i) => '<rect x="' + c[0] + '" y="' + c[1] + '" width="18" height="' + c[2] + '" rx="7" fill="' + cols[i] + '"/>').join('') +
+      '<rect x="0" y="80" width="120" height="3" rx="1.5" fill="#FFE6A8"/></svg>';
+  }
+  function Shop(param) {
     const p = A.prof(), kid = A.isKid();
     p.owned = p.owned || {}; p.wear = p.wear || {};
-    const worn = (it) => (it.slot === 'decor' ? (p.kidTheme || 'scene') === it.theme : p.wear[it.slot] === it.id);
-    const preview = (it) => {
-      if (it.cat === 'mascotte') { const w = {}; w[it.slot] = it.id; return '<div class="shop-pv" style="color:var(--text)">' + M.svg(p.mascot, 'happy', w) + '</div>'; }
-      if (it.cat === 'effet') return '<div class="shop-pv shop-fx">' + ({ confetti: '🎉', stars: '⭐', fireworks: '🎆' })[it.fx] + '</div>';
-      return '<div class="shop-pv shop-sw" style="background:' + it.sw + '"></div>';
+    const items = ITEMS.filter((it) => !it.kidOnly || kid);
+    const cats = CATS.filter((c) => items.some((it) => it.cat === c[0]));
+    const tab = cats.some((c) => c[0] === param) ? param : cats[0][0];
+    const S = Shop.S = Shop.S || {}; if (S.p !== p.id) { S.p = p.id; S.try = null; }
+    const tryIt = S.try && ITEMS.find((x) => x.id === S.try);
+    const worn = (it) => (it.slot === 'decor' ? (p.kidTheme || 'scene') === it.theme : it.slot === 'mascot' ? p.mascot === it.mascot : p.wear[it.slot] === it.id);
+    /* la vitrine : le compagnon, avec l'objet essayé */
+    const stageMascot = tryIt && tryIt.slot === 'mascot' ? tryIt.mascot : p.mascot;
+    const stageWear = Object.assign({}, p.wear); if (tryIt && (tryIt.slot === 'head' || tryIt.slot === 'eyes' || tryIt.slot === 'neck')) stageWear[tryIt.slot] = tryIt.id;
+    const art = (it) => {
+      if (it.cat === 'compagnon') return '<div class="si-art">' + M.svg(it.mascot, 'happy', null) + '</div>';
+      if (it.cat === 'mascotte') { const w = {}; w[it.slot] = it.id; return '<div class="si-art">' + M.svg(p.mascot, 'happy', w) + '</div>'; }
+      if (it.cat === 'effet') return '<div class="si-art si-dark">' + fxArt(it.fx) + '</div>';
+      if (it.cat === 'notes') return '<div class="si-art si-dark">' + notesArt(it) + '</div>';
+      return '<div class="si-art" style="background:' + it.sw + '"></div>';
     };
     const card = (it) => {
-      const own = !!p.owned[it.id], on = own && worn(it);
-      const btn = own ? '<button class="btn small' + (on ? '' : ' ghost') + '" data-wear="' + it.id + '">' + (on ? (it.slot === 'decor' ? 'Utilisé' : 'Enlever') : (it.slot === 'decor' ? 'Utiliser' : 'Mettre')) + '</button>'
-        : '<button class="btn small' + (p.coins >= it.price ? '' : ' ghost') + '" data-buy="' + it.id + '"><span class="coin"></span> ' + it.price + '</button>';
-      return '<div class="shop-item' + (on ? ' on' : '') + '">' + preview(it) + '<div class="label">' + A.esc(it.name) + '</div>' +
-        (it.cat === 'effet' ? '<button class="say" data-try="' + it.fx + '" type="button">Essayer</button>' : '') + btn + '</div>';
+      const own = !!p.owned[it.id], on = own && worn(it), afford = p.coins >= it.price;
+      const btn = own ? '<button class="btn small' + (on ? '' : ' ghost') + '" data-wear="' + it.id + '">' + (on ? (it.slot === 'decor' || it.slot === 'mascot' ? 'Choisi' : 'Enlever') : (it.slot === 'decor' || it.slot === 'mascot' ? 'Choisir' : 'Mettre')) + '</button>'
+        : '<button class="btn small' + (afford ? '' : ' ghost') + '" data-buy="' + it.id + '"><span class="coin"></span> ' + it.price + '</button>';
+      const canTry = !own && (it.cat === 'mascotte' || it.cat === 'compagnon' || it.cat === 'effet');
+      return '<div class="shop-item' + (on ? ' on' : '') + (S.try === it.id ? ' trying' : '') + '">' + (own ? '<span class="si-own">' + (on ? (kid ? 'Sur toi' : 'Utilisé') : (kid ? 'À toi' : 'Acheté')) + '</span>' : '') + art(it) +
+        '<div class="label">' + A.esc(it.name) + '</div>' +
+        '<div class="si-act">' + (canTry ? '<button class="say" data-try="' + it.id + '" type="button">Essayer</button>' : '') + btn + '</div></div>';
     };
-    const items = ITEMS.filter((it) => !it.kidOnly || kid);
-    A.shell('accueil', A.header('<span class="chip"><span class="coin"></span>' + p.coins + '</span>') +
-      '<div class="between"><h1 class="h1">Boutique</h1><a class="btn small ghost" href="#trophees">Trophées</a></div>' +
-      '<div class="help">' + (kid ? 'Gagne des pièces en jouant (morceaux, exercices, quiz, trophées), puis offre-toi des surprises !' : 'Les pièces se gagnent en jouant : morceaux, exercices, quiz et trophées.') + '</div>' +
-      CATS.map((c) => { const list = items.filter((it) => it.cat === c[0]); return list.length ? '<div class="h2">' + (kid ? c[1] : c[2]) + '</div><div class="shop-grid">' + list.map(card).join('') + '</div>' : ''; }).join(''));
+    A.shell('accueil', A.header() +
+      '<div class="shop-hero"><div class="sh-stage">' + M.svg(stageMascot, 'happy', stageWear) + '</div>' +
+        '<div class="sh-side"><h1 class="h1">Boutique</h1>' +
+          '<div class="sh-coins"><span class="coin big"></span><b>' + (p.coins || 0) + '</b><span class="help">pièces</span></div>' +
+          '<div class="help">' + (tryIt ? (kid ? 'Tu essaies : ' : 'Essai : ') + A.esc(tryIt.name) + (p.coins >= tryIt.price ? '' : ' · il manque ' + (tryIt.price - p.coins) + ' pièces') : (kid ? 'Gagne des pièces en jouant, puis offre-toi des surprises. Touche «\u00a0Essayer\u00a0» pour voir avant d\'acheter.' : 'Les pièces se gagnent en jouant. «\u00a0Essayer\u00a0» montre l\'objet avant l\'achat.')) + '</div>' +
+          '<a class="btn small ghost" href="#trophees">' + (kid ? 'Mes trophées' : 'Trophées') + '</a></div></div>' +
+      '<div class="shop-tabs" role="tablist">' + cats.map((c) => '<a role="tab" aria-selected="' + (c[0] === tab) + '" href="#boutique-' + c[0] + '">' + (kid ? c[1] : c[2]) + '</a>').join('') + '</div>' +
+      '<div class="shop-grid">' + items.filter((it) => it.cat === tab).map(card).join('') + '</div>');
     document.querySelectorAll('[data-buy]').forEach((b) => b.onclick = () => {
       const it = ITEMS.find((x) => x.id === b.dataset.buy);
       if (p.coins < it.price) { A.toast((kid ? 'Il te manque ' : 'Il manque ') + (it.price - p.coins) + ' pièces'); return; }
       if (!b.dataset.ok) { b.dataset.ok = '1'; b.innerHTML = 'Confirmer ?'; setTimeout(() => { if (document.body.contains(b)) { delete b.dataset.ok; b.innerHTML = '<span class="coin"></span> ' + it.price; } }, 3000); return; }
-      p.coins -= it.price; p.owned[it.id] = Date.now();
-      if (it.slot === 'decor') p.kidTheme = it.theme; else p.wear[it.slot] = it.id;
+      p.coins -= it.price; p.owned[it.id] = Date.now(); S.try = null;
+      if (it.slot === 'decor') p.kidTheme = it.theme; else if (it.slot === 'mascot') p.mascot = it.mascot; else p.wear[it.slot] = it.id;
       A.save(); fanfare(); celebrate(it.fx || 'confetti', 1400); A.toast((kid ? 'Bravo, c\'est à toi : ' : 'Acheté : ') + it.name); A.route();
     });
     document.querySelectorAll('[data-wear]').forEach((b) => b.onclick = () => {
       const it = ITEMS.find((x) => x.id === b.dataset.wear);
       if (it.slot === 'decor') p.kidTheme = (p.kidTheme || 'scene') === it.theme ? 'scene' : it.theme;
+      else if (it.slot === 'mascot') { p.mascot = it.mascot; A.toast(M.list[it.mascot].name + (kid ? ' t\'accompagne !' : ' vous accompagne')); }
       else p.wear[it.slot] = p.wear[it.slot] === it.id ? null : it.id;
       A.save(); A.route();
     });
-    document.querySelectorAll('[data-try]').forEach((b) => b.onclick = (e) => { e.preventDefault(); celebrate(b.dataset.try); });
+    document.querySelectorAll('[data-try]').forEach((b) => b.onclick = (e) => {
+      e.preventDefault(); const it = ITEMS.find((x) => x.id === b.dataset.try);
+      if (it.cat === 'effet') { celebrate(it.fx); return; }
+      S.try = S.try === it.id ? null : it.id; A.route(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   }
 
   /* ================= Écran des trophées ================= */
@@ -254,7 +298,7 @@
   /* les trophées se vérifient après chaque étape du parcours */
   if (window.Path && window.Path.report) {
     const orig = window.Path.report;
-    window.Path.report = function (type, ref, res) { const r = orig.apply(this, arguments); markDay(); A.save(); if (!(res && res.concert)) setTimeout(() => check(), 900); return r; };
+    window.Path.report = function (type, ref, res) { const r = orig.apply(this, arguments); if (r && r.passed && r.first && !r.bonus) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'step' } })); markDay(); A.save(); if (!(res && res.concert)) setTimeout(() => check(), 900); return r; };
   }
   /* et à chaque retour à l'accueil ou au parcours */
   window.addEventListener('hashchange', () => { const h = location.hash; if (/^#(accueil|parcours)?$/.test(h)) setTimeout(() => check(), 700); });

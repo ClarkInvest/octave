@@ -118,6 +118,8 @@ window.Music = (function () {
     }
     if (n.label) out += '<text x="' + x + '" y="' + labelY + '" text-anchor="middle" font-size="' + (g * 1.15) + '" font-weight="600" fill="' + col + '">' + n.label + '</text>';
     if (n.finger && n.fingerY) out += '<text x="' + x + '" y="' + n.fingerY + '" text-anchor="middle" font-size="' + (g * 1.05) + '" font-weight="700" font-style="italic" fill="' + col + '" opacity=".85">' + n.finger + '</text>';
+    /* partition défilante : chaque note est repérable (groupe joué ensemble) pour changer sa couleur sans tout redessiner */
+    if (n.gi !== undefined) out = '<g class="sn' + (n.cls ? ' ' + n.cls : '') + '" data-gi="' + n.gi + '">' + out + '</g>';
     return out;
   }
   const fiveLines = (top, W, g, x0) => { let o = ''; for (let i = 0; i < 5; i++) o += '<line x1="' + (x0 || 0) + '" x2="' + W + '" y1="' + (top + i * g) + '" y2="' + (top + i * g) + '" stroke="currentColor" stroke-width="1" opacity=".55"/>'; return o; };
@@ -134,9 +136,9 @@ window.Music = (function () {
       const sep = opts.sep || g * 5.5, topB = top + 4 * g + sep, H = opts.height || topB + 4 * g + 3 * g;
       const x0 = g * 1.4;
       let out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="100%" preserveAspectRatio="xMinYMid meet" role="img" aria-label="' + (opts.label || 'Partition à deux mains') + '" style="color:' + ink + '">';
-      out += fiveLines(top, W, g, x0) + fiveLines(topB, W, g, x0);
+      out += fiveLines(top, W, g, opts.noBrace ? 0 : x0) + fiveLines(topB, W, g, opts.noBrace ? 0 : x0);
       /* accolade et barre de début */
-      out += '<line x1="' + x0 + '" x2="' + x0 + '" y1="' + top + '" y2="' + (topB + 4 * g) + '" stroke="currentColor" stroke-width="1.4"/>' +
+      if (!opts.noBrace) out += '<line x1="' + x0 + '" x2="' + x0 + '" y1="' + top + '" y2="' + (topB + 4 * g) + '" stroke="currentColor" stroke-width="1.4"/>' +
         '<path d="M' + (x0 - 3) + ' ' + top + 'q-' + g * 0.9 + ' ' + g * 0.4 + ' -' + g * 0.5 + ' ' + ((topB + 4 * g - top) / 4) + 't-' + g * 0.6 + ' ' + ((topB + 4 * g - top) / 4) + 't' + g * 0.6 + ' ' + ((topB + 4 * g - top) / 4) + 't' + g * 0.5 + ' ' + ((topB + 4 * g - top) / 4) + '" fill="none" stroke="currentColor" stroke-width="' + g * 0.25 + '" stroke-linecap="round"/>';
       if (opts.clefShown !== false) out += clefPath('sol', x0 + 4, top, g) + clefPath('fa', x0 + 4, topB, g);
       out += barLines(opts.bars, top, topB + 4 * g, g);

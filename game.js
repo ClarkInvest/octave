@@ -9,7 +9,7 @@
     /* étape d'un cours « Apprendre ce morceau » : réglages imposés par le cours */
     const course = parts[1] === 'cours' && window.Course ? window.Course.stepOf(song, +parts[2]) : null;
     const p = A.prof(), kid = A.isKid(), DB = A.DB;
-    const st = { mode: concert ? 'defi' : course ? course.mode : (DB.input.gameMode || 'tranquille'), speed: course ? course.speed : DB.input.gameSpeed || 1, metro: DB.input.metro !== false, fingers: DB.input.fingers !== false, accomp: !!DB.input.accomp };
+    const st = { mode: concert ? 'defi' : course ? course.mode : (DB.input.gameMode || 'tranquille'), speed: course ? course.speed : DB.input.gameSpeed || 1, metro: DB.input.metro !== false, fingers: DB.input.fingers !== false, accomp: !!DB.input.accomp, names: !!DB.input.staffNames, zones: DB.input.zones !== false, view: DB.input.gview || 'both' };
     const back = course ? '#apprendre-' + song.id : A.prevHash && A.prevHash.indexOf('jeu') !== 0 ? '#' + A.prevHash : '#morceaux';
     const micro = () => DB.input.source === 'micro';
 
@@ -36,9 +36,13 @@
 
     /* tessiture du clavier : octaves entières autour du morceau */
     const ms = song.notes.map((n) => n.m);
-    let lo = Math.min(...ms) - 2, hi = Math.max(...ms) + 2;
-    lo = lo - (lo % 12); hi = hi + ((12 - (hi % 12)) % 12);
-    if (hi - lo < 24) hi = lo + 24;
+    /* clavier resserré autour du morceau (touches plus larges, notes plus lisibles) :
+       on commence sur un Do ou un Fa, on finit sur un Mi ou un Si, avec un minimum de touches */
+    let lo = Math.min(...ms) - 1, hi = Math.max(...ms) + 1;
+    while (lo % 12 !== 0 && lo % 12 !== 5) lo--;
+    while (hi % 12 !== 4 && hi % 12 !== 11) hi++;
+    const minW = window.innerWidth < 640 ? 10 : 15, wc = () => { let n = 0; for (let m = lo; m <= hi; m++) if (!E.isBlack(m)) n++; return n; };
+    let side = 0; while (wc() < minW) { if (side++ % 2) { lo--; while (E.isBlack(lo)) lo--; } else { hi++; while (E.isBlack(hi)) hi++; } }
     const whites = []; for (let m = lo; m <= hi; m++) if (!E.isBlack(m)) whites.push(m);
     const ww = 100 / whites.length;
     const geo = {};
@@ -50,13 +54,24 @@
     function build() {
       t0 = barStart(pr.from); const t1 = pickup + pr.to * bar;
       const mine = pr.hand === 'droite' ? 'd' : pr.hand === 'gauche' ? 'g' : null;
-      view = song.notes.filter((n) => n.t >= t0 - 1e-6 && n.t < t1 - 1e-6).map((n) => ({ m: n.m, t: +(n.t - t0).toFixed(4), d: n.d, h: n.h, f: n.f, auto: !!mine && n.h !== mine }));
+      view = song.notes.filter((n) => n.t >= t0 - 1e-6 && n.t < t1 - 1e-6).map((n) => ({ m: n.m, t: +(n.t - t0).toFixed(4), d: n.d, h: n.h, f: n.f, fl: n.fl, auto: !!mine && n.h !== mine }));
       /* accompagnement en fond (morceaux à une main) : joué par l'appli, ni affiché ni noté */
       if (st.accomp && !both) MU.accomp(song).forEach((n) => { if (n.t >= t0 - 1e-6 && n.t < t1 - 1e-6) view.push({ m: n.m, t: +(n.t - t0).toFixed(4), d: Math.min(n.d, t1 - n.t), h: 'g', vel: n.vel, auto: true, acc: true }); });
       view.sort((a, b) => a.t - b.t || a.m - b.m);
       vlen = view.reduce((a, n) => Math.max(a, n.t + n.d), 0);
       const group = (list) => { const out = []; list.forEach((n) => { const g = out.length && Math.abs(out[out.length - 1].t - n.t) < 1e-6 ? out[out.length - 1] : null; if (g) g.notes.push(n); else out.push({ t: n.t, notes: [n] }); }); return out; };
       groups = group(view.filter((n) => !n.auto)); sgroups = group(view.filter((n) => !n.acc));
+      /* positions de la main : touche blanche sous le pouce (main droite) ou sous le petit doigt (main gauche) ;
+         une note qui oblige à déplacer la main est marquée, pour prévenir avant qu'elle arrive */
+      ['d', 'g'].forEach((h) => {
+        let prev = null;
+        view.filter((n) => !n.acc && n.h === h && n.f).sort((a, b) => a.t - b.t || a.m - b.m).forEach((n) => {
+          n.base = h === 'd' ? MU.diat(n.m) - (n.f - 1) : MU.diat(n.m) - (5 - n.f);
+          n.move = !!prev && prev.base !== n.base && n.t > prev.t + 1e-6;
+          if (n.move) n.moveDir = n.base > prev.base ? 1 : -1;
+          prev = n;
+        });
+      });
     }
     build();
 
@@ -66,8 +81,8 @@
         '<div class="g-title"><div class="eyebrow">' + (concert ? (kid ? 'Concert de fin de monde' : 'Concert · fin du monde') : course ? 'Cours · étape ' + (course.n + 1) + ' : ' + A.esc(course.title) : A.esc(song.by) + ' · Niveau ' + song.level) + '</div><div class="h2">' + A.esc(song.title) + '</div><div class="g-work" id="gwork" hidden></div></div>' +
         '<div class="g-ctrl"><div class="seg" role="group" aria-label="Mode de jeu"><button data-gm="tranquille">Tranquille</button><button data-gm="defi">Défi</button></div>' +
         '<div class="chip g-speed"><button class="icon-btn" id="slower" aria-label="Ralentir">−</button><span id="speed"></span><button class="icon-btn" id="faster" aria-label="Accélérer">+</button></div>' +
-        '<button class="btn small ghost" id="listen">Écouter</button><button class="icon-btn" id="grot" aria-label="Tourner l\'écran (portrait ou paysage)">' + A.ICON.rotate + '</button></div></div>' +
-      '<div class="g-staff card' + (both ? ' grand' : '') + '" id="gstaff"></div>' +
+        '<button class="btn small ghost" id="listen">Écouter</button><button class="icon-btn g-viewbtn" id="gview"></button><button class="icon-btn" id="grot" aria-label="Tourner l\'écran (portrait ou paysage)">' + A.ICON.rotate + '</button></div></div>' +
+      '<div class="g-staff' + (both ? ' grand' : '') + '" id="gstaff"></div>' +
       '<div class="g-area" id="garea"><canvas id="gcv"></canvas>' +
         '<div class="g-hud"><div class="g-prog"><i id="gprog"></i></div><div class="g-stats"><div><span class="eyebrow">Précision</span><b id="gacc">—</b></div><div><span class="eyebrow">Série</span><b id="gcombo" class="accent-text">0</b></div></div></div>' +
         '<div class="g-mascot" id="gmascot" style="color:var(--text)">' + M.svg(p.mascot) + '</div>' +
@@ -77,6 +92,18 @@
       '<div class="kbd-wrap g-kbd"><div class="kbd" id="gkbd" aria-label="Clavier"></div></div>' +
       '</div>');
     document.querySelector('.main').classList.add('main-game');
+    /* affichage : notes qui tombent et partition, ou l'un des deux seulement */
+    const VIEWS = { both: 'Notes et partition', notes: 'Notes qui tombent seules', score: 'Partition seule' };
+    const svgI = (b) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + b + '</svg>';
+    const VIEW_ICON = { both: svgI('<rect x="3" y="3" width="18" height="6" rx="1.5"/><path d="M7 13v8M12 15v6M17 12v9"/>'), notes: svgI('<path d="M6 3v12M12 7v12M18 4v10"/><path d="M3 21h18"/>'), score: svgI('<path d="M3 7h18M3 10.5h18M3 14h18M3 17.5h18"/><circle cx="9" cy="14" r="2" fill="currentColor"/><path d="M11 14V6"/>') };
+    function setView(v) {
+      st.view = VIEWS[v] ? v : 'both';
+      const gm = document.querySelector('.game'); gm.classList.remove('v-both', 'v-notes', 'v-score'); gm.classList.add('v-' + st.view);
+      const b = document.getElementById('gview');
+      b.innerHTML = VIEW_ICON[st.view]; b.setAttribute('aria-label', 'Affichage : ' + VIEWS[st.view] + '. Toucher pour changer'); b.title = VIEWS[st.view];
+    }
+    setView(st.view);
+    document.getElementById('gview').onclick = () => { const order = ['both', 'notes', 'score']; setView(order[(order.indexOf(st.view) + 1) % 3]); DB.input.gview = st.view; A.save(); A.toast(VIEWS[st.view]); requestAnimationFrame(() => fit()); };
 
     /* clavier */
     const kbd = document.getElementById('gkbd'), keyEls = {};
@@ -121,9 +148,9 @@
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
       cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
       ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-      staffKey = ''; drawStaff(staffCur); draw(); placeOver();
+      buildStaff(); drawStaff(staffCur, run ? run.beat : staffCur); draw(); placeOver();
     }
-    const ro = new ResizeObserver(fit); ro.observe(area);
+    const ro = new ResizeObserver(fit); ro.observe(area); ro.observe(document.getElementById('gstaff'));
     A.onLeave(() => { ro.disconnect(); cancelAnimationFrame(raf); lightsOff(); autoOff(); A.stopInput(); E.sound.enabled = true; for (const m in keyEls) keyEls[m].classList.remove('on', 'target', 'demo'); });
 
     function setControls() {
@@ -168,95 +195,190 @@
     }
     function autoOff() { sounding.forEach((m) => E.sound.stop(m)); sounding.clear(); for (const m in keyEls) keyEls[m].classList.remove('demo'); }
 
-    /* partition : toutes les notes du passage (celles de l'autre main en gris), barres de mesure numérotées */
-    let staffKey = '', staffCur = 0;
-    function drawStaff(curT) {
-      const ci = sgroups.findIndex((g) => g.t >= curT - 1e-6), cur = ci < 0 ? sgroups.length : ci;
-      staffCur = curT;
-      const k = cur + '|' + (run ? run.kind : '');
-      if (k === staffKey) return; staffKey = k;
+    /* partition défilante : tout le passage sur une seule bande qui glisse sous un repère fixe,
+       la clé reste visible à gauche ; les notes jouées pâlissent, la note attendue prend la couleur de sa main */
+    const SG = { ppb: 60, X0: 30, scale: 1, head: 0, cur: -1, els: [], mv: null };
+    let staffCur = 0;
+    function buildStaff() {
       const box = document.getElementById('gstaff'); if (!box) return;
-      const H0 = both ? 196 : 128, W0 = Math.max(420, Math.round(H0 * (box.clientWidth - 28) / Math.max(60, box.clientHeight - 12))), dx = 56, x0 = both ? 104 : 90;
-      const from = Math.max(0, cur - 1), to = Math.min(sgroups.length, from + Math.floor((W0 - x0) / dx));
+      const H0 = both ? 196 : 128, gap = both ? 10 : 11, top = both ? 30 : 34, clef = MU.clefFor(song.notes);
+      let dt = 1e9; for (let i = 1; i < sgroups.length; i++) { const d = sgroups[i].t - sgroups[i - 1].t; if (d > 0.05) dt = Math.min(dt, d); }
+      if (dt > 1e8) dt = 1;
+      const ppb = Math.max(54, Math.min(150, 40 / dt)), X0 = 30, Wt = Math.ceil(X0 + (vlen + 1.5) * ppb + 60);
       const notes = [], bars = [];
-      for (let gi = from; gi < to; gi++) {
-        const g = sgroups[gi], x = x0 + (gi - from) * dx;
-        /* un nom par main et par accord : la note la plus grave */
-        const lowOf = (h) => { const ns = g.notes.filter((n) => !n.auto && (!both || n.h === h)); return ns.length ? Math.min.apply(null, ns.map((n) => n.m)) : null; };
-        const low = { d: lowOf('d'), g: lowOf('g') };
-        g.notes.forEach((n) => notes.push({ m: n.m, d: n.d, h: n.h, x, finger: st.fingers && !n.auto && gi >= cur ? n.f : 0,
-          color: gi < cur || n.auto ? COL.muted : gi === cur ? COL.accent : COL.text,
-          label: !n.auto && gi >= cur && gi < cur + 6 && n.m === (both ? low[n.h] : low.d) ? MU.natName(n.m) : '' }));
-        if (gi > 0) { const a = measureOf(sgroups[gi - 1].t + t0), b = measureOf(g.t + t0); if (b !== a) bars.push({ x: x - dx / 2, n: b }); }
+      sgroups.forEach((g, gi) => {
+        const x = X0 + g.t * ppb;
+        g.notes.forEach((n) => notes.push({ m: n.m, d: n.d, h: n.h, fl: n.fl, x, gi, cls: n.auto ? 'oh' : n.h === 'g' ? 'lh' : 'rh', finger: st.fingers && !n.auto ? n.f : 0, label: !n.auto && (kid || st.names) ? MU.natName(n.m, n.fl) : '' }));
+      });
+      for (let k = pr.from + 1; k <= pr.to; k++) bars.push({ x: X0 + (barStart(k) - t0) * ppb - Math.min(16, ppb * 0.3), n: k });
+      const base = { notes, width: Wt, height: H0, gap, top, bars, clefShown: false, label: both ? 'Partition à deux mains' : 'Partition' };
+      const long = both ? MU.staff(Object.assign(base, { grand: true, sep: 52, noBrace: true })) : MU.staff(Object.assign(base, { clef }));
+      const clefW = both ? 78 : 62;
+      const clefSvg = both ? MU.staff({ notes: [], grand: true, width: clefW, height: H0, gap, top, sep: 52, label: 'Clés' }) : MU.staff({ notes: [], clef, width: clefW, height: H0, gap, top, label: 'Clé' });
+      box.innerHTML = '<div class="gs-move" id="gsmove">' + long + '</div><div class="gs-clef">' + clefSvg + '</div><div class="gs-head" id="gshead"></div>';
+      const h = box.clientHeight, w = box.clientWidth;
+      SG.scale = h / H0; SG.ppb = ppb; SG.X0 = X0; SG.cur = -1;
+      SG.mv = document.getElementById('gsmove'); SG.mv.style.width = Math.round(Wt * SG.scale) + 'px';
+      box.querySelector('.gs-clef').style.width = Math.round(clefW * SG.scale) + 'px';
+      SG.head = Math.round(Math.max(clefW * SG.scale + 36, Math.min(w * 0.3, 260)));
+      document.getElementById('gshead').style.left = SG.head + 'px';
+      SG.els = []; box.querySelectorAll('.sn').forEach((el) => { const gi = +el.dataset.gi; (SG.els[gi] = SG.els[gi] || []).push(el); });
+    }
+    function drawStaff(curT, beat) {
+      if (!SG.mv || !document.body.contains(SG.mv)) buildStaff();
+      if (!SG.mv) return;
+      staffCur = curT;
+      const ci = sgroups.findIndex((g) => g.t >= curT - 1e-6), cur = ci < 0 ? sgroups.length : ci;
+      if (cur !== SG.cur) {
+        const a = SG.cur < 0 ? 0 : Math.max(0, Math.min(SG.cur, cur) - 1), b = SG.cur < 0 ? SG.els.length : Math.max(SG.cur, cur) + 2;
+        for (let gi = a; gi < b; gi++) (SG.els[gi] || []).forEach((el) => { el.classList.toggle('past', gi < cur); el.classList.toggle('cur', gi === cur); });
+        SG.cur = cur;
       }
-      const cursorX = cur < sgroups.length ? x0 + (cur - from) * dx : 0;
-      box.innerHTML = both
-        ? MU.staff({ notes, grand: true, width: W0, height: H0, gap: 10, top: 30, sep: 52, bars, cursorX, label: 'Partition à deux mains' })
-        : MU.staff({ notes, clef: MU.clefFor(song.notes), width: W0, height: H0, gap: 11, top: 34, bars, cursorX, label: 'Partition' });
+      const bt = beat === undefined ? curT : beat;
+      SG.mv.style.transform = 'translate3d(' + (SG.head - (SG.X0 + bt * SG.ppb) * SG.scale).toFixed(1) + 'px,0,0)';
     }
 
-    /* dessin des notes qui tombent */
+    /* ---------- la fosse : notes qui tombent ----------
+       couleurs par main (droite ambre, gauche lagon), couloirs sombres sous les touches noires,
+       faisceau de lumière sur les touches jouées, étincelles quand c'est juste, zones des mains en bas */
+    const HC = { d: { a: '#FFD27A', b: '#FF8A3D', glow: '#FF9F45', ink: '#3A1D00' }, g: { a: '#6FF0DA', b: '#2E8FE8', glow: '#3FC7E6', ink: '#03263A' } };
+    const sparks = [];
+    const whiteOfDiat = {}; whites.forEach((m, i) => { whiteOfDiat[MU.diat(m)] = i; });
+    function burst(m, h) {
+      const g = geo[m]; if (!g || !cv.clientWidth) return;
+      const W = cv.clientWidth, x = (g.x + g.w / 2) / 100 * W, y = cv.clientHeight - 6, col = (HC[h] || HC.d).a;
+      for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9, v = 1.6 + Math.random() * 3.2; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: i % 3 ? col : '#FFFFFF', r: 1.2 + Math.random() * 2 }); }
+      if (sparks.length > 220) sparks.splice(0, sparks.length - 220);
+    }
+    const handFor = (m) => { const n = view.find((x) => x.m === m && !x.auto && !x.acc && !x.hit && !x.miss); return n ? n.h : (m < 60 ? 'g' : 'd'); };
+    let lastDraw = 0;
     function draw() {
       const W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
-      ctx2.clearRect(0, 0, W, H);
-      const kw = W * (100 / whites.length) / 100;
-      ctx2.fillStyle = COL.line; ctx2.globalAlpha = 0.35;
-      whites.forEach((m, i) => ctx2.fillRect(Math.round(i * kw), 0, 1, H));
-      const hitY = H - 6, ppb = Math.max(70, H / 4.2), beat = run ? run.beat : -1.5;
+      const now = performance.now(), dts = Math.min(50, now - (lastDraw || now)) / 16.7; lastDraw = now;
+      const bg = ctx2.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#120E24'); bg.addColorStop(1, '#221A3E');
+      ctx2.fillStyle = bg; ctx2.fillRect(0, 0, W, H);
+      const kw = W / whites.length;
+      /* couloirs des touches noires et séparations Mi-Fa / Si-Do */
+      ctx2.fillStyle = 'rgba(4,2,12,.42)';
+      for (const k in geo) { const g = geo[k]; if (g.black) ctx2.fillRect(g.x / 100 * W, 0, g.w / 100 * W, H); }
+      whites.forEach((m, i) => { const pc = m % 12; ctx2.fillStyle = pc === 4 || pc === 11 ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.025)'; ctx2.fillRect(Math.round((i + 1) * kw), 0, 1, H); });
+      const hitY = H - 4, ppb = Math.max(70, H / 4.2), beat = run ? run.beat : -1.5;
       /* débuts de mesure */
       ctx2.font = '600 10px Inter, sans-serif'; ctx2.textAlign = 'left';
       for (let k = pr.from; k <= pr.to + 1; k++) {
         const y = hitY - (barStart(k) - t0 - beat) * ppb; if (y < 0 || y > hitY - 4) continue;
-        ctx2.globalAlpha = 0.28; ctx2.fillStyle = COL.muted; ctx2.fillRect(0, Math.round(y), W, 1);
-        if (k <= pr.to) { ctx2.globalAlpha = 0.7; ctx2.fillText(String(k), 4, y - 3); }
+        ctx2.fillStyle = 'rgba(255,255,255,.09)'; ctx2.fillRect(0, Math.round(y), W, 1);
+        if (k <= pr.to) { ctx2.fillStyle = 'rgba(214,206,240,.55)'; ctx2.fillText(String(k), 5, y - 4); }
       }
-      ctx2.globalAlpha = 1;
-      ctx2.fillStyle = COL.accent; ctx2.fillRect(0, hitY, W, 3);
-      if (run && run.fxs) {
-        const now = performance.now();
-        run.fxs = run.fxs.filter((f) => now - f.t < 700);
-        ctx2.textAlign = 'center'; ctx2.font = '700 13px ' + (kid ? 'Rubik' : 'Inter') + ', sans-serif';
-        run.fxs.forEach((f) => {
-          const g = geo[f.m]; if (!g) return;
-          const k = (now - f.t) / 700, x = (g.x + g.w / 2) / 100 * W;
-          ctx2.globalAlpha = 1 - k; ctx2.fillStyle = f.kind === 'good' ? COL.good : f.kind === 'bad' ? COL.bad : COL.muted;
-          ctx2.fillText(f.text, Math.max(40, Math.min(W - 40, x)), hitY - 26 - k * 22);
-        });
-        ctx2.globalAlpha = 1;
-      }
+      /* zones des mains : où poser chaque main maintenant, et le prochain déplacement */
+      if (st.zones !== false) ['d', 'g'].forEach((h) => {
+        const next = view.find((n) => !n.acc && !n.auto && n.h === h && !n.hit && !n.miss && n.base !== undefined);
+        if (!next) return;
+        const curN = next.move && next.t - beat > 0.05 ? view.slice().reverse().find((n) => !n.acc && !n.auto && n.h === h && n.base !== undefined && n.t < next.t - 1e-6) : next;
+        const zone = (b2, dashed, alpha) => {
+          const i0 = whiteOfDiat[b2]; if (i0 === undefined) return null;
+          const x = i0 * kw, w = Math.min(5, whites.length - i0) * kw, y = H - 46;
+          const gr = ctx2.createLinearGradient(0, y, 0, hitY); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, HC[h].glow + (alpha || '44'));
+          ctx2.fillStyle = gr; ctx2.fillRect(x + 2, y, w - 4, hitY - y);
+          if (dashed) { ctx2.setLineDash([5, 4]); ctx2.strokeStyle = HC[h].a; ctx2.lineWidth = 1.5; roundRect(ctx2, x + 2, y, w - 4, hitY - y, 8); ctx2.stroke(); ctx2.setLineDash([]); }
+          return { x, w, y };
+        };
+        if (curN && curN.base !== undefined) zone(curN.base, false, '38');
+        if (next.move && next.t - beat < 2.5 && next.t - beat > -0.2) {
+          const z = zone(next.base, true, '55');
+          if (z) {
+            const txt = (next.moveDir > 0 ? '→ ' : '← ') + (kid ? 'Déplace ta main ' : 'Main ') + (h === 'd' ? 'droite' : 'gauche');
+            ctx2.font = '700 12px ' + (kid ? 'Rubik' : 'Inter') + ', sans-serif'; ctx2.textAlign = 'center';
+            const tw = ctx2.measureText(txt).width + 16, cx = Math.max(tw / 2 + 4, Math.min(W - tw / 2 - 4, z.x + z.w / 2)), cy = z.y - 14;
+            ctx2.fillStyle = 'rgba(18,14,36,.85)'; roundRect(ctx2, cx - tw / 2, cy - 11, tw, 22, 11); ctx2.fill();
+            ctx2.strokeStyle = HC[h].a; ctx2.lineWidth = 1.2; ctx2.stroke();
+            ctx2.fillStyle = HC[h].a; ctx2.fillText(txt, cx, cy + 4);
+          }
+        }
+      });
+      /* faisceaux de lumière sur les touches enfoncées */
+      E.held.forEach((m) => {
+        const g = geo[m]; if (!g) return;
+        const x = g.x / 100 * W, w = g.w / 100 * W, c = HC[handFor(m)];
+        const gr = ctx2.createLinearGradient(0, hitY, 0, hitY - H * 0.55); gr.addColorStop(0, c.glow + '88'); gr.addColorStop(1, c.glow + '00');
+        ctx2.fillStyle = gr; ctx2.fillRect(x, hitY - H * 0.55, w, H * 0.55);
+      });
       const cur = run && run.kind === 'play' && st.mode === 'tranquille' ? run.gi : -1;
       const curT = cur >= 0 && groups[cur] ? groups[cur].t : null;
       const style = (p.wear || {}).notes;
       view.forEach((n) => {
         if (n.acc) return;
         const sit = curT !== null && !n.auto && !n.hit && n.t <= beat && Math.abs(curT - n.t) < 1e-6; /* note attendue : posée sur la ligne */
-        const yBottom = sit ? hitY : hitY - (n.t - beat) * ppb, h = Math.max(14, n.d * ppb - 6), y = yBottom - h;
+        const yBottom = sit ? hitY : hitY - (n.t - beat) * ppb, h = Math.max(16, n.d * ppb - 6), y = yBottom - h;
         if (yBottom < -10 || y > H) return;
-        const g = geo[n.m], x = g.x / 100 * W + (g.black ? 1 : 4), w = g.w / 100 * W - (g.black ? 2 : 8);
+        const g = geo[n.m]; if (!g) return;
+        const x = g.x / 100 * W + (g.black ? 1 : 3), w = g.w / 100 * W - (g.black ? 2 : 6), r = Math.min(10, w / 2.4);
         if (n.auto) {
-          ctx2.globalAlpha = 0.45; ctx2.strokeStyle = COL.muted; ctx2.lineWidth = 1.5; ctx2.setLineDash([4, 3]);
-          roundRect(ctx2, x, y, w, h, Math.min(12, w / 2.5)); ctx2.stroke(); ctx2.setLineDash([]); ctx2.globalAlpha = 1;
+          ctx2.globalAlpha = 0.5; ctx2.strokeStyle = 'rgba(220,212,245,.7)'; ctx2.lineWidth = 1.5; ctx2.setLineDash([4, 3]);
+          roundRect(ctx2, x, y, w, h, r); ctx2.stroke(); ctx2.setLineDash([]); ctx2.globalAlpha = 1;
           return;
         }
-        let fill = kid ? COL.alt : COL.surf2, ink = kid ? '#FFFFFF' : COL.text, alpha = 1;
+        if (n.hit) {
+          /* note jouée : elle s'illumine puis s'efface */
+          if (!n.hitAt) n.hitAt = now;
+          const k = (now - n.hitAt) / 380; if (k >= 1) return;
+          ctx2.globalAlpha = 1 - k; ctx2.fillStyle = '#FFFFFF'; ctx2.shadowColor = HC[n.h].glow; ctx2.shadowBlur = 24;
+          roundRect(ctx2, x - k * 4, y, w + k * 8, h, r); ctx2.fill(); ctx2.shadowBlur = 0; ctx2.globalAlpha = 1;
+          return;
+        }
+        const c = HC[n.h] || HC.d;
+        let fill, ink = c.ink;
+        const gr = ctx2.createLinearGradient(0, y, 0, yBottom); gr.addColorStop(0, c.a); gr.addColorStop(1, c.b); fill = gr;
         /* couleurs achetées dans la boutique */
-        if (style === 'notes-rainbow') { fill = 'hsl(' + Math.round((n.m % 12) * 30) + ',85%,58%)'; ink = '#111'; }
-        else if (style === 'notes-gold') { const gr = ctx2.createLinearGradient(0, y, 0, yBottom); gr.addColorStop(0, '#FFE58A'); gr.addColorStop(1, '#D99A00'); fill = gr; ink = '#3A2800'; }
+        if (style === 'notes-rainbow') { fill = 'hsl(' + Math.round((n.m % 12) * 30) + ',90%,62%)'; ink = '#1B1030'; }
+        else if (style === 'notes-gold') { const g2 = ctx2.createLinearGradient(0, y, 0, yBottom); g2.addColorStop(0, '#FFF0B0'); g2.addColorStop(1, '#D99A00'); fill = g2; ink = '#3A2800'; }
         else if (style === 'notes-neon') { fill = n.m % 2 ? '#3DF5D2' : '#C86BFF'; ink = '#120C2C'; }
-        if (n.hit) { fill = COL.good; alpha = 0.35; } else if (n.miss) { fill = COL.bad; alpha = 0.35; }
-        else if ((curT !== null && Math.abs(curT - n.t) < 1e-6) || (st.mode === 'defi' && run && Math.abs(n.t - beat) < 0.5)) { fill = COL.accent; ink = css('--on-accent'); }
-        ctx2.globalAlpha = alpha; ctx2.fillStyle = fill;
-        roundRect(ctx2, x, y, w, h, Math.min(12, w / 2.5)); ctx2.fill();
-        if (!n.hit && !n.miss && fill !== COL.accent && !kid) { ctx2.strokeStyle = COL.line; ctx2.lineWidth = 1; ctx2.stroke(); }
+        const active = (curT !== null && Math.abs(curT - n.t) < 1e-6) || (st.mode === 'defi' && run && Math.abs(n.t - beat) < 0.5);
+        if (n.miss) { ctx2.globalAlpha = 0.45; fill = '#5A3A55'; ink = '#F3D9E6'; }
+        if (active) { ctx2.shadowColor = c.glow; ctx2.shadowBlur = 18; }
+        ctx2.fillStyle = fill; roundRect(ctx2, x, y, w, h, r); ctx2.fill();
+        ctx2.shadowBlur = 0;
+        /* reflet en haut de la note */
+        ctx2.fillStyle = 'rgba(255,255,255,.28)'; roundRect(ctx2, x + 2, y + 2, w - 4, Math.min(8, h / 3), Math.min(r, 4)); ctx2.fill();
+        if (active) { ctx2.strokeStyle = '#FFFFFF'; ctx2.lineWidth = 2; roundRect(ctx2, x, y, w, h, r); ctx2.stroke(); }
         ctx2.globalAlpha = 1;
-        if (h > 22 && w > 18 && !n.hit) { ctx2.fillStyle = ink; ctx2.font = '600 ' + (w > 34 ? 12 : 10) + 'px ' + (kid ? 'Rubik' : 'Inter') + ', sans-serif'; ctx2.textAlign = 'center'; ctx2.fillText(MU.natName(n.m), x + w / 2, yBottom - 8); }
-        /* doigté : petit rond en haut de la note */
-        if (st.fingers && n.f && h > 40 && w > 16 && !n.hit && !n.miss) {
-          const r = Math.min(10, w / 2.6), cx = x + w / 2, cy = y + r + 4;
-          ctx2.globalAlpha = 0.95; ctx2.fillStyle = COL.bg; ctx2.beginPath(); ctx2.arc(cx, cy, r, 0, 7); ctx2.fill();
-          ctx2.globalAlpha = 1; ctx2.fillStyle = COL.text; ctx2.font = '700 ' + Math.round(r * 1.2) + 'px Inter, sans-serif'; ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle'; ctx2.fillText(String(n.f), cx, cy + 0.5); ctx2.textBaseline = 'alphabetic';
+        if (h > 24 && w > 18) { ctx2.fillStyle = ink; ctx2.font = '700 ' + (w > 34 ? 12 : 10) + 'px ' + (kid ? 'Rubik' : 'Inter') + ', sans-serif'; ctx2.textAlign = 'center'; ctx2.fillText(MU.natName(n.m, n.fl), x + w / 2, yBottom - 8); }
+        /* doigté : pastille en haut de la note */
+        if (st.fingers && n.f && h > 42 && w > 16 && !n.miss) {
+          const rr = Math.min(10, w / 2.6), cx = x + w / 2, cy = y + rr + 5;
+          ctx2.fillStyle = 'rgba(18,14,36,.82)'; ctx2.beginPath(); ctx2.arc(cx, cy, rr, 0, 7); ctx2.fill();
+          ctx2.fillStyle = '#FFFFFF'; ctx2.font = '700 ' + Math.round(rr * 1.2) + 'px Inter, sans-serif'; ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle'; ctx2.fillText(String(n.f), cx, cy + 0.5); ctx2.textBaseline = 'alphabetic';
+        }
+        /* changement de position : petite flèche au-dessus de la note */
+        if (n.move && st.zones !== false && !n.miss && y > 12) {
+          const cx = x + w / 2, cy = y - 9;
+          ctx2.fillStyle = c.a; ctx2.beginPath();
+          if (n.moveDir > 0) { ctx2.moveTo(cx - 6, cy - 5); ctx2.lineTo(cx + 6, cy); ctx2.lineTo(cx - 6, cy + 5); } else { ctx2.moveTo(cx + 6, cy - 5); ctx2.lineTo(cx - 6, cy); ctx2.lineTo(cx + 6, cy + 5); }
+          ctx2.closePath(); ctx2.fill();
         }
       });
+      /* ligne de jeu lumineuse */
+      const lg = ctx2.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, 'rgba(255,230,170,.35)'); lg.addColorStop(0.5, 'rgba(255,240,200,.95)'); lg.addColorStop(1, 'rgba(255,230,170,.35)');
+      ctx2.shadowColor = '#FFD27A'; ctx2.shadowBlur = 12; ctx2.fillStyle = lg; ctx2.fillRect(0, hitY - 1, W, 3); ctx2.shadowBlur = 0;
+      /* étincelles */
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const q = sparks[i]; q.x += q.vx * dts; q.y += q.vy * dts; q.vy += 0.12 * dts; q.life -= 0.028 * dts;
+        if (q.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx2.globalAlpha = q.life; ctx2.fillStyle = q.col; ctx2.beginPath(); ctx2.arc(q.x, q.y, q.r, 0, 7); ctx2.fill();
+      }
+      ctx2.globalAlpha = 1;
+      /* petits mots : Parfait, Bien, Un peu tôt… */
+      if (run && run.fxs) {
+        run.fxs = run.fxs.filter((f) => now - f.t < 800);
+        ctx2.textAlign = 'center'; ctx2.font = '800 14px ' + (kid ? 'Rubik' : 'Inter') + ', sans-serif';
+        run.fxs.forEach((f) => {
+          const g = geo[f.m]; if (!g) return;
+          const k = (now - f.t) / 800, x = Math.max(44, Math.min(W - 44, (g.x + g.w / 2) / 100 * W)), y = hitY - 30 - k * 26;
+          ctx2.globalAlpha = 1 - k * k; ctx2.lineWidth = 4; ctx2.strokeStyle = 'rgba(18,14,36,.9)'; ctx2.strokeText(f.text, x, y);
+          ctx2.fillStyle = f.kind === 'good' ? '#7CF0A8' : f.kind === 'bad' ? '#FF8A9A' : '#E6DEFF'; ctx2.fillText(f.text, x, y);
+        });
+        ctx2.globalAlpha = 1;
+      }
     }
     function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
@@ -324,10 +446,10 @@
 
     /* déroulement */
     let saidReady = false;
-    function reset() { view.forEach((n) => { n.hit = false; n.miss = false; n.q = 0; }); }
+    function reset() { view.forEach((n) => { n.hit = false; n.miss = false; n.q = 0; n.hitAt = 0; }); sparks.length = 0; }
     function ready(keepScroll) {
       const sc = keepScroll ? over.scrollTop : 0;
-      stop(); reset(); staffKey = ''; drawStaff(0); draw();
+      stop(); reset(); buildStaff(); drawStaff(0, 0); draw();
       document.getElementById('gpause').hidden = true;
       const best = (p.songs || {})[song.id];
       const empty = !groups.length;
@@ -340,6 +462,8 @@
         '<div class="g-opts">' +
           (st.mode === 'defi' ? '<label class="row"><input type="checkbox" id="gmetro"' + (st.metro ? ' checked' : '') + '> Métronome</label>' : '') +
           '<label class="row"><input type="checkbox" id="gfing"' + (st.fingers ? ' checked' : '') + '> Doigtés</label>' +
+          '<label class="row"><input type="checkbox" id="gzones"' + (st.zones ? ' checked' : '') + '> Position des mains</label>' +
+          (kid ? '' : '<label class="row"><input type="checkbox" id="gnames"' + (st.names ? ' checked' : '') + '> Noms sur la partition</label>') +
           (!both ? '<label class="row"><input type="checkbox" id="gaccomp"' + (st.accomp ? ' checked' : '') + '> Accompagnement' + (micro() ? ' <span class="help">(pas au micro)</span>' : '') + '</label>' : '') +
         '</div>' +
         (empty ? '<div class="help step-rule">Rien à jouer pour cette main dans ce passage : choisissez l\'autre main ou d\'autres mesures.</div>' : '') +
@@ -347,8 +471,10 @@
         (DB.input.source !== 'ecran' && !A.inputOn() ? '<div class="help" style="margin-top:10px">Votre clavier n\'est pas connecté : <a href="#clavier">le connecter</a>, ou touchez le clavier à l\'écran.</div>' : '') +
         (concert || course ? '' : workPanel()) + '</div>';
       const mt = document.getElementById('gmetro'); if (mt) mt.onchange = () => { st.metro = mt.checked; DB.input.metro = st.metro; A.save(); };
-      const gf = document.getElementById('gfing'); gf.onchange = () => { st.fingers = gf.checked; DB.input.fingers = st.fingers; A.save(); staffKey = ''; drawStaff(0); draw(); };
-      const ga = document.getElementById('gaccomp'); if (ga) ga.onchange = () => { st.accomp = ga.checked; DB.input.accomp = st.accomp; A.save(); build(); staffKey = ''; drawStaff(0); draw(); };
+      const gz = document.getElementById('gzones'); if (gz) gz.onchange = () => { st.zones = gz.checked; DB.input.zones = st.zones; A.save(); draw(); };
+      const gn = document.getElementById('gnames'); if (gn) gn.onchange = () => { st.names = gn.checked; DB.input.staffNames = st.names; A.save(); buildStaff(); drawStaff(0, 0); };
+      const gf = document.getElementById('gfing'); gf.onchange = () => { st.fingers = gf.checked; DB.input.fingers = st.fingers; A.save(); buildStaff(); drawStaff(0, 0); draw(); };
+      const ga = document.getElementById('gaccomp'); if (ga) ga.onchange = () => { st.accomp = ga.checked; DB.input.accomp = st.accomp; A.save(); build(); buildStaff(); drawStaff(0, 0); draw(); };
       document.getElementById('ggo').onclick = () => { A.hush(); start(); };
       bindWork();
       if (!keepScroll && !saidReady && A.sayAuto() && !E.mic.running) { saidReady = true; setTimeout(() => A.say(song.title + '. ' + (st.mode === 'tranquille' ? 'La musique attend la bonne note.' : 'Joue en rythme.')), 350); }
@@ -387,7 +513,7 @@
         const end = n.t + n.d * 0.9;
         if (end >= prev && end < run.beat) { E.sound.stop(n.m); if (keyEls[n.m]) keyEls[n.m].classList.remove('demo'); }
       });
-      drawStaff(run.beat);
+      drawStaff(run.beat, run.beat);
       if (run.beat > vlen + 1) { stop(); document.getElementById('listen').textContent = 'Écouter'; ready(); }
     }
     /* tolérance : la note peut dépasser un peu la ligne avant que la musique s'arrête,
@@ -409,8 +535,8 @@
       const upto = Math.min(run.beat, g.t - 1e-4); autoPlay(run.autoBeat, upto); run.autoBeat = Math.max(run.autoBeat, upto);
       const near = g.t - run.beat < 0.6;
       lights(near ? new Set(g.notes.map((n) => n.m)) : new Set());
-      for (const m in keyEls) keyEls[m].classList.toggle('target', near && g.notes.some((n) => n.m === +m));
-      drawStaff(g.t);
+      for (const m in keyEls) { const n = near && g.notes.find((x) => x.m === +m); keyEls[m].classList.toggle('target', !!n); if (n) keyEls[m].dataset.h = n.h; }
+      drawStaff(g.t, run.beat);
     }
     function stepDefi(db) {
       const prev = run.beat; run.beat += db;
@@ -420,8 +546,8 @@
       view.forEach((n) => { if (!n.auto && !n.hit && !n.miss && run.beat > n.t + wait) { n.miss = true; n.missAt = run.beat; n.q = 0; run.missN++; if (run.combo >= 5) react('oops'); run.combo = 0; } });
       const soon = new Set(view.filter((n) => !n.auto && !n.hit && !n.miss && n.t - run.beat < 1 && n.t - run.beat > -win).map((n) => n.m));
       lights(soon);
-      for (const m in keyEls) keyEls[m].classList.toggle('target', soon.has(+m));
-      const g = groups.find((gg) => gg.notes.some((n) => !n.hit && !n.miss)); drawStaff(g ? g.t : vlen + 1);
+      for (const m in keyEls) { const on = soon.has(+m); keyEls[m].classList.toggle('target', on); if (on) keyEls[m].dataset.h = handFor(+m); }
+      const g = groups.find((gg) => gg.notes.some((n) => !n.hit && !n.miss)); drawStaff(g ? g.t : vlen + 1, run.beat);
       if (run.beat > vlen + 1 && prev <= vlen + 1) endPass();
     }
     function click(strong) {
@@ -489,7 +615,7 @@
     A.onLeave(() => { window.OctaveGame = null; });
     const offInput = E.on((ev) => {
       if (ev.type === 'pedal') return;
-      const el = keyEls[ev.midi]; if (el) el.classList.toggle('on', ev.type === 'on');
+      const el = keyEls[ev.midi]; if (el) { el.classList.toggle('on', ev.type === 'on'); if (ev.type === 'on') el.dataset.h = handFor(ev.midi); }
       if (ev.type !== 'on' || !run || run.kind !== 'play' || run.paused) return;
       if (st.mode === 'tranquille') {
         const g = groups[run.gi]; if (!g) return;
@@ -497,7 +623,7 @@
         if (g.notes.some((n) => n.m === ev.midi)) {
           run.pressed.add(ev.midi);
           if (g.notes.every((n) => run.pressed.has(n.m) || E.held.has(n.m))) {
-            g.notes.forEach((n) => { n.hit = true; n.q = 1; run.hg[n.h] = (run.hg[n.h] || 0) + 1; });
+            g.notes.forEach((n) => { n.hit = true; n.q = 1; run.hg[n.h] = (run.hg[n.h] || 0) + 1; burst(n.m, n.h); });
             run.good += g.notes.length; run.combo++; run.best = Math.max(run.best, run.combo);
             run.gi++; run.pressed = new Set();
             if (run.combo % (kid ? 5 : 10) === 0) react('happy', CHEERS[Math.floor(Math.random() * CHEERS.length)]);
@@ -510,7 +636,7 @@
         view.forEach((n) => { if (!n.auto && !n.hit && !n.miss && n.m === ev.midi) { const d = Math.abs(n.t - b); if (d < bd) { bd = d; best = n; } } });
         if (best && bd * S <= WIN.ok) {
           const off = (b - best.t) * S, a = Math.abs(off); /* négatif : en avance */
-          best.hit = true; run.offs.push(off);
+          best.hit = true; run.offs.push(off); burst(best.m, best.h);
           if (a <= WIN.perfect) { best.q = 1; run.perfect++; fx(best.m, kid ? 'Parfait !' : 'Parfait', 'good'); }
           else if (a <= WIN.good) { best.q = 0.9; run.okay++; fx(best.m, 'Bien', 'good'); }
           else { best.q = 0.7; run.close++; fx(best.m, off < 0 ? 'Un peu tôt' : 'Un peu tard', 'soft'); }
@@ -566,7 +692,9 @@
       p.songs = p.songs || {};
       const prev = p.songs[song.id];
       const record = !work && (!prev || nStars > prev.stars || (nStars === prev.stars && acc > prev.acc));
-      if (record) p.songs[song.id] = { stars: nStars, acc, mode: st.mode };
+      if (record) p.songs[song.id] = { stars: nStars, acc, mode: st.mode, at: Date.now() };
+      else if (prev) prev.at = Date.now();
+      window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'song', song: song.id, acc, stars: nStars } }));
       let coins = 0; if (!work) { coins = nStars * 10 + (st.mode === 'defi' ? 5 : 0); A.addCoins(p, coins); }
       A.save();
       const res = !work && window.Path ? window.Path.report('morceau', song.id, { stars: nStars, mode: st.mode, concert, acc }) : null;
@@ -590,6 +718,8 @@
       if (concert && window.Concert) window.Concert.finale({ song, stars: nStars, acc, mode: st.mode, res }, (ok) => { if (T) T.check(); if (!ok) ready(); });
       else if (T) setTimeout(() => T.check(), 1300);
       if (course && window.Course) window.Course.after(song, course, { acc, stars: nStars, mode: st.mode, speed: st.speed, passes: r.passes || [], fromLoop: !!fromLoop }, over);
+      /* séance du jour en cours : un bouton mène à l'activité suivante */
+      if (window.Daily) { const P = window.Daily.plan(); const nx = P && P.started && !P.complete && P.items.find((x) => !x.done); const cd = over.querySelector('.g-card'); if (nx && cd) { const b = document.createElement('a'); b.className = 'btn ghost dj-next'; b.href = nx.href; b.setAttribute('data-dj', '1'); b.textContent = 'Séance du jour : ' + nx.title; cd.appendChild(b); } }
     }
 
     /* résultat d'un duo : un score par joueur, des pièces pour chacun */
