@@ -922,3 +922,4 @@ body:has(.main-game) .dj-pill{display:none}
 .tm-bubble{background:#fff;color:#1A1530;font-weight:700;font-size:13px;padding:6px 12px;border-radius:14px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,.3);position:relative;margin-bottom:4px}
 .tm-bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 @media (prefers-reduced-motion:reduce){.tm-stop.now{animation:none}}
+.item.auto-src{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:10px 0 2px;padding:12px 16px;border-radius:16px;background:var(--surf)}

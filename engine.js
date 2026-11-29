@@ -6,6 +6,8 @@ window.Engine = (function () {
   const EN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 
   function emit(type, midi, vel, src) {
+    /* l'appli peut refuser une entrée (ex. le micro quand le câble MIDI est prioritaire) */
+    if (api.accept && !api.accept(src)) return;
     if (type === 'on') held.add(midi); else held.delete(midi);
     listeners.forEach((fn) => { try { fn({ type, midi, vel, src }); } catch (e) { console.error(e); } });
   }
@@ -117,11 +119,19 @@ window.Engine = (function () {
   const midi = {
     supported: !!navigator.requestMIDIAccess,
     access: null, inputs: [], outputs: [], outId: null, channel: 1, pedal: false, status: 'off', onchange: null,
+    /* surveillants permanents des branchements (en plus de onchange, réservé à l'écran ouvert) */
+    hooks: new Set(),
+    pending: null,
     async init() {
       if (!midi.supported) { midi.status = 'unsupported'; return midi.status; }
+      if (midi.access) { midi.refresh(); return midi.status; }
+      if (midi.pending) return midi.pending;
+      midi.pending = midi.connect(); const st = await midi.pending; midi.pending = null; return st;
+    },
+    async connect() {
       try {
         midi.access = await navigator.requestMIDIAccess({ sysex: false });
-        midi.access.onstatechange = () => { midi.refresh(); midi.onchange && midi.onchange(); };
+        midi.access.onstatechange = () => { midi.refresh(); midi.onchange && midi.onchange(); midi.hooks.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); };
         midi.refresh();
         midi.status = midi.inputs.length ? 'ready' : 'nodevice';
       } catch (e) { midi.status = 'denied'; }

@@ -53,6 +53,7 @@
           '<div class="h2" style="margin-top:6px">Le branchement</div>' +
           '<div class="wiz-plug"><div><b>Prise OUT</b> du Casio</div><span>→</span><div>prise du câble marquée <b>IN</b> (ou de couleur « entrée »)</div></div>' +
           '<div class="wiz-plug"><div><b>Prise IN</b> du Casio</div><span>←</span><div>prise du câble marquée <b>OUT</b></div></div>' +
+          '<div class="help"><b>CME C2MIDI Pro</b> : la prise <b>blanche</b> (marquée « TO MIDI OUT ») va dans la prise <b>MIDI OUT</b> du Casio, la <b>noire</b> (« TO MIDI IN ») dans <b>MIDI IN</b>. Le câble se branche directement sur le téléphone en USB-C, sans adaptateur. Sa petite lumière verte clignote quand le Casio envoie des notes.</div>' +
           '<div class="help">Sur certains câbles, c\'est l\'inverse : les étiquettes décrivent l\'appareil d\'en face. Si rien ne marche à l\'étape 3, inversez simplement les deux prises rondes. La prise OUT sert à lire vos notes, la prise IN à allumer les touches.</div>' +
           '<div class="help">Allumez le Casio, branchez la prise USB sur le téléphone ou la tablette, puis continuez.</div>' + nav(null, 'connect', 'C\'est branché');
       } else if (S.step === 'connect') {

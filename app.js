@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.13.0';
+  const VERSION = '0.13.1';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -319,6 +319,8 @@
       E.sound.enabled = false;
       if (!E.mic.running) toast('Micro indisponible : utilisez le clavier à l\'écran');
     } else {
+      /* câble ou écran : le micro ne doit jamais rester allumé en parallèle */
+      if (E.mic.running) E.mic.stop();
       E.sound.enabled = true;
       if (s === 'midi' && E.midi.supported && E.midi.status === 'off') { await E.midi.init(); if (DB.input.outId) E.midi.outId = DB.input.outId; }
     }
@@ -444,6 +446,7 @@
     shell('clavier', header('<span class="chip"><span class="dot' + (inputOn() ? ' on' : '') + '" id="stdot"></span><span id="stlabel">' + esc(inputLabel()) + '</span></span>') +
       '<h1 class="h1">' + (kid ? 'Ton clavier' : 'Mon clavier') + '</h1>' +
       '<div class="seg" role="group" aria-label="Source du son"><button data-src="midi" aria-pressed="' + (src === 'midi') + '">Câble MIDI</button><button data-src="micro" aria-pressed="' + (src === 'micro') + '">Micro</button><button data-src="ecran" aria-pressed="' + (src === 'ecran') + '">Écran</button></div>' +
+      '<div class="item auto-src"><div><div class="label">Choix automatique</div><div class="help">Dès que le câble MIDI est branché, il passe en priorité et le micro est coupé. Débranché, l\'appli revient au ' + (DB.input.prevSource === 'ecran' ? 'clavier à l\'écran' : 'micro') + '.</div></div><button class="switch" role="switch" id="autosrc" aria-label="Choix automatique de l\'entrée" aria-checked="' + (DB.input.auto !== false) + '"></button></div>' +
       '<div class="cols"><div class="stack"><div class="card" id="srcpanel"></div><div class="card line" id="latcard"></div>' +
         '<div class="card"><div class="readout"><div class="note" id="rnote">—</div><div><div class="label" id="rintl">Joue une note</div><div class="sub" id="rsub">' + (src === 'ecran' ? 'Touche le clavier ci-dessous' : 'Elle s\'affichera ici') + '</div></div></div></div>' +
       '</div><div class="stack"><div class="card" id="challenge"></div></div></div>' +
@@ -499,7 +502,7 @@
     function midiPanel() {
       const m = E.midi;
       let body = '';
-      if (m.status === 'off') body = '<div class="help">Branchez le câble USB-MIDI : la prise <b>OUT</b> du Casio va dans l\'entrée du câble, et la prise <b>IN</b> du Casio dans sa sortie (pour allumer les touches).</div><div class="row" style="flex-wrap:wrap"><a class="btn" href="#cable">Assistant de branchement</a><button class="btn ghost" id="mconnect">Connecter directement</button></div>';
+      if (m.status === 'off') body = '<div class="help">Branchez le câble USB-MIDI : la prise <b>OUT</b> du Casio va dans l\'entrée du câble, et la prise <b>IN</b> du Casio dans sa sortie (pour allumer les touches). Avec le <b>CME C2MIDI Pro</b> : la prise <b>blanche</b> dans MIDI OUT du Casio, la <b>noire</b> dans MIDI IN.</div><div class="row" style="flex-wrap:wrap"><a class="btn" href="#cable">Assistant de branchement</a><button class="btn ghost" id="mconnect">Connecter directement</button></div>';
       else if (m.status === 'unsupported') body = '<div class="help">Ce navigateur ne gère pas le MIDI. Ouvrez l\'appli dans <b>Chrome</b> sur la tablette ou le téléphone Android.</div>';
       else if (m.status === 'denied') body = '<div class="help">L\'accès au MIDI a été refusé. Autorisez-le dans les réglages du site de Chrome, puis réessayez.</div><button class="btn" id="mconnect">Réessayer</button>';
       else if (m.status === 'nodevice') body = '<div class="help">Aucun clavier détecté. Vérifiez le câble et que le Casio est allumé ; l\'appli le verra dès qu\'il sera branché.</div><button class="btn ghost" id="mconnect">Chercher à nouveau</button>';
@@ -577,7 +580,9 @@
     latCard();
     if (src === 'midi') { if (E.midi.status !== 'off' && E.midi.status !== 'unsupported') E.midi.refresh(); midiPanel(); }
     else if (src === 'micro') micPanel(); else ecranPanel();
-    app.querySelectorAll('[data-src]').forEach((b) => b.onclick = () => { DB.input.source = b.dataset.src; save(); route(); });
+    app.querySelectorAll('[data-src]').forEach((b) => b.onclick = () => { DB.input.source = b.dataset.src; DB.input.prevSource = null; save(); route(); });
+    const as = document.getElementById('autosrc');
+    if (as) as.onclick = () => { DB.input.auto = DB.input.auto === false; save(); as.setAttribute('aria-checked', DB.input.auto); if (DB.input.auto) { DB.input.midiDenied = false; midiStart(); } };
 
     /* défi : joue la note demandée */
     const box = document.getElementById('challenge');
@@ -643,8 +648,48 @@
 
   /* ---------- Démarrage ---------- */
   if (DB.input.outId) E.midi.outId = DB.input.outId;
-  if (DB.input.source === 'midi' && E.midi.supported && navigator.permissions && navigator.permissions.query) {
-    navigator.permissions.query({ name: 'midi' }).then((st) => { if (st.state === 'granted') E.midi.init().then(() => { E.midi.onchange = null; if (DB.input.outId) E.midi.outId = DB.input.outId; route(); }); }).catch(() => {});
+  /* ---------- Câble MIDI prioritaire ----------
+     Choix automatique (par défaut) : dès qu'un clavier MIDI est branché ou joue une note, l'appli passe au câble
+     et coupe le micro ; au débranchement, elle revient à l'entrée précédente. */
+  const autoIn = () => DB.input.auto !== false;
+  const SRC_NAME = { micro: 'micro', ecran: 'clavier à l\'écran', midi: 'câble MIDI' };
+  function inputChanged() { if (/^#clavier/.test(location.hash)) route(); }
+  function toMidi() {
+    if (!autoIn() || DB.input.source === 'midi') return;
+    DB.input.prevSource = DB.input.source;
+    DB.input.source = 'midi';
+    if (E.mic.running) E.mic.stop();
+    E.sound.enabled = true;
+    if (DB.input.outId && E.midi.outputs.find((o) => o.id === DB.input.outId)) E.midi.outId = DB.input.outId;
+    save(); toast('Câble MIDI détecté : le micro est coupé, les accords sont reconnus'); inputChanged();
+  }
+  function fromMidi() {
+    if (!autoIn() || DB.input.source !== 'midi' || !DB.input.prevSource) return;
+    DB.input.source = DB.input.prevSource; DB.input.prevSource = null;
+    save(); toast('Câble MIDI débranché : retour au ' + SRC_NAME[DB.input.source]); inputChanged();
+  }
+  const midiState = () => { if (E.midi.status === 'ready') toMidi(); else if (E.midi.status === 'nodevice') fromMidi(); };
+  E.midi.hooks.add(midiState);
+  /* un clavier déjà branché qui joue une note fait aussi basculer */
+  E.on((ev) => { if (ev.src === 'midi' && ev.type === 'on' && DB.input.source !== 'midi') toMidi(); });
+  /* tant que le câble est branché et choisi, ce que le micro entend est ignoré (sauf dans l'écran de diagnostic) */
+  E.accept = (src) => !(src === 'micro' && DB.input.source === 'midi' && E.midi.status === 'ready' && !/^#diag/.test(location.hash));
+  async function midiStart() {
+    const st = await E.midi.init();
+    if (DB.input.outId && E.midi.outputs.find((o) => o.id === DB.input.outId)) E.midi.outId = DB.input.outId;
+    if (st === 'denied') { DB.input.midiDenied = true; save(); }
+    midiState();
+  }
+  if (DB.input.outId) E.midi.outId = DB.input.outId;
+  if (E.midi.supported && (autoIn() || DB.input.source === 'midi')) {
+    const ask = () => { if (!DB.input.midiDenied) midiStart(); };
+    const onFirstTouch = () => { document.removeEventListener('pointerdown', onFirstTouch, true); if (E.midi.status === 'off') ask(); };
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'midi' }).then((st) => {
+        if (st.state === 'granted') midiStart();
+        else if (st.state === 'prompt') document.addEventListener('pointerdown', onFirstTouch, true);
+      }).catch(() => document.addEventListener('pointerdown', onFirstTouch, true));
+    } else document.addEventListener('pointerdown', onFirstTouch, true);
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     const hadSW = !!navigator.serviceWorker.controller;
