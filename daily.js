@@ -21,19 +21,25 @@
         const started = MU.SONGS.filter((s) => !s.perso && (p.courses || {})[s.id] && !p.courses[s.id].done);
         course = started[0] || MU.SONGS.filter((s) => !s.perso && (!mine[s.id] || mine[s.id].stars < 2) && s.id !== review.id).sort((a, b) => a.level - b.level)[0] || null;
       }
-      p.daily = { date: today(), review: review.id, course: course ? course.id : null, done: {}, started: false };
+      /* un passage à revoir remplace l'échauffement */
+      const RV = window.Review, dp = RV ? RV.due(p)[0] : null;
+      p.daily = { date: today(), review: review.id, course: course ? course.id : null, passage: dp ? { s: dp.s, from: dp.from, to: dp.to } : null, done: {}, started: false };
       A.save();
     }
     const D = p.daily, cur = PA.current(p);
+    const ps = D.passage && MU.song(D.passage.s);
     const items = [
-      { id: 'warm', title: T('Échauffe tes doigts', 'Échauffement'), help: T('3 minutes avec tes notes', 'Entraînement adapté, 3 min'), href: '#exo-libre', min: 3 },
+      ps ? { id: 'passage', title: ps.title, help: T('Passage à revoir · mesures ', 'Révision · mesures ') + D.passage.from + ' à ' + D.passage.to, href: window.Review.href(D.passage), min: 3 }
+        : { id: 'warm', title: T('Échauffe tes doigts', 'Échauffement'), help: T('3 minutes avec tes notes', 'Entraînement adapté, 3 min'), href: '#exo-libre', min: 3 },
       cur ? { id: 'step', title: PA.stepTitle(cur), help: T('Ta tournée · monde ', 'Parcours · monde ') + cur.world.n, href: PA.href(cur), min: 3 }
         : { id: 'step', title: T('Lis les notes', 'Lecture de notes'), help: T('10 questions, sans piano', 'Quiz de lecture'), href: '#quiz-lecture-sol', min: 2 }
     ];
-    const cs = D.course && MU.song(D.course);
-    if (cs && C) { const nx = C.nextStep(p, cs) || C.plan(cs)[C.plan(cs).length - 1]; items.push({ id: 'course', title: cs.title, help: T('Ton cours · ', 'Cours · ') + nx.title, href: C.hrefOf(cs, nx), min: 3 }); }
-    const rv = MU.song(D.review);
-    if (rv) items.push({ id: 'review', title: rv.title, help: T('Révision : bats ton record !', 'Révision'), href: '#jeu-' + rv.id, min: 2 });
+    if (window.Lecture) items.push({ id: 'lecture', title: T('La lecture du jour', 'Lecture à vue'), help: T('Une mélodie toute nouvelle à lire', 'Une mélodie inédite à déchiffrer'), href: window.Lecture.href(p), min: 2 });
+    /* un cours entamé, sinon un morceau à réviser (en alternance un jour sur deux quand il y a les deux) */
+    const cs = D.course && MU.song(D.course), rv = MU.song(D.review);
+    const odd = +String(D.date).split('-').pop() % 2 === 1;
+    if (cs && C && (!rv || !odd || D.done.course)) { const nx = C.nextStep(p, cs) || C.plan(cs)[C.plan(cs).length - 1]; items.push({ id: 'course', title: cs.title, help: T('Ton cours · ', 'Cours · ') + nx.title, href: C.hrefOf(cs, nx), min: 3 }); }
+    else if (rv) items.push({ id: 'review', title: rv.title, help: T('Révision : bats ton record !', 'Morceau à réviser'), href: '#jeu-' + rv.id, min: 2 });
     items.forEach((it) => { it.done = !!D.done[it.id]; });
     return { items, done: items.filter((x) => x.done).length, total: items.length, complete: items.every((x) => x.done), started: D.started };
   }
@@ -50,6 +56,8 @@
     if (kind === 'quiz' && !window.Path.current(p)) changed = tick('step') || changed;
     if (kind === 'course' && detail && detail.song === D.course) changed = tick('course') || changed;
     if (kind === 'song' && detail && detail.song === D.review) changed = tick('review') || changed;
+    if (kind === 'song' && detail && /^lv\d/.test(detail.song)) changed = tick('lecture') || changed;
+    if (kind === 'passage' && detail && D.passage && detail.song === D.passage.s) changed = tick('passage') || changed;
     if (!changed) return;
     A.save();
     const P2 = plan(p);

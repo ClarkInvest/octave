@@ -223,7 +223,7 @@ window.Music = (function () {
       let chord = best.set.map((pc) => { let m = 48 + pc; while (m <= bass + 2) m += 12; return m; }).sort((a, c) => a - c);
       const low = Math.min.apply(null, inBar.map((n) => n.m));
       if (low <= Math.max.apply(null, chord) + 1) chord = []; /* la mélodie descend trop bas : la basse seule suffit */
-      out.push({ m: bass, t: t0, d: bar * 0.95, vel: 52, acc: true });
+      out.push({ m: bass, t: t0, d: bar * 0.95, vel: 52, acc: true, bass: true });
       const half = bar === 3 ? [[1, 1], [2, 0.9]] : bar >= 4 ? [[0, 1.9], [2, 1.9]] : [[0, bar * 0.9]];
       half.forEach(([o, d]) => { if (t0 + o < t1) chord.forEach((m) => out.push({ m, t: t0 + o, d, vel: 36, acc: true })); });
     }
