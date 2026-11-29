@@ -13,8 +13,11 @@
     return { before: lvl, after };
   }
   function context(p, type, ref, fallback) {
-    const cur = PA().current(p), step = cur && cur.type === type && cur.ref === ref ? cur : null;
-    return { step, label: step ? 'Monde ' + step.world.n + ' · étape ' + step.n + ' sur ' + step.world.steps.length : fallback };
+    const cur = PA().current(p);
+    let step = cur && cur.type === type && cur.ref === ref ? cur : null;
+    /* étape bonus accessible et pas encore faite */
+    if (!step) step = PA().STEPS.find((x) => x.bonus && x.type === type && x.ref === ref && !PA().isDone(p, x) && PA().unlocked(p, x)) || null;
+    return { step, label: step ? 'Monde ' + step.world.n + (step.bonus ? ' · bonus' : ' · étape ' + step.n + ' sur ' + step.world.steps.length) : fallback };
   }
   function playNote(m, dur, when) {
     const c = E.audio(); if (!c) return;
@@ -35,12 +38,14 @@
   /* ========== Oreille ========== */
   const EAR_HINTS = {
     aigu: ['notes très éloignées', 'notes éloignées', 'notes plus proches', 'notes voisines, ou pareilles', 'notes voisines, sans réécouter'],
-    repete: ['2 notes, les touches s\'allument après une erreur', '3 notes, avec le nom des touches', '4 notes', '5 notes, à la bonne octave', '6 notes, à la bonne octave']
+    repete: ['2 notes, chaque note est montrée', '3 notes, avec le nom des touches', '4 notes', '5 notes, à la bonne octave', '6 notes, à la bonne octave']
   };
   function Ecoute(param) {
     const mode = param === 'repete' ? 'repete' : 'aigu';
-    const p = A.prof(), kid = A.isKid(), DB = A.DB, lvl = PA().lvlOf(p, mode);
+    const p = A.prof(), kid = A.isKid(), DB = A.DB;
     const ctx = context(p, 'oreille', mode, kid ? 'Entraînement de l\'oreille' : 'Oreille');
+    /* dans le parcours, « Rejoue » reste au niveau facile : 2 ou 3 notes, la première allumée, et la bonne touche montrée après une erreur */
+    const lvl = mode === 'repete' && ctx.step ? Math.min(2, PA().lvlOf(p, mode)) : PA().lvlOf(p, mode);
     const title = mode === 'aigu' ? 'Aigu ou grave ?' : 'Rejoue ce que tu entends';
     const ROUNDS = mode === 'aigu' ? (kid ? 6 : 8) : (kid ? 4 : 5);
     A.shell('parcours', A.header() +
@@ -70,7 +75,7 @@
     function listen() {
       S.busy = true; draw();
       if (mode === 'aigu') { playNote(S.a, 0.7, 0); playNote(S.b, 0.7, 0.9); later(() => { S.busy = false; draw(); }, 1700); }
-      else { S.seq.forEach((m, i) => playNote(m, 0.45, i * 0.6)); later(() => { S.busy = false; draw(); }, S.seq.length * 600 + 300); }
+      else { clearHints(); S.seq.forEach((m, i) => playNote(m, 0.45, i * 0.6)); later(() => { S.busy = false; draw(); if (lvl <= 2) hint(S.seq[S.si]); }, S.seq.length * 600 + 300); }
     }
     function next() {
       if (S.round >= ROUNDS) { finish(); return; }
@@ -141,12 +146,12 @@
         if (ev.type !== 'on' || S.phase !== 'play' || S.busy) return;
         const t = S.seq[S.si], good = exact ? ev.midi === t : ev.midi % 12 === t % 12;
         if (good) {
-          S.ok++; S.si++; clearHints();
+          S.ok++; S.si++; clearHints(); if (lvl <= 1 && S.si < S.seq.length) hint(S.seq[S.si]);
           if (S.si >= S.seq.length) { react('happy'); if (DB.input.source !== 'micro') E.sound.blip(true); S.phase = 'wait'; draw(); later(() => { if (S.phase !== 'wait') return; S.phase = 'play'; next(); }, 800); }
           else draw();
         } else {
           S.miss++; react('oops');
-          if (lvl <= 2) hint(t);
+          hint(t);
         }
       });
       A.onLeave(off);

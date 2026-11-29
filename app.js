@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.11.0';
+  const VERSION = '0.11.1';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -152,7 +152,7 @@
     const PA = window.Path, cur = PA.current(p), w = cur ? cur.world : PA.WORLDS.filter((x) => !x.soon).pop();
     const hour = new Date().getHours(), hello = hour < 18 ? 'Bonjour' : 'Bonsoir';
     const fresh = !p.path || !Object.keys(p.path).length;
-    const dots = w.steps.map((s) => '<i class="' + (PA.isDone(p, s) ? 'ok' : s === cur ? 'now' : '') + '"></i>').join('');
+    const dots = w.steps.filter((s) => !s.bonus).map((s) => '<i class="' + (PA.isDone(p, s) ? 'ok' : s === cur ? 'now' : '') + '"></i>').join('');
     const after = cur ? w.steps.slice(cur.n, cur.n + 3) : [];
     const tip = TIPS[new Date().getDate() % TIPS.length];
     const notes = PA.learned(p).map((m) => window.Music.natName(m)).filter((x, i, a) => a.indexOf(x) === i);

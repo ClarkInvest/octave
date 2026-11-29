@@ -37,7 +37,7 @@
 
   /* ================= Trophées ================= */
   const PA = () => window.Path;
-  const worldDone = (p, id) => { const w = PA() && PA().WORLDS.find((x) => x.id === id); return !!w && !w.soon && w.steps.every((s) => PA().isDone(p, s)); };
+  const worldDone = (p, id) => { const w = PA() && PA().WORLDS.find((x) => x.id === id); return !!w && !w.soon && w.steps.every((s) => s.bonus || PA().isDone(p, s)); };
   const songsWith = (p, n) => Object.values(p.songs || {}).filter((s) => s.stars >= n).length;
   const st = (p) => p.stats || {};
   function streak(p) {

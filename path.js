@@ -79,7 +79,7 @@
       { type: 'clavier', ex: { kind: 'accord', chords: ['do', 'fa', 'sol'] }, title: 'Do, Fa, Sol', key: 'accord-do-fa-sol' },
       { type: 'rythme', ref: 'tape', title: 'Tape le rythme' },
       { type: 'morceau', ref: 'valse' },
-      { type: 'oreille', ref: 'repete', title: 'Rejoue ce que tu entends' },
+      { type: 'oreille', ref: 'repete', title: 'Rejoue ce que tu entends', bonus: true },
       { type: 'concert', ref: 'blues' }
     ] },
     { id: 'm4', title: 'Les deux mains', kid: 'La grande salle', sum: 'Les deux mains ensemble, la partition à deux portées, les croches.', steps: [
@@ -97,7 +97,7 @@
       { type: 'morceau', ref: 'joie2' },
       { type: 'clavier', ex: { kind: 'accord', chords: ['p-do-mi', 'p-re-fa', 'p-mi-sol', 'p-sol-re', 'p-do-do'] }, title: 'Les deux mains, plus vite', key: 'deux-notes-vite' },
       { type: 'morceau', ref: 'canon' },
-      { type: 'oreille', ref: 'repete', title: 'Rejoue ce que tu entends', key: 'oreille-repete-m4' },
+      { type: 'oreille', ref: 'repete', title: 'Rejoue ce que tu entends', key: 'oreille-repete-m4', bonus: true },
       { type: 'concert', ref: 'vent2' }
     ] },
     { id: 'm5', title: 'Plus loin', kid: 'Le stade', sum: 'Dièses et bémols, notes pointées, la gamme de Sol, et la Lettre à Élise.', steps: [
@@ -163,7 +163,7 @@
   function stepMeta(s) {
     const min = s.type === 'lire' ? lessonOf(s.ref).min : s.type === 'quiz' || s.type === 'oreille' || s.type === 'rythme' ? 2 : s.type === 'concert' ? 4 : 3;
     const free = s.type === 'lire' || s.type === 'quiz' || s.type === 'rythme' || (s.type === 'oreille' && s.ref === 'aigu');
-    return TLABEL[s.type] + ' · ' + min + ' min' + (free ? ' · sans piano' : '');
+    return TLABEL[s.type] + ' · ' + min + ' min' + (free ? ' · sans piano' : '') + (s.bonus ? ' · bonus facultatif' : '');
   }
   function href(s) {
     if (s.type === 'rythme') return '#tape';
@@ -172,8 +172,11 @@
 
   /* ---------- Progression ---------- */
   const isDone = (p, s) => !!(p.path && p.path[s.id]);
-  const current = (p) => STEPS.find((s) => !isDone(p, s)) || null;
-  const unlocked = (p, s) => isDone(p, s) || s === current(p);
+  /* les étapes « bonus » sont facultatives : elles ne bloquent jamais la suite du parcours */
+  const current = (p) => STEPS.find((s) => !s.bonus && !isDone(p, s)) || null;
+  const reached = (p, s) => { const c = current(p); return !c || STEPS.indexOf(s) < STEPS.indexOf(c); };
+  const unlocked = (p, s) => isDone(p, s) || s === current(p) || (!!s.bonus && reached(p, s));
+  const mainSteps = (w) => (w.steps || []).filter((s) => !s.bonus);
   function learned(p) {
     const c = current(p), lim = c ? STEPS.indexOf(c) : STEPS.length - 1, set = new Set();
     STEPS.forEach((s, i) => { if (i <= lim && s.teach) s.teach.forEach((m) => set.add(m)); });
@@ -214,6 +217,15 @@
       A.toast(A.isKid() ? 'Étape validée ! +10 pièces' : 'Étape validée');
       return { step: s, passed: true, first: true, next, worldDone: !next || next.world !== s.world };
     }
+    /* étape bonus déjà accessible : on la valide aussi, sans toucher au reste du parcours */
+    const bs = STEPS.find((x) => x.bonus && types.includes(x.type) && x.ref === ref && !isDone(p, x) && unlocked(p, x));
+    if (bs && PASS[bs.type](r)) {
+      p.path = p.path || {}; p.pathV = 2; p.path[bs.id] = { at: Date.now() };
+      A.addCoins(p, 10); A.save();
+      A.toast(A.isKid() ? 'Bonus réussi ! +10 pièces' : 'Bonus validé');
+      return { step: bs, passed: true, first: true, bonus: true, next: current(p) };
+    }
+    if (bs) return { step: bs, passed: false };
     /* si le morceau est celui d'un concert à venir, joué hors concert : on rappelle comment le valider */
     if (cur && cur.type === 'concert' && cur.ref === ref && !r.concert) return { step: cur, passed: false, hint: true };
     s = STEPS.find((x) => types.includes(x.type) && x.ref === ref && isDone(p, x));
@@ -223,7 +235,8 @@
   function resultHtml(res) {
     if (!res) return '';
     if (res.hint) return '<div class="help step-rule">' + (A.isKid() ? 'Ce morceau est ton concert : lance-le depuis ta tournée pour monter sur scène !' : 'Ce morceau est le concert du monde : lancez-le depuis le parcours pour le valider.') + '</div><a class="btn" href="' + href(res.step) + '">' + (A.isKid() ? 'Aller au concert' : 'Lancer le concert') + '</a>';
-    if (!res.passed) return '<div class="help step-rule">' + RULE[res.step.type] + '</div>';
+    if (!res.passed) return '<div class="help step-rule">' + RULE[res.step.type] + (res.step.bonus ? (A.isKid() ? ' C\'est un bonus : tu peux le passer et continuer ta tournée.' : ' Cette étape est un bonus : vous pouvez la passer et continuer le parcours.') : '') + '</div>' + (res.step.bonus && current(A.prof()) ? '<a class="btn ghost" href="' + href(current(A.prof())) + '">Passer le bonus, continuer</a>' : '');
+    if (res.bonus) return res.next ? '<a class="btn" href="' + href(res.next) + '">Continuer le parcours ' + A.ICON.play + '</a>' : '<a class="btn" href="#parcours">Parcours</a>';
     if (!res.next) return '<a class="btn" href="#parcours">' + (A.isKid() ? 'Tournée terminée !' : 'Parcours terminé') + '</a>';
     const label = res.worldDone ? (A.isKid() ? 'Nouveau monde débloqué !' : 'Monde suivant') : 'Étape suivante';
     return '<a class="btn" href="' + href(res.next) + '">' + label + ' ' + A.ICON.play + '</a>';
@@ -505,16 +518,16 @@
   function PathScreen() {
     const p = A.prof(), kid = A.isKid(), cur = current(p);
     const stepRow = (s) => {
-      const done = isDone(p, s), here = s === cur, open = done || here;
+      const done = isDone(p, s), here = s === cur, open = done || here || unlocked(p, s);
       const num = done ? '✓' : here ? TICON[s.type] : TICON.lock;
-      const inner = '<span class="path-num' + (done ? ' ok' : here ? ' now' : '') + '">' + num + '</span><span class="path-txt"><span class="label">' + A.esc(stepTitle(s)) + '</span><span class="help">' + stepMeta(s) + '</span></span>' + (here ? '<span class="chip now-chip">' + (kid ? 'À toi !' : 'Maintenant') + '</span>' : '');
+      const inner = '<span class="path-num' + (done ? ' ok' : here ? ' now' : '') + '">' + num + '</span><span class="path-txt"><span class="label">' + A.esc(stepTitle(s)) + '</span><span class="help">' + stepMeta(s) + '</span></span>' + (here ? '<span class="chip now-chip">' + (kid ? 'À toi !' : 'Maintenant') + '</span>' : s.bonus && !done ? '<span class="chip">Bonus</span>' : '');
       return open ? '<a class="path-item step' + (here ? ' current' : '') + '" href="' + href(s) + '">' + inner + '</a>' : '<button class="path-item step locked" data-locked="1" type="button">' + inner + '</button>';
     };
     const worlds = WORLDS.map((w) => {
       if (w.soon) return '<div class="world soon-w"><div class="world-head"><span class="world-n">' + w.n + '</span><span class="path-txt"><span class="eyebrow">Monde ' + w.n + ' · bientôt</span><span class="label">' + A.esc(worldName(w)) + '</span><span class="help">' + w.sum + '</span></span>' + TICON.lock + '</div></div>';
-      const n = w.steps.filter((s) => isDone(p, s)).length, all = n === w.steps.length, isCur = cur && cur.world === w;
-      return '<details class="world"' + (isCur ? ' open' : '') + '><summary class="world-head"><span class="world-n' + (all ? ' ok' : '') + '">' + (all ? '✓' : w.n) + '</span><span class="path-txt"><span class="eyebrow">Monde ' + w.n + ' · ' + n + ' / ' + w.steps.length + '</span><span class="label">' + A.esc(worldName(w)) + '</span><span class="help">' + w.sum + '</span></span></summary>' +
-        '<div class="progress" style="margin:0 16px 10px"><i style="width:' + Math.round(n / w.steps.length * 100) + '%"></i></div>' +
+      const ms = mainSteps(w), n = ms.filter((s) => isDone(p, s)).length, all = n === ms.length, isCur = cur && cur.world === w;
+      return '<details class="world"' + (isCur ? ' open' : '') + '><summary class="world-head"><span class="world-n' + (all ? ' ok' : '') + '">' + (all ? '✓' : w.n) + '</span><span class="path-txt"><span class="eyebrow">Monde ' + w.n + ' · ' + n + ' / ' + ms.length + '</span><span class="label">' + A.esc(worldName(w)) + '</span><span class="help">' + w.sum + '</span></span></summary>' +
+        '<div class="progress" style="margin:0 16px 10px"><i style="width:' + Math.round(n / ms.length * 100) + '%"></i></div>' +
         (all ? '<a class="btn small replay-concert" href="' + href(w.steps[w.steps.length - 1]) + '">' + TICON.concert + (kid ? ' Rejouer le concert' : ' Rejouer le concert') + '</a>' : '') +
         '<div class="path">' + w.steps.map(stepRow).join('') + '</div></details>';
     }).join('');
@@ -538,5 +551,5 @@
 
   A.screens.parcours = PathScreen;
   A.screens.exo = Exo;
-  window.Path = { WORLDS, STEPS, TICON, TLABEL, current, learned, isDone, unlocked, href, stepTitle, stepMeta, stepFor, report, resultHtml, worldName, skill, lvlOf, KINDS, keyboard, pick, mastery };
+  window.Path = { mainSteps, WORLDS, STEPS, TICON, TLABEL, current, learned, isDone, unlocked, href, stepTitle, stepMeta, stepFor, report, resultHtml, worldName, skill, lvlOf, KINDS, keyboard, pick, mastery };
 })();
