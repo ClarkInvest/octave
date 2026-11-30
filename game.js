@@ -969,7 +969,7 @@
           : '<a class="song-learn' + (pg && pg.done ? ' done' : '') + '" href="#apprendre-' + s.id + '">' + (pg && pg.done ? '✓ Appris' : pg && pg.n ? 'Cours ' + pg.n + '/' + pg.total : (kid ? 'Apprendre' : 'Apprendre')) + '</a>') +
         (extra || '') + '</div>';
     };
-    const base = MU.SONGS.filter((s) => !s.perso && (!window.Avent || window.Avent.visible(s)));
+    const base = MU.SONGS.filter((s) => !s.perso && !s.mod && (!window.Avent || window.Avent.visible(s)));
     const TI = window.Tiers, sOpen = (s) => !TI || TI.songOpen(p, s);
     /* morceau conseillé : le plus facile qui n'est pas encore bien joué (2 étoiles), en commençant par un cours entamé */
     const started = C ? base.filter((s) => { const g = C.progress(p, s); return g.n > 0 && !g.done; }) : [];

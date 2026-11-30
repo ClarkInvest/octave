@@ -14,12 +14,12 @@
       const mine = p.songs || {};
       /* révision : un morceau déjà joué, pas encore à 3 étoiles, le plus anciennement travaillé */
       const played = MU.SONGS.filter((s) => mine[s.id] && mine[s.id].stars < 3).sort((a, b) => (mine[a.id].at || 0) - (mine[b.id].at || 0));
-      const review = played[0] || MU.SONGS.filter((s) => !s.perso && !s.avent && s.level <= 2 && !mine[s.id])[0] || MU.SONGS[0];
+      const review = played[0] || MU.SONGS.filter((s) => !s.perso && !s.avent && !s.mod && s.level <= 2 && !mine[s.id] && (!window.Tiers || window.Tiers.songOpen(p, s)))[0] || MU.SONGS[0];
       /* cours : celui qui est entamé, sinon le morceau conseillé */
       let course = null;
       if (C) {
         const started = MU.SONGS.filter((s) => !s.perso && (p.courses || {})[s.id] && !p.courses[s.id].done);
-        course = started[0] || MU.SONGS.filter((s) => !s.perso && !s.avent && (!mine[s.id] || mine[s.id].stars < 2) && s.id !== review.id).sort((a, b) => a.level - b.level)[0] || null;
+        course = started[0] || MU.SONGS.filter((s) => !s.perso && !s.avent && !s.mod && (!mine[s.id] || mine[s.id].stars < 2) && s.id !== review.id && (!window.Tiers || window.Tiers.songOpen(p, s))).sort((a, b) => a.level - b.level)[0] || null;
       }
       /* un passage à revoir remplace l'échauffement */
       const RV = window.Review, dp = RV ? RV.due(p)[0] : null;

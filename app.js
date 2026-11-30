@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.17.0';
+  const VERSION = '0.18.0';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -208,7 +208,7 @@
   function shortcuts(p, list) {
     return '<nav class="shortcuts" aria-label="Raccourcis">' + list.map((x) => '<a class="sc-tile" href="' + x[0] + '"><span class="sc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SC_ICO[x[3]] + '</svg></span><span class="label">' + x[1] + '</span><span class="help">' + x[2] + '</span></a>').join('') + '</nav>';
   }
-  const openSongs = (p) => window.Music.SONGS.filter((s) => !s.perso && (!window.Avent || window.Avent.visible(s)) && (!window.Tiers || window.Tiers.songOpen(p, s))).length;
+  const openSongs = (p) => window.Music.SONGS.filter((s) => !s.perso && !s.mod && (!window.Avent || window.Avent.visible(s)) && (!window.Tiers || window.Tiers.songOpen(p, s))).length;
   function parentLine() {
     const kid = DB.profiles.find((x) => x.mode === 'enfant');
     if (!kid || !window.Parent || !window.Parent.week) return 'Cadeaux et temps de pratique';

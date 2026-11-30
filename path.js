@@ -312,12 +312,13 @@
   /* ---------- Écran : exercice au clavier ---------- */
   function Exo(param) {
     const p = A.prof(), kid = A.isKid(), DB = A.DB, sk = skill(p);
-    const step = STEPS.find((s) => s.type === 'clavier' && s.id === param) || null;
+    const MD = window.Modules, mstep = MD ? MD.exStep(param) : null;
+    const step = STEPS.find((s) => s.type === 'clavier' && s.id === param) || mstep;
     if (param !== 'libre' && !step) { A.go('parcours'); return; }
-    if (step && !unlocked(p, step)) { A.toast('Termine d\'abord les étapes précédentes'); A.go('parcours'); return; }
+    if (step && !(mstep ? MD.unlocked(p, step) : unlocked(p, step))) { A.toast('Termine d\'abord les étapes précédentes'); A.go(mstep ? 'module-' + mstep.mod.id : 'parcours'); return; }
     const ex = step ? step.ex : freeEx(p);
     const kind = ex.kind, lvl = lvlOf(p, kind);
-    let notes = learned(p);
+    let notes = ex.notes ? ex.notes.slice() : learned(p);
     if (ex.zone === 'grave') { notes = notes.filter((m) => m < 60); if (notes.length < 3) notes = [48, 50, 52, 53, 55]; }
     const chords = (ex.chords || []).map((id) => CHORDS[id]);
     const pcs = ex.pcs || Array.from(new Set(notes.map((m) => m % 12)));
@@ -351,8 +352,8 @@
       lo = whiteStep(Math.min.apply(null, src), -1); hi = whiteStep(Math.max.apply(null, src), 1);
     }
     const ROUNDS = { trouve: Math.min(kid ? 3 : 4, pcs.length * 2), joue: (kid ? 8 : 10) + (lvl >= 4 ? 2 : 0), lis: (kid ? 8 : 10) + (lvl >= 4 ? 2 : 0), suite: kid ? 3 : 4, accord: kid ? 5 : 6 }[kind];
-    const title = step ? stepTitle(step) : KINDS[kind].title;
-    const ctx = step ? 'Monde ' + step.world.n + ' · étape ' + step.n + ' sur ' + step.world.steps.length : (kid ? 'Entraînement express' : 'Entraînement adapté');
+    const title = mstep ? MD.title(mstep) : step ? stepTitle(step) : KINDS[kind].title;
+    const ctx = mstep ? 'Module · ' + (kid ? mstep.mod.title[0] : mstep.mod.title[1]) + ' · étape ' + (mstep.k + 1) + ' sur ' + mstep.mod.steps.length : step ? 'Monde ' + step.world.n + ' · étape ' + step.n + ' sur ' + step.world.steps.length : (kid ? 'Entraînement express' : 'Entraînement adapté');
     const back = A.prevHash && A.prevHash.indexOf('exo') !== 0 ? '#' + A.prevHash : '#parcours';
 
     A.shell('parcours', A.header() +
@@ -497,8 +498,8 @@
       sk.lvl[kind] = after;
       let coins = 0; if (!step) { coins = Math.round(acc * 10); A.addCoins(p, coins); }
       A.save();
-      const res = step ? report('clavier', step.id, { acc }) : null;
-      window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'exo', libre: !step, acc } }));
+      const res = step && !mstep ? report('clavier', step.id, { acc }) : null;
+      window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'exo', libre: !step, acc, step: mstep ? mstep.id : null } }));
       const lvlMsg = after > lvl ? (kid ? 'Niveau ' + after + ' débloqué ! ' : 'Vous passez au niveau ' + after + ' : ') + HINTS[kind][after - 1] + '.'
         : after < lvl ? 'On revient au niveau ' + after + ' pour consolider : ' + HINTS[kind][after - 1] + '.'
         : 'Niveau ' + lvl + ' : ' + (acc >= 0.6 ? 'encore un essai à 90 % pour monter.' : 'c\'est le premier niveau, on continue.');
@@ -509,7 +510,7 @@
         '<div class="lvl-msg"><span class="chip lvl">Niveau ' + after + '</span><span class="help">' + lvlMsg + '</span></div>' +
         (work.length ? '<div class="help">À retravailler : <b>' + work.join(', ') + '</b>. Ces notes reviendront plus souvent.</div>' : '') +
         resultHtml(res) +
-        '<div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="xagain">Rejouer</button>' + (res && res.passed ? '' : '<a class="btn ghost" href="#parcours">Parcours</a>') + '</div>';
+        '<div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="xagain">Rejouer</button>' + (mstep ? (MD.isDone(p, mstep) && MD.current(p, mstep.mod) ? '<a class="btn" href="' + MD.href(MD.current(p, mstep.mod)) + '">' + (kid ? 'Étape suivante' : 'Étape suivante du module') + '</a>' : '') + '<a class="btn ghost" href="#module-' + mstep.mod.id + '">' + (kid ? 'Mon module' : 'Retour au module') + '</a>' : res && res.passed ? '' : '<a class="btn ghost" href="#parcours">Parcours</a>') + '</div>';
       document.getElementById('xagain').onclick = () => A.route();
     }
     draw();
@@ -533,7 +534,7 @@
         '<div class="path">' + w.steps.map(stepRow).join('') + '</div></details>';
     }).join('');
     const drill = (h, t, d) => '<a class="drill" href="' + h + '"><span class="label">' + t + '</span><span class="help">' + d + '</span></a>';
-    const lessons = window.Learn.LESSONS;
+    const lessons = window.Learn.LESSONS.filter((l) => !/^md-/.test(l.id)); /* les leçons des modules sont dans leurs modules */
     const early = cur && WORLDS.indexOf(cur.world) <= 1 && !p.placed && window.Niveau;
     const TI = window.Tiers; if (TI) TI.record(p);
     A.shell('parcours', A.header() + '<h1 class="h1">' + (kid ? 'Ta tournée' : 'Parcours') + '</h1>' +
@@ -545,7 +546,7 @@
         '<div class="h2">Révisions</div>' +
         '<a class="drill drill-main" href="#exo-libre"><span class="label">' + (kid ? 'Entraînement express' : 'Entraînement adapté') + '</span><span class="help">Au clavier · avec tes notes : ' + learned(p).map((m) => MU.natName(m)).filter((x, i, a) => a.indexOf(x) === i).join(', ') + '</span></a>' +
         '<div class="drills">' + drill('#quiz-lecture-sol', 'Lis les notes', 'Clé de sol · sans piano') + drill('#quiz-lecture-fa', 'Lis les notes', 'Clé de fa · sans piano') + drill('#quiz-rythme', 'Les durées', 'Sans piano') +
-          drill('#tape', 'Tape le rythme', 'Sans piano') + drill('#ecoute-aigu', 'Aigu ou grave ?', 'Oreille · sans piano') + drill('#ecoute-repete', 'Rejoue ce que tu entends', 'Oreille · au clavier') + (window.Niveau ? drill('#niveau', 'Test de niveau', '4 épreuves · 3 min') : '') + '</div>' +
+          drill('#tape', 'Tape le rythme', 'Sans piano') + drill('#ecoute-aigu', 'Aigu ou grave ?', 'Oreille · sans piano') + drill('#ecoute-repete', 'Rejoue ce que tu entends', 'Oreille · au clavier') + (window.Niveau ? drill('#niveau', 'Test de niveau', '4 épreuves · 3 min') : '') + (window.Lexique ? drill('#lexique', 'Lexique', kid ? 'Les mots de la musique' : 'Les termes de solfège') : '') + '</div>' +
         '<details class="world lib"><summary class="world-head"><span class="path-txt"><span class="label">Toutes les leçons</span><span class="help">Pour relire une leçon, ou prendre de l\'avance</span></span></summary><div class="path">' +
           lessons.map((l) => { const r = (p.lessons || {})[l.id]; return '<a class="path-item" href="#cours-' + l.id + '"><span class="path-num' + (r && r.score >= r.total * 0.75 ? ' ok' : '') + '">' + TICON.lire + '</span><span class="path-txt"><span class="label">' + A.esc(l.title) + '</span><span class="help">' + l.min + ' min' + (r ? ' · quiz ' + r.score + '/' + r.total : '') + '</span></span></a>'; }).join('') +
         '</div></details>' +

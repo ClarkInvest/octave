@@ -80,7 +80,7 @@
       const s = recent(c, 6, (x) => x.k === 'song' && x.stars === 3 && !x.work);
       if (s.length < 2) return null;
       const last = MU.song(s[s.length - 1].song); if (!last) return null;
-      const next = MU.SONGS.filter((x) => !x.perso && !x.avent && x.level === Math.min(4, last.level + 1) && !((p.songs || {})[x.id]) && (!window.Tiers || window.Tiers.songOpen(p, x))).sort((a, b) => a.level - b.level)[0];
+      const next = MU.SONGS.filter((x) => !x.perso && !x.avent && !x.mod && x.level === Math.min(4, last.level + 1) && !((p.songs || {})[x.id]) && (!window.Tiers || window.Tiers.songOpen(p, x))).sort((a, b) => a.level - b.level)[0];
       if (!next) return null;
       return { id: 'monter-' + next.id, skill: 'morceau', w: 4, song: next.id, text: T('Bravo, c\'est facile pour toi maintenant ! Essaie ' + next.title + '.', 'Ces morceaux sont acquis. Essayer ' + next.title + ', un cran au-dessus ?'), label: T('Essayer', 'Essayer'), href: '#jeu-' + next.id };
     },

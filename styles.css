@@ -1177,3 +1177,26 @@ body:has(.main-game) .dj-pill{display:none}
 .lx-dots i{width:9px;height:9px;border-radius:5px;background:var(--line)}
 .lx-dots i.on{background:var(--accent);width:22px}
 @media (prefers-reduced-motion: reduce){.lx-slide{animation:none}}
+/* ================= Modules ================= */
+.md-head{display:grid;gap:2px;margin-top:8px}
+.md-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.md-card{flex-direction:row;align-items:center;gap:14px;text-decoration:none;color:var(--text)}
+.md-card.locked{opacity:.62}
+.md-card.complete{border:1.5px solid color-mix(in srgb,var(--good,#2E9E5B) 55%,transparent)}
+.md-txt{display:grid;gap:4px;flex:1;min-width:0}
+.md-txt .progress{margin-top:4px}
+.md-glyph{flex:none;width:48px;height:48px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.md-glyph.big{width:72px;height:72px;font-size:36px;border-radius:20px}
+.md-hero{flex-direction:row;align-items:flex-start;gap:18px}
+.md-hero .btn{margin-top:10px;align-self:flex-start}
+.md-done{margin-top:10px;font-weight:600;color:var(--good,#2E9E5B)}
+.md-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.md-step>a,.md-step>span{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surf);text-decoration:none;color:var(--text);min-height:60px}
+.md-step.now>a{border:1.5px solid var(--accent)}
+.md-step.locked>span{opacity:.55}
+.md-ico{flex:none;width:38px;height:38px;border-radius:19px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.md-step.done .md-ico{background:color-mix(in srgb,var(--good,#2E9E5B) 20%,transparent);color:var(--good,#2E9E5B)}
+.md-st{display:grid;gap:2px;flex:1;min-width:0}
+.md-state{font-size:20px;color:var(--muted);font-weight:700}
+.md-step.done .md-state{color:var(--good,#2E9E5B)}
+@media (max-width:480px){.md-hero{flex-direction:column}}

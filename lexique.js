@@ -41,6 +41,15 @@
     ['Passage du pouce', ['passage du pouce', 'pouce passe'], 'Geste où le pouce passe sous la main pour continuer une gamme sans s\'arrêter.', 'gamme-sol'],
     ['Mélodie', ['mélodie', 'mélodies'], 'L\'air qu\'on chante : la suite de notes principale, souvent à la main droite.', 'deux-mains'],
     ['Accompagnement', ['accompagnement'], 'Ce qui soutient la mélodie, souvent à la main gauche : des notes graves ou des accords.', 'main-gauche'],
+    ['Pulsation', ['pulsation'], 'Le battement régulier qui sert de base au morceau, comme un cœur qui bat. On la sent en comptant ou en tapant du pied.', 'md-pulsation'],
+    ['Temps fort', ['temps fort'], 'Le premier temps de chaque mesure, un peu plus appuyé que les autres.', 'md-trois'],
+    ['Accolade', ['accolade'], 'Le grand signe qui relie la portée de la main droite et celle de la main gauche : on les lit ensemble.', 'md-grand'],
+    ['Accord brisé', ['accord brisé', 'accords brisés'], 'Les notes d\'un accord jouées l\'une après l\'autre au lieu d\'ensemble.', 'md-accomp'],
+    ['Basse d\'Alberti', ['basse d\'alberti'], 'Un accompagnement qui joue l\'accord dans l\'ordre grave, aigu, milieu, aigu (Do, Sol, Mi, Sol).', 'md-accomp'],
+    ['Intervalle', ['intervalle', 'intervalles'], 'La distance entre deux notes, comptée en noms de notes en incluant les deux : de Do à Mi, une tierce.', 'md-intervalles'],
+    ['Tierce', ['tierce', 'tierces'], 'Un intervalle de trois notes (Do-Mi). Sur la portée : d\'une ligne à la ligne suivante.', 'md-intervalles'],
+    ['Quinte', ['quinte', 'quintes'], 'Un intervalle de cinq notes (Do-Sol), au son creux et solide.', 'md-intervalles'],
+    ['Valse', ['valse', 'valses'], 'Une danse à trois temps : « poum » sur le 1, « tchik-tchik » sur le 2 et le 3.', 'md-trois'],
     ['Reprise', ['reprise', 'reprises'], 'Signe de barres avec deux points qui demande de rejouer un passage.', 'mesure']
   ];
   const norm = (s) => s.toLowerCase();

@@ -31,7 +31,7 @@
   const songsOf = (p) => p.songs || {};
   const CHALLENGES = [
     { id: 'defi3', name: ['3 étoiles en Défi sur 5 morceaux', '3 étoiles en Défi sur 5 morceaux'], test: (p) => Object.keys(songsOf(p)).filter((id) => !/^lv/.test(id) && songsOf(p)[id].stars === 3 && songsOf(p)[id].mode === 'defi').length / 5 },
-    { id: 'niv4', name: ['Les morceaux de niveau 4 avec 2 étoiles', 'Tous les morceaux de niveau 4 à 2 étoiles'], test: (p) => { const L = MU.SONGS.filter((s) => s.level === 4 && !s.perso && !s.avent); return L.length ? L.filter((s) => (songsOf(p)[s.id] || {}).stars >= 2).length / L.length : 1; } },
+    { id: 'niv4', name: ['Les morceaux de niveau 4 avec 2 étoiles', 'Tous les morceaux de niveau 4 à 2 étoiles'], test: (p) => { const L = MU.SONGS.filter((s) => s.level === 4 && !s.perso && !s.avent && !s.mod); return L.length ? L.filter((s) => (songsOf(p)[s.id] || {}).stars >= 2).length / L.length : 1; } },
     { id: 'lecture10', name: ['10 lectures à vue réussies', '10 lectures à vue à 2 étoiles'], test: (p) => Object.keys(songsOf(p)).filter((id) => /^lv/.test(id) && songsOf(p)[id].stars >= 2).length / 10 },
     { id: 'nuit', name: ['Un morceau Sans lumières, 2 étoiles', 'Un morceau « Sans lumières » à 2 étoiles'], test: (p) => ((p.tiers || {}).nuit ? 1 : 0) },
     { id: 'daily20', name: ['20 séances du jour complètes', '20 séances du jour complètes'], test: (p) => ((p.stats || {}).daily || 0) / 20 },
@@ -59,7 +59,7 @@
     if (n === 4) return Math.round(CHALLENGES.reduce((a, c) => a + Math.min(1, c.test(p)), 0) / CHALLENGES.length * 100);
     const steps = t.worlds.flatMap((w) => mainOf(world(w)));
     const sd = steps.length ? steps.filter((s) => PA().isDone(p, s)).length / steps.length : 0;
-    const L = MU.SONGS.filter((s) => s.level === t.lv && !s.perso && !s.avent);
+    const L = MU.SONGS.filter((s) => s.level === t.lv && !s.perso && !s.avent && !s.mod);
     const so = L.length ? L.filter((s) => (songsOf(p)[s.id] || {}).stars >= 2).length / L.length : 0;
     return Math.round((sd * 0.7 + so * 0.3) * 100);
   }
@@ -187,9 +187,9 @@
     let body = '';
     if (tab === 'lecons') {
       body = t.worlds.map((wid) => { const w = world(wid), ms = mainOf(w), d = ms.filter((s) => PA().isDone(p, s)).length;
-        return '<a class="card tl-world" href="#parcours"><div class="between"><div><div class="eyebrow">Monde ' + w.n + '</div><div class="h2">' + A.esc(kid ? w.kid : w.title) + '</div></div><span class="chip">' + d + ' / ' + ms.length + '</span></div><div class="help">' + A.esc(w.sum) + '</div><span class="progress"><i style="width:' + Math.round(d / ms.length * 100) + '%"></i></span></a>'; }).join('');
+        return '<a class="card tl-world" href="#parcours"><div class="between"><div><div class="eyebrow">Monde ' + w.n + '</div><div class="h2">' + A.esc(kid ? w.kid : w.title) + '</div></div><span class="chip">' + d + ' / ' + ms.length + '</span></div><div class="help">' + A.esc(w.sum) + '</div><span class="progress"><i style="width:' + Math.round(d / ms.length * 100) + '%"></i></span></a>'; }).join('') + (window.Modules ? window.Modules.cards(p, n) : '');
     } else if (tab === 'morceaux') {
-      const L = MU.SONGS.filter((s) => tierOfSong(s) === n && !s.perso && (!s.avent || songOpen(p, s)));
+      const L = MU.SONGS.filter((s) => tierOfSong(s) === n && !s.perso && !s.mod && (!s.avent || songOpen(p, s)));
       body = '<div class="tl-songs">' + L.map((s) => { const so = songOpen(p, s), b = songsOf(p)[s.id];
         return '<a class="tl-song' + (so ? '' : ' locked') + '" href="' + (so ? '#jeu-' + s.id : '#palier-' + n + '-morceaux') + '"' + (so ? '' : ' data-tlock="' + n + '"') + '><span class="label">' + A.esc(s.title) + '</span><span class="help">' + A.esc(s.by) + '</span><span class="tl-st">' + (so ? (b ? '★★★'.slice(0, b.stars) + '☆☆☆'.slice(0, 3 - b.stars) : '☆☆☆') : LOCK) + '</span></a>'; }).join('') + '</div>' +
         '<div class="help">' + T('Les morceaux du parcours s\'ouvrent aussi quand tu arrives à leur étape.', 'Un morceau demandé par le parcours s\'ouvre aussi quand vous atteignez son étape.') + '</div>';

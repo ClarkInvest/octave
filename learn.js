@@ -222,9 +222,12 @@
       if (b.grand) return fig(MU.staff({ notes: b.grand, grand: true, width: 340, height: 190, gap: 9, top: 26, sep: 34 }), b.cap, toNotes(b.grand).slice().sort((a, c) => (a.t || 0) - (c.t || 0)), 'staff-box grand-box');
       return '';
     };
-    const PA = window.Path, step = PA ? PA.stepFor(p, 'lire', id) : null, now = step && !PA.isDone(p, step);
-    const ctx = step ? 'Monde ' + step.world.n + ' · étape ' + step.n + ' sur ' + step.world.steps.length + ' · ' + L.min + ' min' : 'Leçon · ' + L.min + ' min';
-    const endHtml = '<div class="lesson-end"><div class="tip" style="color:var(--text)">' + M.svg(p.mascot, 'happy') + '<div><div class="label">' + (now ? 'C\'est lu ?' : 'Prêt pour le quiz ?') + '</div><div class="help">' + (now ? 'Passe à l\'étape suivante du parcours.' : L.quiz.length + ' questions' + (done ? ' · dernier score ' + done.score + '/' + done.total : '')) + '</div></div></div>' +
+    const PA = window.Path, step = PA ? PA.stepFor(p, 'lire', id) : null, nowP = step && !PA.isDone(p, step);
+    const MD = window.Modules, mstep = !nowP && MD ? MD.stepFor(p, 'lire', id) : null, now = nowP || !!mstep;
+    const ctx = nowP || (step && !mstep) ? 'Monde ' + step.world.n + ' · étape ' + step.n + ' sur ' + step.world.steps.length + ' · ' + L.min + ' min'
+      : mstep || (MD && MD.STEPS.find((s) => s.type === 'lire' && s.ref === id)) ? (() => { const s = mstep || MD.STEPS.find((x) => x.type === 'lire' && x.ref === id); return 'Module · étape ' + (s.k + 1) + ' sur ' + s.mod.steps.length + ' · ' + L.min + ' min'; })()
+      : 'Leçon · ' + L.min + ' min';
+    const endHtml = '<div class="lesson-end"><div class="tip" style="color:var(--text)">' + M.svg(p.mascot, 'happy') + '<div><div class="label">' + (now ? 'C\'est lu ?' : 'Prêt pour le quiz ?') + '</div><div class="help">' + (now ? (mstep ? 'Passe à l\'étape suivante du module.' : 'Passe à l\'étape suivante du parcours.') : L.quiz.length + ' questions' + (done ? ' · dernier score ' + done.score + '/' + done.total : '')) + '</div></div></div>' +
       (now ? '<button class="btn" id="lread">J\'ai lu, étape suivante ' + A.ICON.play + '</button>' : '<a class="btn" href="#quiz-' + L.id + '">Faire le quiz</a>') + '</div>';
     let body;
     if (kid) {
@@ -237,7 +240,7 @@
         '<div class="lx-nav"><button class="btn ghost small" id="lxprev" aria-label="Carte précédente">‹ Avant</button><div class="lx-dots" aria-hidden="true">' + slides.map((_, k) => '<i' + (k ? '' : ' class="on"') + '></i>').join('') + '</div><button class="btn small" id="lxnext">Suivant ›</button></div>';
     } else body = L.body.map(blockHtml).join('') + endHtml;
     A.shell('parcours', A.header() +
-      '<div class="row"><a href="#parcours" class="icon-btn" aria-label="Retour au parcours">' + A.ICON.back + '</a><span class="eyebrow" style="flex:1">' + ctx + '</span><a class="chip" href="#lexique" style="text-decoration:none;color:var(--text)">Lexique</a></div>' +
+      '<div class="row">' + (() => { const ms = MD && MD.STEPS.find((x) => x.type === 'lire' && x.ref === id); return ms && !nowP ? '<a href="#module-' + ms.mod.id + '" class="icon-btn" aria-label="Retour au module">' : '<a href="#parcours" class="icon-btn" aria-label="Retour au parcours">'; })() + A.ICON.back + '</a><span class="eyebrow" style="flex:1">' + ctx + '</span><a class="chip" href="#lexique" style="text-decoration:none;color:var(--text)">Lexique</a></div>' +
       '<article class="lesson' + (kid ? ' lx-kid' : '') + '"><h1 class="h1">' + A.esc(L.title) + '</h1>' +
       (A.canSay ? '<div class="say-row">' + A.sayBtn(L.title + '. ' + L.body.filter((b) => b.p).map((b) => b.p).join(' '), 'Écouter la leçon') + '</div>' : '') + body + '</article>');
     const art = document.querySelector('.lesson');
@@ -264,7 +267,10 @@
       show(0);
     }
     const rb = document.getElementById('lread');
-    if (rb) rb.onclick = () => { const res = PA.report('lire', id, {}); location.hash = res && res.next ? PA.href(res.next) : '#parcours'; };
+    if (rb) rb.onclick = () => {
+      if (mstep) { const res = MD.report(p, mstep, {}); location.hash = res && res.next ? MD.href(res.next) : '#module-' + mstep.mod.id; return; }
+      const res = PA.report('lire', id, {}); location.hash = res && res.next ? PA.href(res.next) : '#parcours';
+    };
     if (A.sayAuto()) setTimeout(() => A.say(L.title + '. ' + L.body.filter((b) => b.p).map((b) => b.p).join(' ')), 400);
   }
 
@@ -333,13 +339,14 @@
       let coins = score * 2; A.addCoins(p, coins);
       A.save();
       const great = score >= total * 0.75;
-      const next = L ? LESSONS[LESSONS.indexOf(L) + 1] : null;
+      const modS = L && window.Modules ? window.Modules.STEPS.find((s) => s.type === 'quiz' && s.ref === L.id) : null;
+      const next = L && !modS ? LESSONS[LESSONS.indexOf(L) + 1] : null;
       const res = window.Path && !rev ? window.Path.report('quiz', id, { score, total }) : null;
       window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'quiz', id, score, total } }));
       box.innerHTML = '<div class="card q-card" style="align-items:center;text-align:center"><div class="q-res-mascot" style="color:var(--text)">' + M.svg(p.mascot, great ? 'happy' : 'idle') + '</div>' +
         '<div class="h1" style="font-size:48px">' + score + '/' + total + '</div><div class="help">' + (great ? (kid ? 'Champion !' : 'Très bien, c\'est acquis.') : 'Relis la leçon et réessaie : ça viendra vite.') + (coins ? ' +' + coins + ' pièces' : '') + '</div>' +
         '<div class="row" style="flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn ghost" id="qagain">Recommencer</button>' +
-        (res ? '' : next ? '<a class="btn" href="#cours-' + next.id + '">Leçon suivante</a>' : '<a class="btn" href="#parcours">Parcours</a>') + '</div>' + (res ? '<div class="q-next">' + window.Path.resultHtml(res) + '</div>' : '') + '</div>';
+        (res ? '' : modS ? '<a class="btn" href="#module-' + modS.mod.id + '">' + (kid ? 'Mon module' : 'Retour au module') + '</a>' : next && !/^md-/.test(next.id) ? '<a class="btn" href="#cours-' + next.id + '">Leçon suivante</a>' : '<a class="btn" href="#parcours">Parcours</a>') + '</div>' + (res ? '<div class="q-next">' + window.Path.resultHtml(res) + '</div>' : '') + '</div>';
       document.getElementById('qagain').onclick = () => A.route();
     }
     window.Learn.answerGood = () => { if (!answered) answer(qs[i].opts.indexOf(qs[i].good)); };
