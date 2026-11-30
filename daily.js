@@ -23,13 +23,14 @@
       }
       /* un passage à revoir remplace l'échauffement */
       const RV = window.Review, dp = RV ? RV.due(p)[0] : null;
-      p.daily = { date: today(), review: review.id, course: course ? course.id : null, passage: dp ? { s: dp.s, from: dp.from, to: dp.to } : null, done: {}, started: false };
+      p.daily = { date: today(), review: review.id, course: course ? course.id : null, passage: dp ? { s: dp.s, from: dp.from, to: dp.to } : null, coach: !dp && window.Coach ? window.Coach.dailyPick(p) : null, done: {}, started: false };
       A.save();
     }
     const D = p.daily, cur = PA.current(p);
     const ps = D.passage && MU.song(D.passage.s);
     const items = [
       ps ? { id: 'passage', title: ps.title, help: T('Passage à revoir · mesures ', 'Révision · mesures ') + D.passage.from + ' à ' + D.passage.to, href: window.Review.href(D.passage), min: 3 }
+        : D.coach ? { id: 'coach', title: D.coach.label, help: T('Le conseil de ton coach', 'Conseil du coach'), href: D.coach.href, min: 3, coach: D.coach }
         : { id: 'warm', title: T('Échauffe tes doigts', 'Échauffement'), help: T('3 minutes avec tes notes', 'Entraînement adapté, 3 min'), href: '#exo-libre', min: 3 },
       cur ? { id: 'step', title: PA.stepTitle(cur), help: T('Ta tournée · monde ', 'Parcours · monde ') + cur.world.n, href: PA.href(cur), min: 3 }
         : { id: 'step', title: T('Lis les notes', 'Lecture de notes'), help: T('10 questions, sans piano', 'Quiz de lecture'), href: '#quiz-lecture-sol', min: 2 }
@@ -52,6 +53,11 @@
     const tick = (id) => { if (!D.done[id] && P.items.some((x) => x.id === id)) { D.done[id] = Date.now(); return true; } return false; };
     let changed = false;
     if (kind === 'exo' && detail && detail.libre) changed = tick('warm') || changed;
+    if (D.coach && !D.done.coach) {
+      const h = D.coach.href || '', d = detail || {};
+      const hit = /^#jeu-/.test(h) ? kind === 'song' && '#jeu-' + d.song === h : /^#quiz-/.test(h) ? kind === 'quiz' : /^#exo-/.test(h) ? kind === 'exo' : /^#apprendre-/.test(h) ? kind === 'course' && '#apprendre-' + d.song === h : /^#impro/.test(h) ? kind === 'impro' : ['song', 'exo', 'quiz', 'ear', 'impro'].includes(kind);
+      if (hit) changed = tick('coach') || changed;
+    }
     if (kind === 'step') changed = tick('step') || changed;
     if (kind === 'quiz' && !window.Path.current(p)) changed = tick('step') || changed;
     if (kind === 'course' && detail && detail.song === D.course) changed = tick('course') || changed;
@@ -86,6 +92,7 @@
     return '<div class="card daily' + (P.complete ? ' complete' : '') + '">' +
       '<div class="dj-head">' + ring(P.done, P.total, 64) + '<div><div class="label dj-title">' + (P.complete ? T('Séance du jour réussie !', 'Séance du jour terminée') : T('Ta séance du jour', 'Séance du jour')) + '</div>' +
         '<div class="help">' + (P.complete ? T('Reviens demain pour une nouvelle séance.', 'Une nouvelle séance vous attend demain.') : 'Environ ' + mins + ' minutes · ' + (P.total - P.done) + ' sur ' + P.total + ' à faire') + '</div></div></div>' +
+      (window.Coach && P.items.find((x) => x.id === 'coach' && !x.done) ? window.Coach.bubble(P.items.find((x) => x.id === 'coach').coach, 'daily') : '') +
       '<ol class="dj-list">' + P.items.map((it) => '<li class="' + (it.done ? 'ok' : it === next ? 'now' : '') + '"><a href="' + it.href + '" data-dj="1"><span class="dj-check">' + (it.done ? '✓' : '') + '</span><span class="dj-txt"><span class="label">' + A.esc(it.title) + '</span><span class="help">' + A.esc(it.help) + '</span></span></a></li>').join('') + '</ol>' +
       (next ? '<a class="btn" href="' + next.href + '" data-dj="1">' + A.ICON.play + ' ' + (P.done ? T('Continuer la séance', 'Continuer la séance') : T('Commencer la séance', 'Commencer la séance')) + '</a>' : '') +
       '</div>';
@@ -104,7 +111,14 @@
     el.href = next.href; el.setAttribute('data-dj', '1');
     el.innerHTML = ring(P.done, P.total, 34) + '<span><span class="dj-p1">' + T('Séance du jour', 'Séance du jour') + '</span><span class="dj-p2">Suite : ' + A.esc(next.title) + '</span></span>';
   }
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-dj]')) { const p = A.prof(); if (p) { plan(p); p.daily.started = true; A.save(); } } });
+  document.addEventListener('click', (e) => {
+    const dj = e.target.closest('[data-dj]'); if (!dj) return;
+    const p = A.prof(); if (!p) return;
+    plan(p); p.daily.started = true; A.save();
+    /* l'activité choisie par le coach arrive avec ses réglages (main seule, vitesse…) */
+    if (p.daily.coach && dj.getAttribute('href') === p.daily.coach.href && window.Coach && !p.daily.done.coach) { e.preventDefault(); window.Coach.go(p.daily.coach); }
+  });
+
   window.addEventListener('hashchange', () => setTimeout(pill, 60));
   window.addEventListener('octave:done', (e) => mark(e.detail.kind, e.detail));
 

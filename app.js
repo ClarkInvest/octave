@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.14.1';
+  const VERSION = '0.15.0';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -114,6 +114,8 @@
       items.map((it) => '<a href="#' + it[0] + '"' + (it[0] === active ? ' aria-current="page"' : '') + '>' + it[2] + it[1] + '</a>').join('') + '</nav>';
     const spots = kid ? '<div class="spot l" aria-hidden="true"></div><div class="spot r" aria-hidden="true"></div>' : '';
     app.innerHTML = '<div class="shell">' + nav + spots + '<main class="main">' + inner + '</main></div>';
+    /* les bulles du coach présentes dans la page reçoivent leurs boutons */
+    if (window.Coach && app.querySelector('.coach-tip')) setTimeout(() => window.Coach.bind(app), 0);
   }
   const brandMark = () => '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1.5" fill="var(--on-accent)"/><rect x="10" y="4" width="4" height="16" rx="1.5" fill="var(--on-accent)"/><rect x="17" y="4" width="4" height="16" rx="1.5" fill="var(--on-accent)"/><rect x="6" y="4" width="3" height="9" rx="1" fill="var(--accent)"/><rect x="13" y="4" width="3" height="9" rx="1" fill="var(--accent)"/></svg>';
 
@@ -176,6 +178,7 @@
       '</div><div class="stack">' +
         (window.Avent ? window.Avent.homeCard() : '') +
         (window.Daily ? window.Daily.card() : '') +
+        (window.Coach ? window.Coach.weekCard() : '') +
         (window.Parent ? window.Parent.homeCard() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement adapté</span><span class="help">Avec vos notes (' + notes.join(', ') + '). Plus vous réussissez, plus il se corse.</span></a>' +
         rewardTiles(p) +
@@ -213,6 +216,7 @@
       '</div><div class="stack">' +
         (window.Avent ? window.Avent.homeCard() : '') +
         (window.Daily ? window.Daily.card() : '') +
+        (window.Coach ? window.Coach.weekCard() : '') +
         (window.Parent ? window.Parent.homeCard() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement express</span><span class="help">Avec tes notes. Plus tu réussis, plus ça monte de niveau !</span></a>' +
         (today && !window.Daily ? '<a class="card line kid-row" href="#jeu-' + today.id + '"><span class="eyebrow">Défi du jour</span><span class="label">' + esc(today.title) + '</span><span class="help">' + (mine[today.id] ? 'Ton record : ' + mine[today.id].stars + ' étoile' + (mine[today.id].stars > 1 ? 's' : '') : 'Pas encore joué') + '</span></a>' : '') +

@@ -709,7 +709,7 @@
             run.gi++; run.pressed = new Set();
             if (run.combo % (kid ? 5 : 10) === 0) react('happy', CHEERS[Math.floor(Math.random() * CHEERS.length)]);
           }
-        } else if (!sustained(ev.midi, run.beat) && !view.some((n) => n.auto && n.m === ev.midi && Math.abs(n.t - run.beat) < 1)) { run.wrong++; run.gw = run.gw || {}; run.gw[run.gi] = (run.gw[run.gi] || 0) + 1; run.hw[handOf(ev.midi, g.notes)]++; run.combo = 0; markWeak(g.t); react('oops', kid ? (lecture ? (run.gw[run.gi] >= 2 ? 'Regarde la touche qui brille' : 'Presque ! Relis la note sur la portée') : 'Presque ! Regarde la touche qui brille') : null); }
+        } else if (!sustained(ev.midi, run.beat) && !view.some((n) => n.auto && n.m === ev.midi && Math.abs(n.t - run.beat) < 1)) { run.wrong++; run.conf = run.conf || []; { const ex = g.notes.reduce((a, n) => (Math.abs(n.m - ev.midi) < Math.abs(a.m - ev.midi) ? n : a), g.notes[0]); if (run.conf.length < 200) run.conf.push([ex.m, ev.midi]); } run.gw = run.gw || {}; run.gw[run.gi] = (run.gw[run.gi] || 0) + 1; run.hw[handOf(ev.midi, g.notes)]++; run.combo = 0; markWeak(g.t); react('oops', kid ? (lecture ? (run.gw[run.gi] >= 2 ? 'Regarde la touche qui brille' : 'Presque ! Relis la note sur la portée') : 'Presque ! Regarde la touche qui brille') : null); }
       } else {
         /* moment où la touche a vraiment été jouée, retard de l'entrée déduit */
         const b = run.beat - lat() / spb(), S = spb();
@@ -730,6 +730,7 @@
         if (late) { late.miss = false; late.hit = true; late.late = true; late.q = 0.4; run.missN--; run.lateN++; fx(late.m, 'En retard', 'soft'); return; }
         /* même touche qu'une note toute proche (doublon du micro, touche rejouée) : on ignore */
         if (view.some((n) => n.m === ev.midi && Math.abs(n.t - b) * S < 0.7) || sustained(ev.midi, b)) return;
+        { const near = view.filter((n) => !n.auto && !n.hit && Math.abs(n.t - b) * S < 0.5); if (near.length) { const ex = near.reduce((a, n) => (Math.abs(n.m - ev.midi) < Math.abs(a.m - ev.midi) ? n : a)); run.conf = run.conf || []; if (run.conf.length < 200) run.conf.push([ex.m, ev.midi]); } }
         run.wrong++; run.hw[handOf(ev.midi, view.filter((n) => !n.auto && Math.abs(n.t - b) * S < 1))]++; run.combo = 0; markWeak(b); fx(ev.midi, 'Fausse note', 'bad');
       }
     });
@@ -816,7 +817,9 @@
       else if (prev) prev.at = Date.now();
       const rres = passage ? RV.result(p, song.id, passage.from, passage.to, acc) : null;
       if (lecture) { sts.lecture = (sts.lecture || 0) + 1; if (nStars >= 2) sts.lecture2 = (sts.lecture2 || 0) + 1; }
-      if (!passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'song', song: song.id, acc, stars: nStars, work, mode: st.mode } }));
+      const perHand = {}; ['d', 'g'].forEach((h) => { const ns = own().filter((n) => n.h === h); if (!ns.length) return; const bad = st.mode === 'defi' ? ns.filter((n) => n.miss || (n.q || 0) < 0.7).length + (r.hw[h] || 0) : (r.hw[h] || 0); perHand[h] = { n: ns.length, bad }; });
+      const offs = (r.offs || []).slice(), offAvg = offs.length >= 6 ? Math.round(offs.reduce((a, b) => a + b, 0) / offs.length * 1000) : null;
+      if (!passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'song', song: song.id, acc, stars: nStars, work, mode: st.mode, speed: st.speed, hands: perHand, conf: r.conf || [], off: offAvg, both, lecture } }));
       if (passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'passage', song: song.id, acc, ok: !!(rres && rres.ok) } }));
       let coins = 0;
       if (lecture) coins = 5 + nStars * 5;
@@ -834,6 +837,7 @@
         '<div class="h1" style="font-size:44px">' + acc + ' %</div><div class="help">' + detail + (coins ? ' · +' + coins + ' pièces' : '') + (record ? ' · nouveau record' : '') + '</div>' +
         (tuned ? '<div class="help step-rule">' + (kid ? 'Octave s\'est réglé sur ton jeu (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre ton rythme.' : 'Octave a ajusté le délai de ' + (DB.input.source === 'micro' ? 'votre micro' : 'votre clavier') + ' (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre votre rythme.') + '</div>' : '') +
         (!fromLoop && st.mode === 'defi' ? rhythmChart() : '') +
+        (window.Coach && !concert && !course && !lecture && !spot && !passage ? window.Coach.afterSong({ song: song.id, acc }) : '') +
         (!fromLoop && st.mode === 'defi' && r.rec && r.rec.some((e) => e.on) ? '<div class="row rg-btns"><button class="btn small ghost rg-play" id="gmine">' + A.ICON.play + (kid ? ' Écouter mon jeu' : ' Mon interprétation') + '</button><button class="btn small ghost rg-play" id="gmodel">' + A.ICON.play + (kid ? ' Écouter le modèle' : ' Le modèle') + '</button></div>' : '') +
         (rres ? '<div class="rv-res' + (rres.ok ? ' ok' : '') + '"><div class="label">' + (rres.mastered ? (kid ? 'Passage maîtrisé ! Il ne reviendra plus.' : 'Passage maîtrisé : il sort des révisions.') : rres.ok ? (kid ? 'Bravo, ce passage devient facile !' : 'Révision réussie') : (kid ? 'Encore un peu d\'entraînement' : 'Pas encore tout à fait au point')) + '</div>' +
           (rres.mastered ? '' : '<div class="help">' + (kid ? 'On le revoit ' : 'Prochaine révision ') + RV.whenTxt(rres.days) + '.</div>') + '</div>'
@@ -843,6 +847,7 @@
         (res ? '<div class="g-next">' + window.Path.resultHtml(res) + '</div>' : '') +
         '<div class="row" style="margin-top:12px;justify-content:center;flex-wrap:wrap"><button class="btn' + (res && res.passed ? ' ghost' : '') + '" id="gagain">Rejouer</button><a class="btn ghost" href="' + back + '">' + (back === '#morceaux' ? 'Autres morceaux' : 'Retour') + '</a></div></div>';
       document.getElementById('gagain').onclick = () => { stopReplay(); ready(); };
+      if (window.Coach) window.Coach.bind(over);
       const gmine = document.getElementById('gmine'), gmodel = document.getElementById('gmodel');
       if (gmine) gmine.onclick = () => replay(recNotes(r.rec), gmine);
       if (gmodel) gmodel.onclick = () => replay(view.filter((n) => !n.acc).map((n) => ({ m: n.m, t: n.t, d: n.d, v: n.vel || 85 })), gmodel);

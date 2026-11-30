@@ -248,7 +248,7 @@
       const great = score >= total * 0.75;
       const next = L ? LESSONS[LESSONS.indexOf(L) + 1] : null;
       const res = window.Path ? window.Path.report('quiz', id, { score, total }) : null;
-      window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'quiz', id } }));
+      window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'quiz', id, score, total } }));
       box.innerHTML = '<div class="card q-card" style="align-items:center;text-align:center"><div class="q-res-mascot" style="color:var(--text)">' + M.svg(p.mascot, great ? 'happy' : 'idle') + '</div>' +
         '<div class="h1" style="font-size:48px">' + score + '/' + total + '</div><div class="help">' + (great ? (kid ? 'Champion !' : 'Très bien, c\'est acquis.') : 'Relis la leçon et réessaie : ça viendra vite.') + (coins ? ' +' + coins + ' pièces' : '') + '</div>' +
         '<div class="row" style="flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn ghost" id="qagain">Recommencer</button>' +

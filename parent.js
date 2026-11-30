@@ -133,6 +133,7 @@
           kpi(tro, 'trophées', (sel.coins || 0) + ' pièces en poche') +
           kpi(rv, 'passages en révision', (st.mastered || 0) + ' maîtrisés') +
         '</section>' +
+        (window.Coach ? window.Coach.weekCard(sel, true).replace('class="card coach-week"', 'class="card coach-week pa-week2"') : '') +
         (recent.length ? '<section class="card"><div class="h2">Derniers morceaux</div><div class="pa-recent">' + recent.map((x) => '<div class="between"><span class="label">' + A.esc(x.s.title) + '</span><span class="help">' + '★★★'.slice(0, x.r.stars) + '☆☆☆'.slice(0, 3 - x.r.stars) + ' · ' + x.r.acc + ' %' + (x.r.at ? ' · ' + new Date(x.r.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '') + '</span></div>').join('') + '</div></section>' : '') +
       '</div><div class="stack">' +
         '<section class="card pa-gifts"><div class="h2">Cadeaux à gagner</div><div class="help">De vraies récompenses, achetées avec les pièces gagnées en jouant. L\'enfant les demande dans la boutique, vous validez ici.</div>' +

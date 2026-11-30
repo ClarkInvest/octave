@@ -979,3 +979,16 @@ body:has(.main-game) .dj-pill{display:none}
 .av-grid,.av-grid{grid-template-columns:repeat(5,1fr)}
 @media (max-width:640px){.av-grid{grid-template-columns:repeat(5,1fr);gap:6px}.av-board{padding:52px 8px 10px}.av-num{font-size:26px}.av-tag{font-size:8px;padding:1px 4px}}
 .hands3d{position:absolute;left:0;top:0;display:block;pointer-events:none}
+/* le coach */
+.coach-tip{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:12px 0 4px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--accent) 12%,var(--surf));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.g-card .coach-tip{align-self:stretch}
+.coach-face{flex:none;width:48px;height:48px;display:block}
+.coach-body{flex:1;min-width:0;display:grid;gap:6px}
+.coach-who{font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--accent-text,var(--accent))}
+.coach-text{font-size:14px;line-height:1.4}
+.coach-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.coach-no{background:none;border:0;padding:4px 2px;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.coach-q{font-size:13px;font-weight:700}
+.coach-week{display:grid;gap:10px}
+.cw-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.cw-row b{display:block;font-size:24px}
