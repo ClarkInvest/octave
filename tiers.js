@@ -68,6 +68,7 @@
   /* ---------- morceaux et modes ---------- */
   const tierOfSong = (s) => Math.max(1, Math.min(4, s.level || 1));
   function songOpen(p, s) {
+    if (s && s.base) return songOpen(p, MU.song(s.base)); /* version simplifiée : comme l'original */
     if (!s || s.perso || s.gen || /^lv/.test(s.id || '')) return true;
     if (open(p, tierOfSong(s))) return true;
     if (songsOf(p)[s.id]) return true; /* déjà joué : on ne reprend rien */

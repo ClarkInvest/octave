@@ -148,6 +148,9 @@
       const top = document.querySelector('.g-top'), game = document.querySelector('.game'); if (!top || !game) return;
       const r = top.getBoundingClientRect(), g = game.getBoundingClientRect();
       over.style.top = Math.max(0, Math.round(r.bottom + 8)) + 'px'; over.style.left = Math.round(g.left) + 'px'; over.style.right = Math.max(0, Math.round(window.innerWidth - g.right)) + 'px';
+      /* sur téléphone, la barre de navigation du bas passe au-dessus du jeu : la fenêtre s'arrête juste au-dessus d'elle */
+      const nav = document.querySelector('.nav'), nr = nav ? nav.getBoundingClientRect() : null;
+      over.style.bottom = nr && nr.top > window.innerHeight / 2 && nr.width > window.innerWidth / 2 ? Math.max(0, Math.round(window.innerHeight - nr.top)) + 'px' : '0px';
     }
     window.addEventListener('resize', placeOver); A.onLeave(() => window.removeEventListener('resize', placeOver));
     let run = null; /* { kind:'play'|'demo', beat, gi, ... } */
@@ -485,6 +488,31 @@
     }
 
     /* panneau « Travailler » : main, passage, boucle */
+    /* versions plus simples du morceau (moins de notes) */
+    const VERS = window.Simplify && !passage && !lecture && !concert && !course && !(DB.duel && DB.duel.await) ? window.Simplify.versions(song.id) : [];
+    const VNAME = ['Originale', 'Facile', 'Très facile'];
+    function versionSeg() {
+      if (!VERS.length) return '';
+      return '<div class="g-vers"><div class="label">' + (kid ? 'Version' : 'Version') + '</div><div class="seg" role="group" aria-label="Version du morceau">' +
+        VERS.map((v) => '<button type="button" data-ver="' + v.id + '" aria-pressed="' + (v.id === song.id) + '">' + VNAME[v.lvl] + '<span class="g-vn">' + v.n + ' notes</span></button>').join('') + '</div></div>';
+    }
+    document.addEventListener('click', verClick);
+    A.onLeave(() => document.removeEventListener('click', verClick));
+    function verClick(e) { const b = e.target.closest('[data-ver]'); if (b && b.dataset.ver !== song.id) location.replace('#jeu-' + b.dataset.ver); }
+    /* après un morceau difficile : des façons de le rendre plus facile ; après une réussite en version simple : la suivante */
+    function easeHtml(acc, nStars, work) {
+      if (work || lecture || passage || concert || course || duo() || (DB.duel && DB.duel.back)) return '';
+      const cur = VERS.find((v) => v.id === song.id), easier = cur ? VERS.find((v) => v.lvl > cur.lvl) : null, harder = cur ? VERS.slice().reverse().find((v) => v.lvl < cur.lvl) : null;
+      if (nStars >= 2 && harder && cur.lvl > 0) return '<div class="g-ease up"><div class="label">' + (kid ? 'Bravo ! Prêt pour la version ' + VNAME[harder.lvl].toLowerCase() + ' ?' : 'Réussi. Passer à la version ' + VNAME[harder.lvl].toLowerCase() + ' ?') + '</div><div class="row g-ease-btns"><a class="btn small" href="#jeu-' + harder.id + '" data-ease="ver">' + VNAME[harder.lvl] + ' · ' + harder.n + ' notes</a></div></div>';
+      if (acc >= 70) return '';
+      const btns = [];
+      if (easier) btns.push('<a class="btn small" href="#jeu-' + easier.id + '" data-ease="ver">' + (kid ? 'Version ' : 'Version ') + VNAME[easier.lvl].toLowerCase() + ' · ' + easier.n + ' notes</a>');
+      if (st.speed > 0.75) btns.push('<button class="btn small ghost" data-ease="slow">' + (kid ? 'Plus lent (70 %)' : 'Ralentir à 70 %') + '</button>');
+      if (both && pr.hand === 'tout') btns.push('<button class="btn small ghost" data-ease="hand">' + (kid ? 'Une main à la fois' : 'Main droite seule') + '</button>');
+      if (st.mode === 'defi') btns.push('<button class="btn small ghost" data-ease="tranq">' + (kid ? 'Mode Tranquille' : 'Mode Tranquille') + '</button>');
+      if (!btns.length) return '';
+      return '<div class="g-ease"><div class="label">' + (kid ? 'C\'est encore difficile ? On simplifie :' : 'Trop difficile pour l\'instant ? Simplifier :') + '</div>' + (easier ? '<div class="help">' + (kid ? 'La version ' + VNAME[easier.lvl].toLowerCase() + ' a ' + easier.n + ' notes au lieu de ' + (cur ? cur.n : song.notes.length) + '.' : 'La version ' + VNAME[easier.lvl].toLowerCase() + ' garde l\'air avec ' + easier.n + ' notes au lieu de ' + (cur ? cur.n : song.notes.length) + '.') + '</div>' : '') + '<div class="row g-ease-btns">' + btns.join('') + '</div></div>';
+    }
     function workPanel() {
       const open = practicing() || pr.loop;
       const seg = (key, val, label) => '<button data-' + key + '="' + val + '" aria-pressed="' + (pr[key === 'ph' ? 'hand' : key] === val) + '">' + label + '</button>';
@@ -531,6 +559,7 @@
       over.innerHTML = '<div class="g-card"><div class="eyebrow">' + (st.mode === 'tranquille' ? 'Mode Tranquille' : 'Mode Défi') + '</div>' +
         '<div class="say-row" style="justify-content:center;margin:4px 0 8px"><div class="h2">' + (st.mode === 'tranquille' ? 'La musique attend la bonne note' : 'Joue en rythme, avec le métronome') + '</div>' + A.sayBtn((st.mode === 'tranquille' ? 'Mode tranquille : la musique attend la bonne note. ' : 'Mode défi : joue en rythme, avec le métronome. ') + song.title + '. ' + song.desc) + '</div>' +
         '<div class="help">' + A.esc(song.desc) + (best ? ' Record : ' + stars(best.stars) + ' ' + best.acc + ' %.' : '') + '</div>' +
+        versionSeg() +
         (passage ? '<div class="course-tip"><div class="label">' + (kid ? 'On révise ces mesures' : 'Révision espacée') + '</div><div class="help">' + (kid ? 'Joue-les en boucle : la vitesse monte quand c\'est réussi. Deux tours à 85 % et c\'est gagné.' : 'Le passage tourne en boucle et accélère à chaque tour réussi. Deux tours à 85 % valident la révision.') + '</div></div>' : '') +
         (lecture ? '<div class="course-tip"><div class="label">' + (kid ? 'Regarde bien la portée' : 'Déchiffrage') + '</div><div class="help">' + (kid ? 'Prends le temps de lire les notes avant de commencer. Pas de notes qui tombent, pas d\'écoute : c\'est toi qui lis !' : 'Prenez quelques secondes pour repérer la première note et les sauts. Ni écoute, ni notes qui tombent.') + '</div></div>' : '') +
         (concert ? '<div class="help step-rule">Pour valider le concert : au moins 1 étoile en mode Défi. Tu peux ralentir le tempo avec − .</div>' : '') +
@@ -890,7 +919,8 @@
         (!passage && !fromLoop ? summary(r, perHand, offAvg, prev, acc, record, work) : '') +
         (tuned ? '<div class="help step-rule">' + (kid ? 'Octave s\'est réglé sur ton jeu (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre ton rythme.' : 'Octave a ajusté le délai de ' + (DB.input.source === 'micro' ? 'votre micro' : 'votre clavier') + ' (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre votre rythme.') + '</div>' : '') +
         (!fromLoop && st.mode === 'defi' ? rhythmChart() : '') +
-        (window.Coach && !concert && !course && !lecture && !spot && !passage ? window.Coach.afterSong({ song: song.id, acc }) : '') +
+        easeHtml(acc, nStars, work) +
+        (window.Coach && !concert && !course && !lecture && !spot && !passage && acc >= 70 ? window.Coach.afterSong({ song: song.id, acc }) : '') +
         (!fromLoop && st.mode === 'defi' && r.rec && r.rec.some((e) => e.on) && (!TI || TI.feat(p, 'reecoute')) ? '<div class="row rg-btns"><button class="btn small ghost rg-play" id="gmine">' + A.ICON.play + (kid ? ' Écouter mon jeu' : ' Mon interprétation') + '</button><button class="btn small ghost rg-play" id="gmodel">' + A.ICON.play + (kid ? ' Écouter le modèle' : ' Le modèle') + '</button></div>' : '') +
         (rres ? '<div class="rv-res' + (rres.ok ? ' ok' : '') + '"><div class="label">' + (rres.mastered ? (kid ? 'Passage maîtrisé ! Il ne reviendra plus.' : 'Passage maîtrisé : il sort des révisions.') : rres.ok ? (kid ? 'Bravo, ce passage devient facile !' : 'Révision réussie') : (kid ? 'Encore un peu d\'entraînement' : 'Pas encore tout à fait au point')) + '</div>' +
           (rres.mastered ? '' : '<div class="help">' + (kid ? 'On le revoit ' : 'Prochaine révision ') + RV.whenTxt(rres.days) + '.</div>') + '</div>'
@@ -900,8 +930,16 @@
         (res ? '<div class="g-next">' + window.Path.resultHtml(res) + '</div>' : '') +
         (window.Duel ? window.Duel.resultBtn() : '') +
         (window.Duel && !work && !lecture && !passage && !song.gen && !concert && !course && acc >= 40 ? window.Duel.sendHtml(song.id, acc, nStars) : '') +
-        '<div class="row" style="margin-top:12px;justify-content:center;flex-wrap:wrap"><button class="btn' + (res && res.passed ? ' ghost' : '') + '" id="gagain">Rejouer</button><a class="btn ghost" href="' + back + '">' + (back === '#morceaux' ? 'Autres morceaux' : 'Retour') + '</a></div></div>';
+        '<div class="row g-actions"><button class="btn' + (res && res.passed ? ' ghost' : '') + '" id="gagain">Rejouer</button><a class="btn ghost" href="' + back + '">' + (back === '#morceaux' ? 'Autres morceaux' : 'Retour') + '</a></div></div>';
       document.getElementById('gagain').onclick = () => { stopReplay(); ready(); };
+      over.querySelectorAll('[data-ease]').forEach((b) => { if (b.tagName === 'BUTTON') b.onclick = () => {
+        stopReplay();
+        if (b.dataset.ease === 'slow') setSpeed(0.7);
+        if (b.dataset.ease === 'hand') { pr.hand = 'droite'; savePr(); build(); }
+        if (b.dataset.ease === 'tranq') { st.mode = 'tranquille'; DB.input.gameMode = 'tranquille'; A.save(); }
+        setControls(); ready();
+      }; });
+      over.scrollTop = 0;
       countUp(over.querySelector('.res-acc'));
       if (window.Coach) window.Coach.bind(over);
       const gmine = document.getElementById('gmine'), gmodel = document.getElementById('gmodel');
@@ -915,7 +953,7 @@
       else if (T) setTimeout(() => T.check(), 1300);
       if (course && window.Course) window.Course.after(song, course, { acc, stars: nStars, mode: st.mode, speed: st.speed, passes: r.passes || [], fromLoop: !!fromLoop }, over);
       /* séance du jour en cours : un bouton mène à l'activité suivante */
-      if (window.Daily) { const P = window.Daily.plan(); const nx = P && P.started && !P.complete && P.items.find((x) => !x.done); const cd = over.querySelector('.g-card'); if (nx && cd) { const b = document.createElement('a'); b.className = 'btn ghost dj-next'; b.href = nx.href; b.setAttribute('data-dj', '1'); b.textContent = 'Séance du jour : ' + nx.title; cd.appendChild(b); } }
+      if (window.Daily) { const P = window.Daily.plan(); const nx = P && P.started && !P.complete && P.items.find((x) => !x.done); const cd = over.querySelector('.g-card'); if (nx && cd) { const b = document.createElement('a'); b.className = 'btn ghost dj-next'; b.href = nx.href; b.setAttribute('data-dj', '1'); b.textContent = 'Séance du jour : ' + nx.title; (cd.querySelector('.g-actions') || cd).appendChild(b); } }
     }
 
     /* résultat d'un duo : un score par joueur, des pièces pour chacun */

@@ -104,6 +104,8 @@
     if (s.song && MU.song(s.song)) {
       const song = MU.song(s.song), both = MU.hasBoth(song);
       const ps = (p.practice || {})[s.song] || {};
+      const V = window.Simplify ? window.Simplify.versions(s.song) : [], v1 = V.find((x) => x.lvl === 1);
+      if (v1 && !/~f/.test(s.song) && !/-facile$/.test(s.id)) return { id: s.id + '-facile', skill: s.skill, w: s.w, song: v1.id, text: T('On essaie la version facile : ' + v1.n + ' notes au lieu de ' + V[0].n + '.', 'Version facile d\'abord : ' + v1.n + ' notes au lieu de ' + V[0].n + '.'), label: T('Version facile', 'Version facile'), href: '#jeu-' + v1.id };
       if (both && !s.prep?.hand) return Object.assign({}, s, { id: s.id + '-facile', text: T('On commence avec une seule main, en mode Tranquille.', 'Une main à la fois, en mode Tranquille.'), label: T('Main droite seule', 'Main droite seule'), prep: { song: s.song, hand: 'droite', speed: 0.7, mode: 'tranquille' } });
       if ((ps.to || 99) - (ps.from || 1) > 2 || !ps.to) return Object.assign({}, s, { id: s.id + '-facile', text: T('On découpe : juste les 2 premières mesures, lentement, en boucle.', 'Découper : les 2 premières mesures, lentement, en boucle.'), label: T('2 mesures en boucle', '2 mesures en boucle'), prep: { song: s.song, from: 1, to: 2, loop: true, speed: 0.6, mode: 'tranquille' } });
     }
