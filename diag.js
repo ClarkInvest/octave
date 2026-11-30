@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const A = window.App, E = window.Engine, MU = window.Music;
-  const BUILD = '0.15.0';
+  const BUILD = '0.15.1';
   const LOG_MAX = 200;
   const log = []; /* journal gardé tant que l'appli est ouverte */
 
@@ -37,11 +37,14 @@
       ['Protégée contre l\'effacement', '…']
     ];
     A.shell('reglages', A.header() +
-      '<div class="row"><a href="#reglages" class="icon-btn" aria-label="Retour aux réglages">' + A.ICON.back + '</a><h1 class="h1">Diagnostic</h1></div>' +
+      '<div class="row"><a href="#reglages" class="icon-btn" aria-label="Retour aux réglages">' + A.ICON.back + '</a><div style="min-width:0"><div class="eyebrow">Tests et dépannage</div><div class="h2">Diagnostic</div></div></div>' +
       '<div class="help">Branche le clavier ou active le micro, puis joue quelques notes. Si quelque chose ne marche pas, fais une capture de cet écran.</div>' +
       '<div class="cols"><div class="stack">' +
         '<div class="card"><div class="h2">Câble MIDI</div><div id="dmidi"></div></div>' +
         '<div class="card"><div class="h2">Micro</div><div id="dmic"></div></div>' +
+        '<div class="card"><div class="h2">Fluidité</div><div class="help">Affiche en haut de l\'écran le nombre d\'images par seconde (60 = parfaitement fluide). Les mains animées baissent seules leur définition si l\'appareil peine.</div>' +
+          '<div class="item" style="padding:6px 0"><span class="label">Afficher les images/s</span><button class="switch" role="switch" id="dfps" aria-checked="' + !!A.DB.input.showFps + '" aria-label="Afficher les images par seconde"></button></div>' +
+          '<div class="row" style="flex-wrap:wrap;align-items:center"><span class="help" id="dhq">Définition des mains : ' + handsQ() + '</span><button class="btn small ghost" id="dhqr">Remettre au maximum</button></div></div>' +
         '<div class="card"><div class="h2">Appareil</div><div class="list" style="background:var(--surf2)">' + info.map((r) => '<div class="item"><span class="help">' + r[0] + '</span><span class="label" style="text-align:right">' + A.esc(r[1]) + '</span></div>').join('') + '</div></div>' +
       '</div><div class="stack">' +
         '<div class="card"><div class="between"><div class="h2">Journal en direct</div><div class="row" style="gap:6px"><button class="btn small ghost" id="dcopy">Copier</button><button class="btn small ghost" id="dclear">Effacer</button></div></div>' +
@@ -179,14 +182,9 @@
     A.onLeave(() => { cancelAnimationFrame(raf); if (E.mic.running) E.mic.stop(); E.sound.enabled = true; });
 
     /* ---- sauvegarde ---- */
-    const backup = () => JSON.stringify({ octave: BUILD, date: new Date().toISOString(), data: JSON.parse(localStorage.getItem('octave.v1') || '{}'), songs: JSON.parse(localStorage.getItem('octave.songs') || '[]') });
+    const backup = () => Backup.text();
     document.getElementById('dexport').onclick = () => copy(backup(), 'Progression copiée (avec tes morceaux) : colle-la dans une note ou un message');
-    document.getElementById('dfile').onclick = () => {
-      const blob = new Blob([backup()], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = 'octave-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      A.toast('Sauvegarde enregistrée dans les téléchargements'); add('appli', 'Sauvegarde téléchargée');
-    };
+    document.getElementById('dfile').onclick = () => { Backup.download(); add('appli', 'Sauvegarde téléchargée'); };
     function restore(txt) {
       try {
         const obj = JSON.parse(txt), data = obj.data || obj;
@@ -208,6 +206,8 @@
       const cells = document.querySelectorAll('.list .item'); cells.forEach((c) => { if (c.textContent.indexOf('Protégée contre') === 0) c.lastChild.textContent = ok ? 'Oui' : 'Non (Chrome décide ; installer l\'appli aide)'; });
     }).catch(() => {});
 
+    document.getElementById('dfps').onclick = (e) => { A.DB.input.showFps = !A.DB.input.showFps; A.save(); e.currentTarget.setAttribute('aria-checked', A.DB.input.showFps); A.fpsMeter(); };
+    document.getElementById('dhqr').onclick = () => { try { localStorage.removeItem('octave.handsQ'); } catch (e) { /* ignoré */ } document.getElementById('dhq').textContent = 'Définition des mains : ' + handsQ(); A.toast('Les mains reprendront la meilleure définition'); };
     if (E.midi.access) { attach(); E.midi.onchange = () => { attach(); midiPanel(); }; }
     midiPanel(); micPanel();
   }
@@ -222,8 +222,48 @@
     card.innerHTML = '<div class="eyebrow">Tests et dépannage</div><div class="list"><a class="item" href="#diag" style="text-decoration:none"><span><span class="label">Diagnostic</span><br><span class="help">Câble MIDI, micro, lumières du Casio, sauvegarde</span></span>' + A.ICON.play + '</a></div>';
     const last = col.querySelector('.help:last-child');
     while (card.firstChild) col.insertBefore(card.firstChild, last);
+    /* la sauvegarde, visible directement dans les réglages */
+    const bk = document.createElement('div');
+    bk.innerHTML = '<div class="eyebrow">Sauvegarde</div><div class="card bk-card"><div class="help">' + Backup.status() + '</div>' +
+      '<div class="row" style="flex-wrap:wrap"><button class="btn small" id="bkdl">Télécharger une sauvegarde</button><a class="btn small ghost" href="#diag" style="text-decoration:none">Restaurer…</a></div></div>';
+    while (bk.firstChild) col.insertBefore(bk.firstChild, last);
+    document.getElementById('bkdl').onclick = () => { Backup.download(); A.route(); };
     if (last) last.innerHTML = 'Octave · version ' + BUILD + '<br>Sons de piano : Salamander Grand Piano, Alexander Holm (licence CC-BY 3.0)';
   };
+  function handsQ() { let q = 0; try { q = +localStorage.getItem('octave.handsQ') || 0; } catch (e) { q = 0; } return ['maximale', 'haute', 'moyenne', 'économe'][q] || 'maximale'; }
   A.screens.diag = Diag;
+
+  /* ---------- sauvegarde de la progression (fichier), avec un rappel une fois par mois ---------- */
+  const Backup = {
+    text() { let data = {}, songs = []; try { data = JSON.parse(localStorage.getItem('octave.v1') || '{}'); songs = JSON.parse(localStorage.getItem('octave.songs') || '[]'); } catch (e) { /* ignoré */ } return JSON.stringify({ octave: BUILD, date: new Date().toISOString(), data, songs }); },
+    download() {
+      const blob = new Blob([Backup.text()], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+      const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      a.href = url; a.download = 'octave-sauvegarde-' + stamp + '.json'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      A.DB.backupAt = Date.now(); A.save();
+      A.toast('Sauvegarde enregistrée dans les téléchargements');
+    },
+    status() { const t = A.DB.backupAt; if (!t) return 'Aucune sauvegarde pour l\'instant. Sans sauvegarde, la progression est perdue si le téléphone est réinitialisé.'; const n = Math.floor((Date.now() - t) / 864e5); return 'Dernière sauvegarde : ' + (n === 0 ? 'aujourd\'hui' : n === 1 ? 'hier' : 'il y a ' + n + ' jours') + '.'; },
+    /* rappel : après 30 jours sans sauvegarde, s'il y a une vraie progression à protéger */
+    due() {
+      const DB = A.DB, t = DB.backupAt || DB.firstAt || 0, now = Date.now();
+      if (!DB.firstAt) { DB.firstAt = now; A.save(); return false; }
+      if (DB.backupSnooze && DB.backupSnooze > now) return false;
+      const done = DB.profiles.reduce((a, p) => a + Object.keys(p.path || {}).length + Object.keys(p.songs || {}).length, 0);
+      return done >= 5 && now - t > 30 * 864e5;
+    },
+    card() {
+      if (A.isKid() || !Backup.due()) return '';
+      return '<div class="card bk-remind"><div><div class="label">Pensez à sauvegarder</div><div class="help">' + Backup.status() + ' Un fichier dans vos téléchargements suffit.</div></div>' +
+        '<div class="row" style="flex-wrap:wrap"><button class="btn small" data-bk="dl">Sauvegarder</button><button class="btn small ghost" data-bk="later">Plus tard</button></div></div>';
+    }
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-bk]'); if (!b) return;
+    if (b.dataset.bk === 'dl') Backup.download(); else { A.DB.backupSnooze = Date.now() + 7 * 864e5; A.save(); }
+    const c = b.closest('.bk-remind'); if (c) c.remove();
+  });
+  window.Backup = Backup;
   window.OctaveBuild = BUILD;
 })();

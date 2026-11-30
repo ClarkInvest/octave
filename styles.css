@@ -992,3 +992,41 @@ body:has(.main-game) .dj-pill{display:none}
 .coach-week{display:grid;gap:10px}
 .cw-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .cw-row b{display:block;font-size:24px}
+/* en-tête : ne déborde jamais, même sur un téléphone étroit */
+.app-head{gap:8px;flex-wrap:nowrap}
+.app-head>.hd-who,.app-head>a:first-child{min-width:0;flex:0 1 auto}
+.hd-name{min-width:0}
+.hd-tools{flex:none;gap:8px;flex-wrap:nowrap}
+.hd-tools .chip{white-space:nowrap}
+@media (max-width:440px){
+  [data-mode="enfant"] .hd-who .progress{width:52px!important}
+  [data-mode="enfant"] .hd-who>span:first-child{width:46px!important;height:46px!important}
+  .hd-tools #stlabel{display:none}
+  .hd-tools .chip:has(#stlabel){padding:0;width:44px;justify-content:center}
+}
+/* tablette : quiz, exercices et leçons centrés au lieu de rester collés à gauche */
+@media (min-width:900px){
+  .main:has(.quiz),.main:has(.exo-card),.main:has(.lesson){max-width:880px}
+  .quiz{max-width:none;width:100%}
+  .q-opt{min-height:68px;font-size:19px}
+  .lesson{max-width:none}
+}
+/* réglages du morceau : de vrais interrupteurs, faciles à toucher */
+.g-opts{align-self:stretch}
+.g-opts>label.row{flex-direction:row-reverse;justify-content:space-between;min-height:44px;gap:12px;text-align:left;cursor:pointer}
+.g-opts input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;margin:0;flex:none;cursor:pointer;transition:background .15s}
+.g-opts input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:var(--surf);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.g-opts input[type=checkbox]:checked{background:var(--accent)}
+.g-opts input[type=checkbox]:checked::after{left:21px}
+.g-opts input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.score-bar input[type=checkbox]{width:22px;height:22px}
+.score-bar label{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.g-opts{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;width:100%;max-width:340px;margin-inline:auto}
+.g-opts .skin-pick{justify-content:flex-end}
+.g-opts .acc-style{margin-left:0}
+.fps-meter{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:200;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;pointer-events:none;font-variant-numeric:tabular-nums}
+.bk-remind{display:grid;gap:10px;border:1.5px solid var(--accent)}
+.bk-card{display:grid;gap:10px}
+.g-opts input[type=checkbox]{background:color-mix(in srgb,var(--text) 22%,transparent)}
+.g-opts input[type=checkbox]::after{background:#fff}
+.g-opts input[type=checkbox]:checked{background:var(--accent)}

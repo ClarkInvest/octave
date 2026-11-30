@@ -35,7 +35,7 @@
     let file = null, fname = '', opts = null, built = null, preview = null, vers = [], previewBtn = null;
 
     A.shell('morceaux', A.header() +
-      '<div class="row"><a href="#morceaux" class="icon-btn" aria-label="Retour aux morceaux">' + A.ICON.back + '</a><h1 class="h1">' + (kid ? 'Ajoute ton morceau' : 'Importer un morceau') + '</h1></div>' +
+      '<div class="row"><a href="#morceaux" class="icon-btn" aria-label="Retour aux morceaux">' + A.ICON.back + '</a><div style="min-width:0"><div class="eyebrow">' + (kid ? 'Tes morceaux à toi' : 'Mes morceaux') + '</div><div class="h2">' + (kid ? 'Ajoute ton morceau' : 'Importer un morceau') + '</div></div></div>' +
       '<div id="imp"></div>');
     const box = document.getElementById('imp');
     A.onLeave(stopPreview);

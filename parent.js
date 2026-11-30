@@ -77,6 +77,7 @@
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/>'
   };
+  const ICO_NAME = { gift: 'Cadeau', screen: 'Écran', sweet: 'Friandise', park: 'Sortie', star: 'Étoile', book: 'Livre' };
   const giftIcon = (k) => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[k] || ICONS.gift) + '</svg>';
   const IDEAS = [['Choisir le dessert', 120, 'sweet'], ['30 min d\'écran en plus', 200, 'screen'], ['Une sortie au parc', 300, 'park'], ['Une histoire de plus le soir', 80, 'book'], ['Un petit jouet', 600, 'gift'], ['Choisir le film du week-end', 250, 'star']];
 
@@ -142,7 +143,7 @@
           '<form class="pa-form" id="pform"><label class="field"><span class="help">Cadeau</span><input id="ptitle" maxlength="60" placeholder="Ex. : choisir le dessert" required></label>' +
             '<div class="row"><label class="field"><span class="help">Prix en pièces</span><input id="pprice" type="number" min="10" max="5000" step="10" value="150" required></label>' +
             '<label class="field"><span class="help">Pour</span><select id="pfor"><option value="">Tout le monde</option>' + people.map((x) => '<option value="' + x.id + '"' + (x === sel && x.mode === 'enfant' ? ' selected' : '') + '>' + A.esc(x.name) + '</option>').join('') + '</select></label></div>' +
-            '<div class="pa-icons" role="group" aria-label="Icône">' + Object.keys(ICONS).map((k, i) => '<button type="button" class="icon-btn" data-ico="' + k + '" aria-pressed="' + (i === 0) + '">' + giftIcon(k) + '</button>').join('') + '</div>' +
+            '<div class="pa-icons" role="group" aria-label="Icône">' + Object.keys(ICONS).map((k, i) => '<button type="button" class="icon-btn" data-ico="' + k + '" aria-label="' + ICO_NAME[k] + '" title="' + ICO_NAME[k] + '" aria-pressed="' + (i === 0) + '">' + giftIcon(k) + '</button>').join('') + '</div>' +
             '<button class="btn" type="submit">Ajouter ce cadeau</button></form>' +
           '<div class="help pa-earn">Pour situer les prix : un morceau à 3 étoiles rapporte environ 30 pièces, une séance du jour complète 25, un trophée de 20 à 100.</div></section>' +
         (claims().some((c) => c.status !== 'pending') ? '<section class="card"><div class="h2">Historique</div><div class="pa-recent">' + claims().filter((c) => c.status !== 'pending').slice(-8).reverse().map((c) => '<div class="between"><span class="label">' + A.esc((prof(c.p) || {}).name || '?') + ' · ' + A.esc(c.title) + '</span><span class="help">' + (c.status === 'done' ? 'remis' : 'refusé') + ' · ' + new Date(c.doneAt || c.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + '</span></div>').join('') + '</div></section>' : '') +

@@ -40,7 +40,22 @@ export async function create(host, opts) {
   try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'low-power' }); }
   catch (e) { cv.remove(); return null; }
   renderer.outputColorSpace = SRGBColorSpace;
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  /* qualité adaptative : si l'appareil peine (moins de ~42 images/s pendant le jeu), on baisse la définition
+     des mains par paliers ; le palier atteint est retenu pour les parties suivantes */
+  const RATIOS = [Math.min(2, window.devicePixelRatio || 1), 1.5, 1, 0.75].filter((r, i, a) => i === 0 || r < a[0]);
+  let q = 0; try { q = Math.min(RATIOS.length - 1, Math.max(0, +localStorage.getItem('octave.handsQ') || 0)); } catch (e) { q = 0; }
+  renderer.setPixelRatio(RATIOS[q]);
+  const stats = window.OctaveHands = { q, ratio: RATIOS[q], fps: 0 };
+  let lastT = 0, ema = 16.7, n = 0;
+  function tick() {
+    const t = performance.now(), gap = t - lastT; lastT = t;
+    if (gap > 120) { n = 0; return; } /* pause ou jeu arrêté : on ne compte pas */
+    ema += (gap - ema) * 0.05; n++; stats.fps = Math.round(1000 / ema);
+    if (n > 90 && ema > 24 && q < RATIOS.length - 1) {
+      q++; n = 0; ema = 16.7; renderer.setPixelRatio(RATIOS[q]); W = 0; stats.q = q; stats.ratio = RATIOS[q];
+      try { localStorage.setItem('octave.handsQ', String(q)); } catch (e) { /* ignoré */ }
+    }
+  }
   const scene = new Scene();
   const cam = new OrthographicCamera(0, 100, 0, -100, 0.1, 5000);
   cam.position.set(0, 2000 * SIN, 2000 * COS); cam.lookAt(0, 0, 0);
@@ -160,6 +175,7 @@ export async function create(host, opts) {
     });
     if (sig === last) return;
     last = sig;
+    tick();
     renderer.render(scene, cam);
   }
   function setSkin(name) { skin = name; Object.values(hands).forEach((H) => H.mat.color.setHex(SKIN[name] || SKIN.clair)); last = ''; }

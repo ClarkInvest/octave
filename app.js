@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.15.0';
+  const VERSION = '0.15.1';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -122,14 +122,14 @@
   function header(extra) {
     const p = prof();
     const avatar = isKid()
-      ? '<a href="#qui" class="row" style="text-decoration:none" aria-label="Changer de joueur"><span style="width:56px;height:56px;border-radius:28px;border:3px solid var(--accent);background:var(--surf);display:flex;align-items:center;justify-content:center;overflow:hidden">' + M.svg(p.mascot).replace('<svg ', '<svg width="48" height="48" ') + '</span>' +
-        '<span><span style="display:block;font-family:var(--font-display);font-size:24px;letter-spacing:1px;line-height:1">' + esc(p.name.toUpperCase()) + '</span>' +
+      ? '<a href="#qui" class="row hd-who" style="text-decoration:none" aria-label="Changer de joueur"><span style="width:56px;height:56px;border-radius:28px;border:3px solid var(--accent);background:var(--surf);display:flex;align-items:center;justify-content:center;overflow:hidden">' + M.svg(p.mascot).replace('<svg ', '<svg width="48" height="48" ') + '</span>' +
+        '<span class="hd-name"><span style="display:block;font-family:var(--font-display);font-size:24px;letter-spacing:1px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.name.toUpperCase()) + '</span>' +
         '<span class="row" style="gap:8px;margin-top:4px"><span style="font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap">NIVEAU ' + (1 + Math.floor(earnedOf(p) / 100)) + '</span><span class="progress" style="width:84px"><i style="width:' + (earnedOf(p) % 100) + '%"></i></span></span></span></a>'
       : '<a href="#qui" class="icon-btn" style="border:2px solid var(--accent);font-weight:600" aria-label="Changer de joueur">' + esc(p.name[0]) + '</a>';
     const gear = location.hash.indexOf('reglages') >= 0 ? '' : '<a href="#reglages" class="icon-btn" aria-label="Réglages">' + ICON.gear.replace('<svg ', '<svg width="20" height="20" ') + '</a>';
     /* voix : un bouton toujours visible pour l'activer ou la couper */
     const voice = canSay && isKid() ? '<button class="icon-btn voice-tg" type="button" id="voicetg" aria-pressed="' + sayAuto() + '" aria-label="' + (sayAuto() ? 'Couper la voix' : 'Activer la voix') + '">' + (sayAuto() ? ICON.voiceOn : ICON.voiceOff) + '</button>' : '';
-    return '<div class="between">' + avatar + '<div class="row" style="gap:8px">' + (extra || '') + voice + gear + '</div></div>';
+    return '<div class="between app-head">' + avatar + '<div class="row hd-tools">' + (extra || '') + voice + gear + '</div></div>';
   }
 
   /* ---------- Écran : qui joue ? ---------- */
@@ -179,6 +179,7 @@
         (window.Avent ? window.Avent.homeCard() : '') +
         (window.Daily ? window.Daily.card() : '') +
         (window.Coach ? window.Coach.weekCard() : '') +
+        (window.Backup ? window.Backup.card() : '') +
         (window.Parent ? window.Parent.homeCard() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement adapté</span><span class="help">Avec vos notes (' + notes.join(', ') + '). Plus vous réussissez, plus il se corse.</span></a>' +
         rewardTiles(p) +
@@ -217,6 +218,7 @@
         (window.Avent ? window.Avent.homeCard() : '') +
         (window.Daily ? window.Daily.card() : '') +
         (window.Coach ? window.Coach.weekCard() : '') +
+        (window.Backup ? window.Backup.card() : '') +
         (window.Parent ? window.Parent.homeCard() : '') +
         '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement express</span><span class="help">Avec tes notes. Plus tu réussis, plus ça monte de niveau !</span></a>' +
         (today && !window.Daily ? '<a class="card line kid-row" href="#jeu-' + today.id + '"><span class="eyebrow">Défi du jour</span><span class="label">' + esc(today.title) + '</span><span class="help">' + (mine[today.id] ? 'Ton record : ' + mine[today.id].stars + ' étoile' + (mine[today.id].stars > 1 ? 's' : '') : 'Pas encore joué') + '</span></a>' : '') +
@@ -708,6 +710,22 @@
   }
   Object.assign(SCREENS, { qui: Who, joueur: Player, accueil: Home, clavier: Keyboard, reglages: Settings });
   protectStorage();
-  window.App = { addCoins, earnedOf, protectStorage, countdown, setOrient, toggleOrient, isLandscape, say, sayBtn, sayAuto, hush, canSay, get DB() { return DB; }, get prevHash() { return prevHash; }, startInput, stopInput, gate, save, prof, isKid, shell, header, esc, toast, go, onLeave, ICON, screens: SCREENS, route, inputOn, inputLabel, VERSION };
+  /* compteur d'images par seconde (activé depuis Diagnostic) */
+  let fpsRaf = 0;
+  function fpsMeter() {
+    let el = document.getElementById('fpsm');
+    if (!DB.input.showFps) { if (el) el.remove(); cancelAnimationFrame(fpsRaf); fpsRaf = 0; return; }
+    if (!el) { el = document.createElement('div'); el.id = 'fpsm'; el.className = 'fps-meter'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+    if (fpsRaf) return;
+    let n = 0, t0 = performance.now(), worst = 0, last = t0;
+    const f = (t) => {
+      n++; worst = Math.max(worst, t - last); last = t;
+      if (t - t0 >= 1000) { const H = window.OctaveHands; el.textContent = Math.round(n * 1000 / (t - t0)) + ' i/s · pire ' + Math.round(worst) + ' ms' + (H && document.querySelector('canvas.hands3d') ? ' · mains ×' + H.ratio : ''); n = 0; worst = 0; t0 = t; }
+      fpsRaf = requestAnimationFrame(f);
+    };
+    fpsRaf = requestAnimationFrame(f);
+  }
+  fpsMeter();
+  window.App = { fpsMeter, addCoins, earnedOf, protectStorage, countdown, setOrient, toggleOrient, isLandscape, say, sayBtn, sayAuto, hush, canSay, get DB() { return DB; }, get prevHash() { return prevHash; }, startInput, stopInput, gate, save, prof, isKid, shell, header, esc, toast, go, onLeave, ICON, screens: SCREENS, route, inputOn, inputLabel, VERSION };
   window.addEventListener('DOMContentLoaded', route);
 })();

@@ -110,9 +110,17 @@
     document.body.appendChild(d);
     fanfare(); celebrate('confetti', 1600);
     if (A.sayAuto && A.sayAuto()) A.say('Nouvelle récompense : ' + tName(t) + ' !');
-    const close = () => { d.remove(); setTimeout(next, 250); };
+    const close = () => { d.remove(); cur = null; setTimeout(next, 250); };
+    cur = { d, t };
     d.querySelector('#tpok').onclick = close;
   }
+  /* en entrant dans un exercice ou un morceau, la fenêtre se met de côté ; elle revient sur l'écran suivant */
+  let cur = null;
+  const PLAY = /^#(jeu|exo|quiz|ecoute|tape|oreille|impro|apprendre|cours|niveau|lecture)/;
+  window.addEventListener('hashchange', () => {
+    if (PLAY.test(location.hash)) { if (cur) { cur.d.remove(); queue.unshift(cur.t); cur = null; showing = false; } }
+    else if (!showing && queue.length) setTimeout(() => { if (!showing && !PLAY.test(location.hash)) next(); }, 400);
+  });
   function fanfare() {
     const c = E.audio(); if (!c) return;
     [72, 76, 79, 84].forEach((m, i) => setTimeout(() => { E.sound.enabled = true; E.sound.play(m, 80); setTimeout(() => E.sound.stop(m), 260); }, i * 110));
