@@ -40,7 +40,7 @@
     const cs = D.course && MU.song(D.course), rv = MU.song(D.review);
     const odd = +String(D.date).split('-').pop() % 2 === 1;
     if (cs && C && (!rv || !odd || D.done.course)) { const nx = C.nextStep(p, cs) || C.plan(cs)[C.plan(cs).length - 1]; items.push({ id: 'course', title: cs.title, help: T('Ton cours · ', 'Cours · ') + nx.title, href: C.hrefOf(cs, nx), min: 3 }); }
-    else if (rv) items.push({ id: 'review', title: rv.title, help: T('Révision : bats ton record !', 'Morceau à réviser'), href: '#jeu-' + rv.id, min: 2 });
+    else if (rv) items.push({ id: 'review', title: rv.title, help: T('Révision : bats ton record !', 'Morceau à réviser'), href: '#jeu-' + rv.id + '-libre', min: 2 });
     if (D.qrev) items.push({ id: 'qrev', title: T('Révise ton solfège', 'Révision de solfège'), help: T('Les questions que tu avais ratées', 'Les questions ratées des quiz'), href: '#quiz-revision', min: 2 });
     items.forEach((it) => { it.done = !!D.done[it.id]; });
     return { items, done: items.filter((x) => x.done).length, total: items.length, complete: items.every((x) => x.done), started: D.started };
@@ -56,7 +56,7 @@
     if (kind === 'exo' && detail && detail.libre) changed = tick('warm') || changed;
     if (D.coach && !D.done.coach) {
       const h = D.coach.href || '', d = detail || {};
-      const hit = /^#jeu-/.test(h) ? kind === 'song' && '#jeu-' + d.song === h : /^#quiz-/.test(h) ? kind === 'quiz' : /^#exo-/.test(h) ? kind === 'exo' : /^#apprendre-/.test(h) ? kind === 'course' && '#apprendre-' + d.song === h : /^#impro/.test(h) ? kind === 'impro' : ['song', 'exo', 'quiz', 'ear', 'impro'].includes(kind);
+      const hit = /^#jeu-/.test(h) ? kind === 'song' && ('#jeu-' + d.song === h || (window.Ladder && '#jeu-' + window.Ladder.base(d.song || '') === h)) : /^#quiz-/.test(h) ? kind === 'quiz' : /^#exo-/.test(h) ? kind === 'exo' : /^#apprendre-/.test(h) ? kind === 'course' && '#apprendre-' + d.song === h : /^#impro/.test(h) ? kind === 'impro' : ['song', 'exo', 'quiz', 'ear', 'impro'].includes(kind);
       if (hit) changed = tick('coach') || changed;
     }
     if (kind === 'step') changed = tick('step') || changed;

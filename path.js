@@ -167,7 +167,7 @@
   }
   function href(s) {
     if (s.type === 'rythme') return '#tape';
-    return { lire: '#cours-', quiz: '#quiz-', clavier: '#exo-', morceau: '#jeu-', concert: '#jeu-', oreille: '#ecoute-' }[s.type] + s.ref + (s.type === 'concert' ? '-concert' : '');
+    return { lire: '#cours-', quiz: '#quiz-', clavier: '#exo-', morceau: '#jeu-', concert: '#jeu-', oreille: '#ecoute-' }[s.type] + s.ref + (s.type === 'concert' ? '-concert' : s.type === 'morceau' ? '-libre' : '');
   }
 
   /* ---------- Progression ---------- */

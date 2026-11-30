@@ -22,8 +22,7 @@
     { id: 'groupe', tier: 2, name: ['Accompagnement Groupe', 'Accompagnement « Groupe »'], desc: ['Une batterie et une basse sous tes morceaux.', 'Batterie et basse sous les morceaux à une main.'] },
     { id: 'orchestre', tier: 3, name: ['Accompagnement Orchestre', 'Accompagnement « Orchestre »'], desc: ['Des cordes et des cuivres derrière toi.', 'Cordes et vents sous les morceaux à une main.'] },
     { id: 'vite', tier: 3, name: ['Plus vite que la musique', 'Au-delà de 100 %'], desc: ['Monter le tempo jusqu\'à 150 %.', 'Jouer jusqu\'à 150 % du tempo.'] },
-    { id: 'reecoute', tier: 3, name: ['Réécoute ton jeu', 'Réécouter son jeu'], desc: ['Après un Défi, écoute ce que tu as joué.', 'Après un Défi, comparer son interprétation au modèle.'] },
-    { id: 'nuit', tier: 4, name: ['Sans lumières', 'Sans lumières'], desc: ['Aucune touche ne s\'allume : tu lis tout seul.', 'Aucune aide visuelle : ni touches guidées, ni doigtés, ni lumières du Casio.'] }
+    { id: 'reecoute', tier: 3, name: ['Réécoute ton jeu', 'Réécouter son jeu'], desc: ['Après un Défi, écoute ce que tu as joué.', 'Après un Défi, comparer son interprétation au modèle.'] }
   ];
   const FREE = [['Tranquille et Défi', 'Tranquille et Défi'], ['Cours pas à pas, quiz, oreille', 'Cours, quiz, oreille et rythme'], ['Entraînement express', 'Entraînement adapté'], ['Métronome et partitions', 'Métronome et partitions'], ['Tes morceaux MIDI', 'Import de fichiers MIDI'], ['Le coach et les révisions', 'Coach et révisions']];
 
@@ -33,7 +32,7 @@
     { id: 'defi3', name: ['3 étoiles en Défi sur 5 morceaux', '3 étoiles en Défi sur 5 morceaux'], test: (p) => Object.keys(songsOf(p)).filter((id) => !/^lv/.test(id) && songsOf(p)[id].stars === 3 && songsOf(p)[id].mode === 'defi').length / 5 },
     { id: 'niv4', name: ['Les morceaux de niveau 4 avec 2 étoiles', 'Tous les morceaux de niveau 4 à 2 étoiles'], test: (p) => { const L = MU.SONGS.filter((s) => s.level === 4 && !s.perso && !s.avent && !s.mod); return L.length ? L.filter((s) => (songsOf(p)[s.id] || {}).stars >= 2).length / L.length : 1; } },
     { id: 'lecture10', name: ['10 lectures à vue réussies', '10 lectures à vue à 2 étoiles'], test: (p) => Object.keys(songsOf(p)).filter((id) => /^lv/.test(id) && songsOf(p)[id].stars >= 2).length / 10 },
-    { id: 'nuit', name: ['Un morceau Sans lumières, 2 étoiles', 'Un morceau « Sans lumières » à 2 étoiles'], test: (p) => ((p.tiers || {}).nuit ? 1 : 0) },
+    { id: 'nuit', name: ['Un morceau sans aucune aide, 2 étoiles', 'Un morceau sans aides, à 2 étoiles'], test: (p) => ((p.tiers || {}).nuit ? 1 : 0) },
     { id: 'daily20', name: ['20 séances du jour complètes', '20 séances du jour complètes'], test: (p) => ((p.stats || {}).daily || 0) / 20 },
     { id: 'jours30', name: ['30 jours de piano', '30 jours de pratique'], test: (p) => (((p.stats || {}).days || []).length) / 30 }
   ];
@@ -199,7 +198,7 @@
       body = (n === 1 ? '<div class="tl-free">' + FREE.map((x) => '<span class="chip">' + (kid ? x[0] : x[1]) + '</span>').join('') + '</div>' : '') +
         (F.length ? F.map((f) => { const fo = feat(p, f.id); return '<div class="card tl-feat' + (fo ? '' : ' locked') + '"><div style="min-width:0"><div class="label">' + featName(f) + '</div><div class="help">' + (kid ? f.desc[0] : f.desc[1]) + '</div></div>' +
           (fo ? (f.href ? '<a class="btn small" href="' + f.href() + '">' + T('Jouer', 'Ouvrir') + '</a>' : '<span class="chip ok">' + T('Ouvert', 'Ouvert') + '</span>') : '<span class="tier-lock">' + LOCK + '</span>') + '</div>'; }).join('')
-          : '<div class="help">' + T('Tout ce qu\'il faut pour bien commencer est ouvert dès le début.', 'L\'essentiel est ouvert dès le départ.') + '</div>');
+          : '<div class="help">' + (n === 1 ? T('Tout ce qu\'il faut pour bien commencer est ouvert dès le début.', 'L\'essentiel est ouvert dès le départ.') : T('Ici, rien à débloquer : les défis de maîtrise t\'attendent.', 'Rien à débloquer ici : place aux défis de maîtrise.')) + '</div>');
     } else {
       body = CHALLENGES.map((c) => { const r = Math.min(1, c.test(p)); return '<div class="card tl-feat"><div style="min-width:0;flex:1"><div class="label">' + (kid ? c.name[0] : c.name[1]) + '</div><span class="progress"><i style="width:' + Math.round(r * 100) + '%"></i></span></div><span class="chip' + (r >= 1 ? ' ok' : '') + '">' + (r >= 1 ? '✓' : Math.round(r * 100) + ' %') + '</span></div>'; }).join('') +
         (o ? '' : '<div class="help">' + T('Les défis comptent dès maintenant, même si le niveau est encore fermé.', 'Les défis comptent déjà, même palier fermé.') + '</div>') + (window.Modules ? window.Modules.cards(p, 4) : '');

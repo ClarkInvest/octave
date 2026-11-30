@@ -3,6 +3,40 @@
   'use strict';
   const A = window.App, E = window.Engine, M = window.Mascots, MU = window.Music;
 
+  /* les étapes d'un morceau, adaptées à ce qu'il contient */
+  function ladderFor(base) {
+    const both = MU.hasBoth(base), S = window.Simplify, V = S ? S.versions(base.id) : [], v1 = V.find((x) => x.lvl === 1);
+    const st = (id, title, sub, o) => Object.assign({ id, title, sub, aides: 'toutes', mode: 'tranquille', speed: 0.7 }, o);
+    const L = both ? [
+      st('rh', 'Main droite, lente', 'Tranquille · 70\u00a0%', { hand: 'droite' }),
+      st('lh', 'Main gauche, lente', 'Tranquille · 70\u00a0%', { hand: 'gauche' }),
+      st('both-slow', 'Deux mains, lentes', 'Tranquille · 70\u00a0%', { hand: 'tout' }),
+      st('both-defi', 'Deux mains en rythme', 'Défi · 85\u00a0%', { hand: 'tout', mode: 'defi', speed: 0.85, aides: 'quelques' }),
+      st('final', 'Défi final', 'Défi · 100\u00a0% · sans aides', { hand: 'tout', mode: 'defi', speed: 1, aides: 'aucune' })
+    ] : [].concat(
+      v1 ? [st('facile', 'Version facile', 'Tranquille · 85 % · ' + v1.n + ' notes', { version: v1.id, speed: 0.85 })] : [],
+      [st('slow', 'Lent, avec les aides', 'Tranquille · 70\u00a0%'),
+        st('defi', 'En rythme', 'Défi · 85\u00a0%', { mode: 'defi', speed: 0.85, aides: 'quelques' }),
+        st('final', 'Défi final', 'Défi · 100\u00a0% · sans aides', { mode: 'defi', speed: 1, aides: 'aucune' })]);
+    return L.concat([st('libre', 'Libre', 'Vos réglages', { aides: null })]);
+  }
+
+  /* pour le coach : les étapes d'un morceau et où en est le joueur */
+  window.Ladder = {
+    base: (id) => (window.Simplify ? window.Simplify.baseOf(id) : id),
+    info(p, id) {
+      const base = this.base(id), s = MU.song(base);
+      if (!s || s.gen || s.mod || s.avent) return null;
+      const steps = ladderFor(MU.hands(s)), ls = ((p || A.prof()).ladder || {})[base] || { done: {} };
+      const idx = (sid) => steps.findIndex((x) => x.id === sid);
+      const next = steps.find((x) => x.id !== 'libre' && !(ls.done || {})[x.id]) || null;
+      return { base, steps, ls, idx, next, mastered: !!ls.mastered, both: MU.hasBoth(MU.hands(s)) };
+    },
+    /* « l'étape 2 : main gauche, lente » */
+    name(info, sid) { const k = info.idx(sid); return k < 0 ? '' : 'l\'étape ' + (k + 1) + ' : ' + info.steps[k].title.toLowerCase(); },
+    set(p, id, sid) { const b = this.base(id); p.ladder = p.ladder || {}; const L = p.ladder[b] = p.ladder[b] || { done: {}, cur: null }; L.open = L.open || {}; if (sid !== 'libre') L.open[sid] = 1; L.cur = sid; }
+  };
+
   function Game(param) {
     /* l'id d'un morceau peut contenir des tirets (md-valse1…) : on prend le plus long début qui existe */
     const raw = String(param || '').split('-');
@@ -14,6 +48,8 @@
     /* révision espacée d'un passage (#jeu-id-passage-de-à) ou lecture à vue du jour (#jeu-lv…-lecture) */
     const RV = window.Review, passage = parts[1] === 'passage' && RV ? { from: +parts[2] || 1, to: +parts[3] || +parts[2] || 1 } : null;
     const lecture = !!song.lecture || parts[1] === 'lecture';
+    /* ouvert depuis un objectif (parcours, calendrier de l'Avent) : le morceau original, en « Libre », sans toucher aux étapes */
+    const goalLibre = parts[1] === 'libre';
     const p = A.prof(), kid = A.isKid(), DB = A.DB;
     const rvItem = passage ? (RV.list(p).find((x) => x.s === song.id && x.from === passage.from && x.to === passage.to) || null) : null;
     /* vitesse : toujours un multiple de 5 %, et propre à chaque morceau */
@@ -26,9 +62,6 @@
     if (TI && st.accStyle !== 'piano' && !TI.feat(p, st.accStyle)) st.accStyle = 'piano';
     const canFast = !TI || TI.feat(p, 'vite');
     if (!canFast && st.speed > 1) st.speed = 1;
-    /* Sans lumières (Expert) : aucune aide visuelle */
-    st.nuit = !!DB.input.nuit && !!TI && TI.feat(p, 'nuit') && !lecture && !course && !concert;
-    if (st.nuit) { st.fingers = false; st.zones = false; st.names = false; st.hands = false; }
     const back = course ? '#apprendre-' + song.id : A.prevHash && A.prevHash.indexOf('jeu') !== 0 ? '#' + A.prevHash : '#morceaux';
     const micro = () => DB.input.source === 'micro';
 
@@ -54,8 +87,38 @@
     const duo = () => pr.hand === 'duo';
     const prof = (id) => DB.profiles.find((x) => x.id === id) || p;
     pr.from = Math.max(1, Math.min(totalBars, pr.from)); pr.to = Math.max(pr.from, Math.min(totalBars, pr.to || totalBars));
+    /* ---------- étapes du morceau : de la main droite lente jusqu'au défi final ---------- */
+    const SIMP = window.Simplify, baseId = SIMP ? SIMP.baseOf(song.id) : song.id, baseSong = MU.hands(MU.song(baseId) || song);
+    const LAD = !course && !passage && !lecture && !concert && !song.gen && !baseSong.mod && !baseSong.avent && !(DB.duel && DB.duel.await) ? ladderFor(baseSong) : [];
+    p.ladder = p.ladder || {};
+    const LS = LAD.length ? (p.ladder[baseId] = p.ladder[baseId] || { done: {}, cur: null }) : null;
+    if (LS && !LS.open) LS.open = {};
+    const stepOpen = (k) => k === 0 || LAD[k].id === 'libre' || !!LS.done[LAD[k - 1].id] || !!LS.open[LAD[k].id] || !!LS.done[LAD[k].id];
+    let step = null;
+    if (LS) {
+      let k = goalLibre ? LAD.length - 1 : LAD.findIndex((x) => x.id === LS.cur);
+      if (k < 0 || !stepOpen(k)) { k = LAD.findIndex((x, i) => x.id !== 'libre' && !LS.done[x.id] && stepOpen(i)); if (k < 0) k = LAD.findIndex((x) => x.id === 'final'); }
+      step = LAD[k]; if (!goalLibre) LS.cur = step.id;
+      const want = step.version || baseId;
+      if (step.id !== 'libre' && want !== song.id) { A.save(); location.replace('#jeu-' + want); return; }
+      if (step.id !== 'libre') {
+        pr.hand = both ? step.hand || 'tout' : 'tout'; pr.from = 1; pr.to = totalBars; pr.loop = false; pr.ramp = false;
+        st.mode = step.mode; st.speed = Math.min(canFast ? 1.5 : 1, step.speed); st.aides = step.aides;
+      }
+    }
+    /* aides visuelles : Toutes (doigtés, repères des mains), Quelques-unes (noms des notes), Aucune (rien ne s'allume) */
+    if (!st.aides) st.aides = DB.input.aides || 'toutes';
+    let handsPref = st.hands;
+    function applyAides() {
+      if (lecture) return;
+      const a = st.aides; st.fingers = a === 'toutes'; st.zones = a === 'toutes'; st.names = kid && a === 'toutes'; st.nuit = a === 'aucune';
+      st.hands = a === 'aucune' ? false : handsPref;
+    }
+    applyAides();
+    /* les réglages actuels correspondent-ils à l'étape ? */
+    const stepMatch = () => !step || step.id === 'libre' || (pr.from === 1 && pr.to === totalBars && !pr.loop && (!both || pr.hand === (step.hand || 'tout')) && st.mode === step.mode && st.speed >= step.speed - 0.001 && (step.aides !== 'aucune' || st.aides === 'aucune') && song.id === (step.version || baseId));
     const practicing = () => pr.from > 1 || pr.to < totalBars || pr.hand !== 'tout';
-    const savePr = () => { if (course || passage || lecture) return; p.practice[song.id] = { hand: pr.hand, from: pr.from, to: pr.to, loop: pr.loop, ramp: pr.ramp, duo: pr.duo, speed: st.speed }; A.save(); };
+    const savePr = () => { if (course || passage || lecture || (step && step.id !== 'libre')) return; p.practice[song.id] = { hand: pr.hand, from: pr.from, to: pr.to, loop: pr.loop, ramp: pr.ramp, duo: pr.duo, speed: st.speed }; A.save(); };
 
     /* tessiture du clavier : octaves entières autour du morceau */
     const ms = song.notes.map((n) => n.m);
@@ -193,7 +256,7 @@
       w.hidden = !bits.length; w.textContent = bits.join(' · ');
     }
     const setSpeed = (v) => { if (!canFast && v > 1.001) { A.toast(TI.lockMsg(3)); v = 1; } st.speed = Math.max(0.4, Math.min(canFast ? 1.5 : 1, snap5(v))); savePr(); setControls(); };
-    document.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { if (run && run.kind === 'play') return; st.mode = b.dataset.gm; if (!course) { DB.input.gameMode = st.mode; A.save(); } setControls(); ready(); });
+    document.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { if (run && run.kind === 'play') return; st.mode = b.dataset.gm; if (!course && (!step || step.id === 'libre')) { DB.input.gameMode = st.mode; A.save(); } setControls(); ready(); });
     document.getElementById('slower').onclick = () => setSpeed(st.speed - 0.05);
     document.getElementById('faster').onclick = () => setSpeed(st.speed + 0.05);
     document.getElementById('grot').onclick = () => A.toggleOrient();
@@ -363,7 +426,7 @@
           if (dashed) { ctx2.setLineDash([5, 4]); ctx2.strokeStyle = HC[h].a; ctx2.lineWidth = 1.5; roundRect(ctx2, x + 2, y, w - 4, hitY - y, 8); ctx2.stroke(); ctx2.setLineDash([]); }
           return { x, w, y };
         };
-        if (curN && curN.base !== undefined) zone(curN.base, false, '38');
+        if (curN && curN.base !== undefined) zone(curN.base, true, '5A');
         if (next.move && next.t - beat < 2.5 && next.t - beat > -0.2) {
           const z = zone(next.base, true, '55');
           if (z) {
@@ -423,7 +486,7 @@
         ctx2.fillStyle = 'rgba(255,255,255,.28)'; roundRect(ctx2, x + 2, y + 2, w - 4, Math.min(8, h / 3), Math.min(r, 4)); ctx2.fill();
         if (active) { ctx2.strokeStyle = '#FFFFFF'; ctx2.lineWidth = 2; roundRect(ctx2, x, y, w, h, r); ctx2.stroke(); }
         ctx2.globalAlpha = 1;
-        if (h > 24 && w > 18) { ctx2.fillStyle = ink; ctx2.font = '700 ' + (w > 34 ? 12 : 10) + 'px ' + (kid ? 'Rubik' : 'Inter') + ', sans-serif'; ctx2.textAlign = 'center'; ctx2.fillText(MU.natName(n.m, n.fl), x + w / 2, yBottom - 8); }
+        if (h > 24 && w > 18 && st.aides !== 'aucune') { ctx2.fillStyle = ink; ctx2.font = '700 ' + (w > 34 ? 12 : 10) + 'px ' + (kid ? 'Rubik' : 'Inter') + ', sans-serif'; ctx2.textAlign = 'center'; ctx2.fillText(MU.natName(n.m, n.fl), x + w / 2, yBottom - 8); }
         /* doigté : pastille en haut de la note */
         if (st.fingers && n.f && h > 42 && w > 16 && !n.miss) {
           const rr = Math.min(10, w / 2.6), cx = x + w / 2, cy = y + rr + 5;
@@ -503,7 +566,54 @@
     }
     document.addEventListener('click', verClick);
     A.onLeave(() => document.removeEventListener('click', verClick));
-    function verClick(e) { const b = e.target.closest('[data-ver]'); if (b && b.dataset.ver !== song.id) location.replace('#jeu-' + b.dataset.ver); }
+    /* choisir soi-même une autre version, c'est passer en « Libre » */
+    function verClick(e) {
+      const b = e.target.closest('[data-ver],a[data-ease="ver"]'); if (!b) return;
+      if (LS && step && step.id !== 'libre') { LS.cur = 'libre'; A.save(); }
+      if (b.dataset.ver && b.dataset.ver !== song.id) location.replace('#jeu-' + b.dataset.ver);
+    }
+    /* l'échelle des étapes, en haut de la feuille avant de jouer */
+    function ladderHtml() {
+      if (!LAD.length) return '';
+      const real = LAD.filter((x) => x.id !== 'libre'), n = real.length, k = LAD.indexOf(step), libre = step.id === 'libre';
+      const dot = (x, i) => {
+        const open = stepOpen(i), done = !!LS.done[x.id], cur = x.id === step.id, isL = x.id === 'libre';
+        return '<button type="button" class="lad' + (cur ? ' cur' : '') + (done ? ' done' : '') + (isL ? ' libre' : '') + '" data-lad="' + x.id + '"' + (open ? '' : ' disabled') + (cur ? ' aria-current="step"' : '') +
+          ' aria-label="' + (isL ? 'Libre' : 'Étape ' + (i + 1) + ' : ' + x.title + (done ? ', réussie' : open ? '' : ', fermée')) + '">' +
+          (isL ? (kid ? 'Libre' : 'Libre') : done && !cur ? '✓' : !open ? (TI ? TI.LOCK : '·') : (i + 1)) + '</button>';
+      };
+      const track = '<div class="g-ladder" role="group" aria-label="' + (kid ? 'Les étapes' : 'Étapes du morceau') + '">' + real.map((x) => dot(x, LAD.indexOf(x))).join('<i aria-hidden="true"></i>') + dot(LAD[LAD.length - 1], LAD.length - 1) + '</div>';
+      const card = libre
+        ? '<div class="lad-card libre"><b>' + (kid ? 'Libre : tu choisis tout' : 'Libre : vos réglages') + '</b><span class="help">' + (kid ? 'Ici, rien ne compte pour les étapes.' : 'Ne compte pas pour les étapes.') + '</span></div>'
+        : '<div class="lad-card' + (LS.done[step.id] ? ' done' : '') + '"><b>' + (kid ? 'Étape ' : 'Étape ') + (k + 1) + ' sur ' + n + ' · ' + step.title + (step.id === 'final' && LS.mastered ? ' · Maîtrisé' : '') + '</b><span class="help">' + step.sub + ' · ' + (step.id === 'final' ? (kid ? '3 étoiles pour maîtriser' : '3 étoiles pour « Maîtrisé »') : (kid ? '2 étoiles pour passer' : '2 étoiles pour valider')) + (LS.done[step.id] ? ' · ' + (kid ? 'réussie' : 'réussie') + ' (' + LS.done[step.id] + ' %)' : '') + '</span></div>';
+      return track + card;
+    }
+    const reopen = () => (goalLibre || song.id !== baseId ? location.replace('#jeu-' + baseId) : A.route());
+    /* fin d'un morceau joué dans une étape */
+    function stepResult(acc, nStars) {
+      if (!step || step.id === 'libre') return null;
+      const k = LAD.indexOf(step), need = step.id === 'final' ? 3 : 2, match = stepMatch();
+      const nextS = LAD.slice(k + 1).find((x) => x.id !== 'libre') || null;
+      const ok = match && nStars >= need;
+      if (ok) {
+        LS.done[step.id] = Math.max(LS.done[step.id] || 0, acc);
+        if (step.id === 'final' && !LS.mastered) { LS.mastered = Date.now(); const sts = p.stats = p.stats || {}; sts.mastered = (sts.mastered || 0) + 1; }
+        if (nextS) LS.cur = nextS.id;
+        A.save();
+      }
+      return { ok, match, need, next: nextS, prev: k > 0 ? LAD[k - 1] : null, mastered: ok && step.id === 'final' };
+    }
+    function stepResHtml(sr, acc) {
+      if (!sr) return '';
+      if (!sr.match) return '<div class="g-ease"><div class="label">' + (kid ? 'Tu as changé les réglages : l\'étape ne compte pas.' : 'Réglages modifiés : l\'étape n\'est pas comptée.') + '</div></div>';
+      if (sr.mastered) return '<div class="g-step-ok master"><div class="label">' + (kid ? 'Morceau maîtrisé !' : 'Morceau maîtrisé') + '</div><div class="help">' + (kid ? 'Défi final réussi, sans aucune aide. Bravo !' : 'Défi final réussi, sans aides.') + '</div></div>';
+      if (sr.ok) return '<div class="g-step-ok"><div class="label">' + (kid ? 'Étape réussie !' : 'Étape réussie') + '</div><div class="help">' + (sr.next ? (kid ? 'Prochaine étape : ' : 'Étape suivante : ') + sr.next.title.toLowerCase() + ' (' + sr.next.sub + ').' : '') + '</div></div>';
+      const btns = [];
+      if (acc < 70 && sr.prev) btns.push('<button class="btn small ghost" data-lad-go="' + sr.prev.id + '">' + (kid ? 'Revenir à : ' : 'Revenir à l\'étape ') + sr.prev.title.toLowerCase() + '</button>');
+      const v1 = VERS.find((v) => v.lvl === 1);
+      if (acc < 70 && v1 && both && song.id !== v1.id) btns.push('<a class="btn small ghost" href="#jeu-' + v1.id + '" data-ease="ver">' + (kid ? 'Version facile' : 'Version facile') + ' · ' + v1.n + ' notes</a>');
+      return '<div class="g-ease"><div class="label">' + (sr.need === 3 ? (kid ? 'Encore un effort : il faut 3 étoiles (95 %).' : 'Il faut 3 étoiles (95 %) pour maîtriser le morceau.') : (kid ? 'Il faut 2 étoiles (80 %) pour passer l\'étape.' : 'Il faut 2 étoiles (80 %) pour valider l\'étape.')) + '</div>' + (btns.length ? '<div class="row g-ease-btns">' + btns.join('') + '</div>' : '') + '</div>';
+    }
     /* après un morceau difficile : des façons de le rendre plus facile ; après une réussite en version simple : la suivante */
     function easeHtml(acc, nStars, work) {
       if (work || lecture || passage || concert || course || duo() || (DB.duel && DB.duel.back)) return '';
@@ -554,6 +664,7 @@
     /* déroulement */
     let saidReady = false;
     function reset() { view.forEach((n) => { n.hit = false; n.miss = false; n.q = 0; n.hitAt = 0; }); sparks.length = 0; }
+    let moreOpen = false; /* « Plus de réglages » reste ouvert d'un affichage à l'autre */
     function ready(keepScroll) {
       const sc = keepScroll ? over.scrollTop : 0;
       stop(); reset(); buildStaff(); drawStaff(0, 0); draw();
@@ -561,40 +672,44 @@
       const best = (p.songs || {})[song.id];
       const empty = !groups.length;
       over.hidden = false; placeOver();
-      over.innerHTML = '<div class="g-card"><div class="eyebrow">' + (st.mode === 'tranquille' ? 'Mode Tranquille' : 'Mode Défi') + '</div>' +
-        '<div class="say-row" style="justify-content:center;margin:4px 0 8px"><div class="h2">' + (st.mode === 'tranquille' ? 'La musique attend la bonne note' : 'Joue en rythme, avec le métronome') + '</div>' + A.sayBtn((st.mode === 'tranquille' ? 'Mode tranquille : la musique attend la bonne note. ' : 'Mode défi : joue en rythme, avec le métronome. ') + song.title + '. ' + song.desc) + '</div>' +
-        '<div class="help">' + A.esc(song.desc) + (best ? ' Record : ' + stars(best.stars) + ' ' + best.acc + ' %.' : '') + '</div>' +
-        versionSeg() +
+      const sayTxt = (st.mode === 'tranquille' ? 'Mode tranquille : la musique attend la bonne note. ' : 'Mode défi : joue en rythme, avec le métronome. ') + song.title + '. ' + song.desc;
+      over.innerHTML = '<div class="g-card">' + (LAD.length
+        ? '<div class="say-row g-lad-head"><div class="eyebrow">' + (kid ? 'Tes étapes' : 'Étapes') + (best ? ' · record ' + stars(best.stars) + ' ' + best.acc + ' %' : '') + '</div>' + A.sayBtn(sayTxt) + '</div>'
+        : '<div class="eyebrow">' + (st.mode === 'tranquille' ? 'Mode Tranquille' : 'Mode Défi') + '</div>' +
+        '<div class="say-row" style="justify-content:center;margin:4px 0 8px"><div class="h2">' + (st.mode === 'tranquille' ? 'La musique attend la bonne note' : 'Joue en rythme, avec le métronome') + '</div>' + A.sayBtn(sayTxt) + '</div>' +
+        '<div class="help">' + A.esc(song.desc) + (best ? ' Record : ' + stars(best.stars) + ' ' + best.acc + ' %.' : '') + '</div>') +
+        ladderHtml() +
         (passage ? '<div class="course-tip"><div class="label">' + (kid ? 'On révise ces mesures' : 'Révision espacée') + '</div><div class="help">' + (kid ? 'Joue-les en boucle : la vitesse monte quand c\'est réussi. Deux tours à 85 % et c\'est gagné.' : 'Le passage tourne en boucle et accélère à chaque tour réussi. Deux tours à 85 % valident la révision.') + '</div></div>' : '') +
         (lecture ? '<div class="course-tip"><div class="label">' + (kid ? 'Regarde bien la portée' : 'Déchiffrage') + '</div><div class="help">' + (kid ? 'Prends le temps de lire les notes avant de commencer. Pas de notes qui tombent, pas d\'écoute : c\'est toi qui lis !' : 'Prenez quelques secondes pour repérer la première note et les sauts. Ni écoute, ni notes qui tombent.') + '</div></div>' : '') +
         (concert ? '<div class="help step-rule">Pour valider le concert : au moins 1 étoile en mode Défi. Tu peux ralentir le tempo avec − .</div>' : '') +
         (course ? '<div class="course-tip"><div class="label">' + A.esc(course.title) + '</div><div class="help">' + (kid ? course.tip[0] : course.tip[1]) + '</div><div class="help step-rule">' + (course.untilFull ? (kid ? 'L\'étape est gagnée quand tu arrives à 100 % de la vitesse.' : 'Validée à 100 % de la vitesse, avec au moins ' + course.pass + ' %.') : (kid ? 'Pour réussir : ' : 'Pour valider : ') + course.pass + ' %' + (course.mode === 'defi' ? ', en mode Défi' : '')) + '</div></div>' : '') +
-        '<div class="g-opts"' + (lecture ? ' hidden' : '') + '>' +
-          (st.mode === 'defi' ? '<label class="row"><input type="checkbox" id="gmetro"' + (st.metro ? ' checked' : '') + '> Métronome</label>' : '') +
-          (TI && TI.feat(p, 'nuit') && !course && !concert ? '<label class="row"><input type="checkbox" id="gnuit"' + (st.nuit ? ' checked' : '') + '> Sans lumières</label>' : '') +
-          (st.nuit ? '<div class="help g-nuit">' + (kid ? 'Aucune touche ne s\'allume : lis la partition et les notes qui tombent.' : 'Ni touches guidées, ni doigtés, ni lumières du Casio.') + '</div>' :
-          '<label class="row"><input type="checkbox" id="gfing"' + (st.fingers ? ' checked' : '') + '> Doigtés</label>' +
-          '<label class="row"><input type="checkbox" id="gzones"' + (st.zones ? ' checked' : '') + '> Position des mains</label>' +
-          '<label class="row"><input type="checkbox" id="ghands"' + (st.hands ? ' checked' : '') + '> Mains animées</label>') +
-          (st.hands ? '<div class="skin-pick" role="group" aria-label="Couleur des mains">' + [['clair', '#F2C3A0'], ['dore', '#E2AC7E'], ['mat', '#C08558'], ['fonce', '#83552F']].map(([k, c]) => '<button type="button" data-skin="' + k + '" aria-pressed="' + (st.skin === k) + '" aria-label="Peau ' + k + '" style="background:' + c + '"></button>').join('') + '</div>' : '') +
-          (kid || st.nuit ? '' : '<label class="row"><input type="checkbox" id="gnames"' + (st.names ? ' checked' : '') + '> Noms sur la partition</label>') +
-          (!both ? '<label class="row"><input type="checkbox" id="gaccomp"' + (st.accomp ? ' checked' : '') + '> Accompagnement' + (micro() ? ' <span class="help">(pas au micro)</span>' : '') + '</label>' : '') +
-          (!both && st.accomp && window.Band ? '<div class="seg acc-style" role="group" aria-label="Style d\'accompagnement">' + [['piano', 'Piano'], ['groupe', 'Groupe'], ['orchestre', 'Orchestre']].map(([k, l]) => { const lk = TI && k !== 'piano' && !TI.feat(p, k); return '<button type="button" data-acc="' + k + '" aria-pressed="' + (st.accStyle === k) + '"' + (lk ? ' data-lock="' + (k === 'groupe' ? 2 : 3) + '" class="locked"' : '') + '>' + (lk ? TI.LOCK : '') + l + '</button>'; }).join('') + '</div>' : '') +
-        '</div>' +
+        (lecture ? '' : '<div class="g-opts">' +
+          '<div class="g-aides"><div class="label">' + (kid ? 'Les aides' : 'Aides') + '</div><div class="seg" role="group" aria-label="Aides visuelles">' +
+            [['toutes', 'Toutes'], ['quelques', 'Quelques-unes'], ['aucune', 'Aucune']].map(([k, l]) => '<button type="button" data-aid="' + k + '" aria-pressed="' + (st.aides === k) + '">' + l + '</button>').join('') + '</div>' +
+            '<div class="help">' + ({ toutes: kid ? 'Les numéros des doigts et la place de tes mains sur le clavier.' : 'Doigtés et repères de position des mains.', quelques: kid ? 'Seulement le nom des notes.' : 'Le nom des notes seulement.', aucune: kid ? 'Rien ne s\'allume : tu lis tout seul !' : 'Ni noms, ni doigtés, ni touches guidées, ni lumières du Casio.' })[st.aides] + '</div></div>' +
+          (st.aides !== 'aucune' ? '<label class="row"><input type="checkbox" id="ghands"' + (st.hands ? ' checked' : '') + '> Mains animées</label>' +
+            (st.hands ? '<div class="skin-pick" role="group" aria-label="Couleur des mains">' + [['clair', '#F2C3A0'], ['dore', '#E2AC7E'], ['mat', '#C08558'], ['fonce', '#83552F']].map(([k, c]) => '<button type="button" data-skin="' + k + '" aria-pressed="' + (st.skin === k) + '" aria-label="Peau ' + k + '" style="background:' + c + '"></button>').join('') + '</div>' : '') : '') +
+        '</div>') +
+        (step && !stepMatch() ? '<div class="g-step warn"><span class="help">' + (kid ? 'Tu as changé les réglages : cette étape ne comptera pas.' : 'Réglages modifiés : l\'étape ne sera pas comptée.') + '</span><button class="btn small ghost" id="gstepreset">' + (kid ? 'Remettre' : 'Revenir à l\'étape') + '</button></div>' : '') +
         (empty ? '<div class="help step-rule">Rien à jouer pour cette main dans ce passage : choisissez l\'autre main ou d\'autres mesures.</div>' : '') +
         '<button class="btn" id="ggo" style="margin-top:14px"' + (empty ? ' disabled' : '') + '>' + A.ICON.play + (kid ? ' C\'est parti' : ' Jouer') + '</button>' +
         (DB.input.source !== 'ecran' && !A.inputOn() ? '<div class="help" style="margin-top:10px">Votre clavier n\'est pas connecté : <a href="#clavier">le connecter</a>, ou touchez le clavier à l\'écran.</div>' : '') +
-        (concert || course || passage || lecture ? '' : workPanel()) + '</div>';
+        (lecture ? '' : '<details class="g-more"' + (moreOpen ? ' open' : '') + '><summary>' + (kid ? 'Plus de réglages' : 'Plus de réglages') + '</summary><div class="g-more-in">' +
+          versionSeg() +
+          (st.mode === 'defi' ? '<label class="row g-tog"><input type="checkbox" id="gmetro"' + (st.metro ? ' checked' : '') + '> Métronome</label>' : '') +
+          (!both ? '<label class="row g-tog"><input type="checkbox" id="gaccomp"' + (st.accomp ? ' checked' : '') + '> Accompagnement' + (micro() ? ' <span class="help">(pas au micro)</span>' : '') + '</label>' : '') +
+          (!both && st.accomp && window.Band ? '<div class="seg acc-style" role="group" aria-label="Style d\'accompagnement">' + [['piano', 'Piano'], ['groupe', 'Groupe'], ['orchestre', 'Orchestre']].map(([k, l]) => { const lk = TI && k !== 'piano' && !TI.feat(p, k); return '<button type="button" data-acc="' + k + '" aria-pressed="' + (st.accStyle === k) + '"' + (lk ? ' data-lock="' + (k === 'groupe' ? 2 : 3) + '" class="locked"' : '') + '>' + (lk ? TI.LOCK : '') + l + '</button>'; }).join('') + '</div>' : '') +
+          (concert || course || passage ? '' : workPanel()) + '</div></details>') + '</div>';
       const mt = document.getElementById('gmetro'); if (mt) mt.onchange = () => { st.metro = mt.checked; DB.input.metro = st.metro; A.save(); };
-      const gh = document.getElementById('ghands'); if (gh) gh.onchange = () => { st.hands = gh.checked; DB.input.hands = st.hands; A.save(); fit(); ready(true); };
+      const gh = document.getElementById('ghands'); if (gh) gh.onchange = () => { st.hands = handsPref = gh.checked; DB.input.hands = st.hands; A.save(); fit(); ready(true); };
+      over.querySelectorAll('[data-aid]').forEach((b) => b.onclick = () => { st.aides = b.dataset.aid; if (!step || step.id === 'libre') { DB.input.aides = st.aides; A.save(); } applyAides(); fit(); buildStaff(); drawStaff(0, 0); draw(); ready(true); });
+      over.querySelectorAll('[data-lad]').forEach((b) => b.onclick = () => { if (b.disabled) return; LS.cur = b.dataset.lad; A.save(); reopen(); });
+      const gmo = over.querySelector('details.g-more'); if (gmo) gmo.ontoggle = () => { moreOpen = gmo.open; };
+      const gsr = document.getElementById('gstepreset'); if (gsr) gsr.onclick = () => A.route();
       over.querySelectorAll('[data-skin]').forEach((b) => b.onclick = () => { st.skin = b.dataset.skin; DB.input.skin = st.skin; A.save(); setupHands(); draw(); over.querySelectorAll('[data-skin]').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
-      const gz = document.getElementById('gzones'); if (gz) gz.onchange = () => { st.zones = gz.checked; DB.input.zones = st.zones; A.save(); draw(); };
-      const gn = document.getElementById('gnames'); if (gn) gn.onchange = () => { st.names = gn.checked; DB.input.staffNames = st.names; A.save(); buildStaff(); drawStaff(0, 0); };
-      const gf = document.getElementById('gfing'); if (gf) gf.onchange = () => { st.fingers = gf.checked; DB.input.fingers = st.fingers; A.save(); buildStaff(); drawStaff(0, 0); draw(); };
       const ga = document.getElementById('gaccomp'); if (ga) ga.onchange = () => { st.accomp = ga.checked; DB.input.accomp = st.accomp; A.save(); build(); buildStaff(); drawStaff(0, 0); draw(); ready(true); };
       over.querySelectorAll('[data-acc]').forEach((b) => b.onclick = () => { if (b.dataset.lock) { A.toast(TI.lockMsg(+b.dataset.lock)); return; } st.accStyle = b.dataset.acc; DB.input.accStyle = st.accStyle; A.save(); over.querySelectorAll('[data-acc]').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (window.Band && st.accStyle !== 'piano') { const orch = st.accStyle === 'orchestre'; window.Band.note(36, 0.8, 100, orch ? 'cello' : 'bass'); [60, 64, 67].forEach((m) => window.Band.note(m, 0.8, 75, orch ? 'strings' : 'keys')); if (!orch) window.Band.drum('kick'); } });
       document.getElementById('ggo').onclick = () => { A.hush(); start(); };
-      const gnu = document.getElementById('gnuit'); if (gnu) gnu.onchange = () => { DB.input.nuit = gnu.checked; A.save(); A.route(); };
       bindWork();
       if (!keepScroll && !saidReady && A.sayAuto() && !E.mic.running) { saidReady = true; setTimeout(() => A.say(song.title + '. ' + (st.mode === 'tranquille' ? 'La musique attend la bonne note.' : 'Joue en rythme.')), 350); }
       if (sc) over.scrollTop = sc;
@@ -904,8 +1019,9 @@
       const rres = passage ? RV.result(p, song.id, passage.from, passage.to, acc) : null;
       if (lecture) { sts.lecture = (sts.lecture || 0) + 1; if (nStars >= 2) sts.lecture2 = (sts.lecture2 || 0) + 1; }
       const perHand = {}; ['d', 'g'].forEach((h) => { const ns = own().filter((n) => n.h === h); if (!ns.length) return; const bad = st.mode === 'defi' ? ns.filter((n) => n.miss || (n.q || 0) < 0.7).length + (r.hw[h] || 0) : (r.hw[h] || 0); perHand[h] = { n: ns.length, bad }; });
+      const sr = !fromLoop ? stepResult(acc, nStars) : null;
       const offs = (r.offs || []).slice(), offAvg = offs.length >= 6 ? Math.round(offs.reduce((a, b) => a + b, 0) / offs.length * 1000) : null;
-      if (!passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'song', song: song.id, acc, stars: nStars, work, mode: st.mode, speed: st.speed, hands: perHand, conf: r.conf || [], off: offAvg, both, lecture, nuit: !!st.nuit } }));
+      if (!passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'song', song: song.id, acc, stars: nStars, work, mode: st.mode, speed: st.speed, hands: perHand, conf: r.conf || [], off: offAvg, both, lecture, nuit: !!st.nuit, step: step ? step.id : null, base: baseId, stepOk: !!(sr && sr.ok) } }));
       if (passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'passage', song: song.id, acc, ok: !!(rres && rres.ok) } }));
       let coins = 0;
       if (lecture) coins = 5 + nStars * 5;
@@ -924,19 +1040,20 @@
         (!passage && !fromLoop ? summary(r, perHand, offAvg, prev, acc, record, work) : '') +
         (tuned ? '<div class="help step-rule">' + (kid ? 'Octave s\'est réglé sur ton jeu (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre ton rythme.' : 'Octave a ajusté le délai de ' + (DB.input.source === 'micro' ? 'votre micro' : 'votre clavier') + ' (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre votre rythme.') + '</div>' : '') +
         (!fromLoop && st.mode === 'defi' ? rhythmChart() : '') +
-        easeHtml(acc, nStars, work) +
+        (sr || (step && step.id !== 'libre') ? stepResHtml(sr, acc) : easeHtml(acc, nStars, work)) +
         (window.Coach && !concert && !course && !lecture && !spot && !passage && acc >= 70 ? window.Coach.afterSong({ song: song.id, acc }) : '') +
         (!fromLoop && st.mode === 'defi' && r.rec && r.rec.some((e) => e.on) && (!TI || TI.feat(p, 'reecoute')) ? '<div class="row rg-btns"><button class="btn small ghost rg-play" id="gmine">' + A.ICON.play + (kid ? ' Écouter mon jeu' : ' Mon interprétation') + '</button><button class="btn small ghost rg-play" id="gmodel">' + A.ICON.play + (kid ? ' Écouter le modèle' : ' Le modèle') + '</button></div>' : '') +
         (rres ? '<div class="rv-res' + (rres.ok ? ' ok' : '') + '"><div class="label">' + (rres.mastered ? (kid ? 'Passage maîtrisé ! Il ne reviendra plus.' : 'Passage maîtrisé : il sort des révisions.') : rres.ok ? (kid ? 'Bravo, ce passage devient facile !' : 'Révision réussie') : (kid ? 'Encore un peu d\'entraînement' : 'Pas encore tout à fait au point')) + '</div>' +
           (rres.mastered ? '' : '<div class="help">' + (kid ? 'On le revoit ' : 'Prochaine révision ') + RV.whenTxt(rres.days) + '.</div>') + '</div>'
-          : passage ? '' : work ? '<div class="help step-rule">' + A.esc(document.getElementById('gwork').textContent) + '. Quand c\'est au point, jouez le morceau entier pour le record.</div>' : '') +
+          : passage || (step && step.id !== 'libre') ? '' : work ? '<div class="help step-rule">' + A.esc(document.getElementById('gwork').textContent) + '. Quand c\'est au point, jouez le morceau entier pour le record.</div>' : '') +
         (lecture ? '<div class="help step-rule">' + (kid ? 'Demain, une nouvelle mélodie t\'attend.' : 'Une nouvelle mélodie à déchiffrer chaque jour.') + '</div>' : '') +
         (spot ? '<div class="stuck"><div class="label">' + (kid ? 'Les mesures ' + spot.from + ' et ' + spot.to + ' sont difficiles ?' : 'Les mesures ' + spot.from + ' et ' + spot.to + ' vous ont posé problème.') + '</div><div class="help">' + (kid ? 'Elles reviendront demain dans ta séance, pour les réviser.' : 'Elles reviendront demain dans vos révisions.') + '</div><button class="btn small" id="gstuck">' + (kid ? 'On les travaille !' : 'Les travailler en boucle, plus lentement') + '</button></div>' : '') +
         (res ? '<div class="g-next">' + window.Path.resultHtml(res) + '</div>' : '') +
         (window.Duel ? window.Duel.resultBtn() : '') +
         (window.Duel && !work && !lecture && !passage && !song.gen && !concert && !course && acc >= 40 ? window.Duel.sendHtml(song.id, acc, nStars) : '') +
-        '<div class="row g-actions"><button class="btn' + (res && res.passed ? ' ghost' : '') + '" id="gagain">Rejouer</button><a class="btn ghost" href="' + back + '">' + (back === '#morceaux' ? 'Autres morceaux' : 'Retour') + '</a></div></div>';
-      document.getElementById('gagain').onclick = () => { stopReplay(); ready(); };
+        '<div class="row g-actions">' + (sr && sr.ok && sr.next ? '<button class="btn" data-lad-go="' + sr.next.id + '">' + (kid ? 'Étape suivante' : 'Étape suivante') + '</button>' : '') + '<button class="btn' + ((res && res.passed) || (sr && sr.ok && sr.next) ? ' ghost' : '') + '" id="gagain">Rejouer</button><a class="btn ghost" href="' + back + '">' + (back === '#morceaux' ? 'Autres morceaux' : 'Retour') + '</a></div></div>';
+      document.getElementById('gagain').onclick = () => { stopReplay(); if (LS && step && LS.cur !== step.id) { LS.cur = step.id; A.save(); } ready(); };
+      over.querySelectorAll('[data-lad-go]').forEach((b) => b.onclick = () => { stopReplay(); LS.cur = b.dataset.ladGo; A.save(); reopen(); });
       over.querySelectorAll('[data-ease]').forEach((b) => { if (b.tagName === 'BUTTON') b.onclick = () => {
         stopReplay();
         if (b.dataset.ease === 'slow') setSpeed(0.7);
@@ -1006,10 +1123,11 @@
     const kinds = { exercice: 'Exercice', chanson: 'Chanson', classique: 'Classique', groove: 'Groove', perso: 'Perso', noel: 'Noël' };
     const stars = (b) => (b ? '★★★'.slice(0, b.stars) + '☆☆☆'.slice(0, 3 - b.stars) : '☆☆☆');
     const card = (s, extra) => {
-      const b = mine[s.id], pg = C && !s.perso ? C.progress(p, s) : null;
+      const b = mine[s.id], pg = C && !s.perso ? C.progress(p, s) : null, lad = (p.ladder || {})[s.id];
+      const stepTxt = lad && lad.mastered ? '<span class="mastered">' + (kid ? 'Maîtrisé' : 'Maîtrisé') + '</span>' : lad && lad.done && Object.keys(lad.done).length ? '<span class="lad-prog">' + (kid ? 'Étape ' : 'Étape ') + Math.min(Object.keys(lad.done).length + 1, ladderFor(MU.hands(s)).length - 1) + '/' + (ladderFor(MU.hands(s)).length - 1) + '</span>' : '';
       return '<div class="song-wrap"><a class="song' + (s.perso ? ' perso' : '') + '" href="#jeu-' + s.id + '"><div class="song-art" data-kind="' + s.kind + '">' + MU.preview(s, { x0: 50, dx: 28, width: 220, height: 92, gap: 7, top: 30, gapG: 5.4, topG: 14, label: 'Début de ' + s.title }) + '</div>' +
         '<div class="song-body"><div class="between"><span class="eyebrow">' + kinds[s.kind] + ' · Niv. ' + s.level + '</span><span class="song-stars" aria-label="' + (b ? b.stars : 0) + ' étoiles">' + stars(b) + '</span></div>' +
-        '<div class="label" style="font-size:16px">' + A.esc(s.title) + '</div><div class="help">' + A.esc(s.by) + '</div></div></a>' +
+        '<div class="label" style="font-size:16px">' + A.esc(s.title) + '</div><div class="help">' + A.esc(s.by) + stepTxt + '</div></div></a>' +
         (s.perso ? '<a class="song-edit" href="#importer-' + s.id + '" aria-label="Modifier ' + A.esc(s.title) + '">Modifier</a>'
           : '<a class="song-learn' + (pg && pg.done ? ' done' : '') + '" href="#apprendre-' + s.id + '">' + (pg && pg.done ? '✓ Appris' : pg && pg.n ? 'Cours ' + pg.n + '/' + pg.total : (kid ? 'Apprendre' : 'Apprendre')) + '</a>') +
         (extra || '') + '</div>';
