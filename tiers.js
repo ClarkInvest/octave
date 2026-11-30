@@ -201,7 +201,7 @@
           : '<div class="help">' + T('Tout ce qu\'il faut pour bien commencer est ouvert dès le début.', 'L\'essentiel est ouvert dès le départ.') + '</div>');
     } else {
       body = CHALLENGES.map((c) => { const r = Math.min(1, c.test(p)); return '<div class="card tl-feat"><div style="min-width:0;flex:1"><div class="label">' + (kid ? c.name[0] : c.name[1]) + '</div><span class="progress"><i style="width:' + Math.round(r * 100) + '%"></i></span></div><span class="chip' + (r >= 1 ? ' ok' : '') + '">' + (r >= 1 ? '✓' : Math.round(r * 100) + ' %') + '</span></div>'; }).join('') +
-        (o ? '' : '<div class="help">' + T('Les défis comptent dès maintenant, même si le niveau est encore fermé.', 'Les défis comptent déjà, même palier fermé.') + '</div>');
+        (o ? '' : '<div class="help">' + T('Les défis comptent dès maintenant, même si le niveau est encore fermé.', 'Les défis comptent déjà, même palier fermé.') + '</div>') + (window.Modules ? window.Modules.cards(p, 4) : '');
     }
     A.shell('parcours', A.header() +
       '<div class="row"><a href="#parcours" class="icon-btn" aria-label="Retour au parcours">' + A.ICON.back + '</a><div style="min-width:0"><div class="eyebrow">' + T('Tes niveaux', 'Paliers') + '</div><div class="h2">' + t.name + '</div></div></div>' +

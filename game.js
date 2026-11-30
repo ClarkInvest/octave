@@ -898,6 +898,8 @@
         (lecture ? '<div class="help step-rule">' + (kid ? 'Demain, une nouvelle mélodie t\'attend.' : 'Une nouvelle mélodie à déchiffrer chaque jour.') + '</div>' : '') +
         (spot ? '<div class="stuck"><div class="label">' + (kid ? 'Les mesures ' + spot.from + ' et ' + spot.to + ' sont difficiles ?' : 'Les mesures ' + spot.from + ' et ' + spot.to + ' vous ont posé problème.') + '</div><div class="help">' + (kid ? 'Elles reviendront demain dans ta séance, pour les réviser.' : 'Elles reviendront demain dans vos révisions.') + '</div><button class="btn small" id="gstuck">' + (kid ? 'On les travaille !' : 'Les travailler en boucle, plus lentement') + '</button></div>' : '') +
         (res ? '<div class="g-next">' + window.Path.resultHtml(res) + '</div>' : '') +
+        (window.Duel ? window.Duel.resultBtn() : '') +
+        (window.Duel && !work && !lecture && !passage && !song.gen && !concert && !course && acc >= 40 ? window.Duel.sendHtml(song.id, acc, nStars) : '') +
         '<div class="row" style="margin-top:12px;justify-content:center;flex-wrap:wrap"><button class="btn' + (res && res.passed ? ' ghost' : '') + '" id="gagain">Rejouer</button><a class="btn ghost" href="' + back + '">' + (back === '#morceaux' ? 'Autres morceaux' : 'Retour') + '</a></div></div>';
       document.getElementById('gagain').onclick = () => { stopReplay(); ready(); };
       countUp(over.querySelector('.res-acc'));

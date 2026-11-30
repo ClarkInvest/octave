@@ -320,7 +320,7 @@
     const kind = ex.kind, lvl = lvlOf(p, kind);
     let notes = ex.notes ? ex.notes.slice() : learned(p);
     if (ex.zone === 'grave') { notes = notes.filter((m) => m < 60); if (notes.length < 3) notes = [48, 50, 52, 53, 55]; }
-    const chords = (ex.chords || []).map((id) => CHORDS[id]);
+    const chords = (ex.chords || []).map((id) => (typeof id === 'object' ? id : CHORDS[id]));
     const pcs = ex.pcs || Array.from(new Set(notes.map((m) => m % 12)));
     const clefOf = (m) => (m < 60 ? 'fa' : 'sol');
     const exact = (kind === 'joue' && lvl >= 3) || (kind === 'lis' && lvl >= 4);
@@ -429,7 +429,7 @@
       }
       if (kind === 'accord') {
         ask = '<div><div class="help">' + (S.chord.pair ? 'Main gauche + main droite' : 'Joue l\'accord de') + '</div><div class="ask">' + S.chord.name + '</div>' +
-          (lvl <= 3 ? '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">' + S.chord.notes.map((m) => '<span class="chip small' + (S.got.has(S.chord.pair || lvl >= 5 ? m : m % 12) ? ' got' : '') + '">' + (S.chord.pair ? (m < 60 ? 'gauche : ' : 'droite : ') + E.name(m) : MU.natName(m)) + '</span>').join('') + '</div>' : '<div class="help">' + S.got.size + ' note' + (S.got.size > 1 ? 's' : '') + ' sur ' + S.chord.notes.length + '</div>') +
+          (lvl <= 3 ? '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">' + S.chord.notes.map((m) => '<span class="chip small' + (S.got.has(S.chord.pair || S.chord.exact || lvl >= 5 ? m : m % 12) ? ' got' : '') + '">' + (S.chord.pair ? (m < 60 ? 'gauche : ' : 'droite : ') + E.name(m) : MU.natName(m)) + '</span>').join('') + '</div>' : '<div class="help">' + S.got.size + ' note' + (S.got.size > 1 ? 's' : '') + ' sur ' + S.chord.notes.length + '</div>') +
           '<div class="help" style="margin-top:6px">' + (S.chord.pair ? (together ? 'Les deux en même temps' : 'Ensemble, ou l\'une après l\'autre') : together ? 'Les trois en même temps' : 'Ensemble ou l\'une après l\'autre') + '</div></div>';
       }
       card.innerHTML = '<div class="between"><span class="eyebrow">' + (kind === 'suite' ? 'Suite ' : 'Tour ') + S.round + ' sur ' + ROUNDS + '</span>' + pips() + '</div>' +
@@ -449,7 +449,7 @@
     E.expect = (m) => {
       if (S.phase !== 'play') return false;
       if (kind === 'trouve') return m % 12 === S.target;
-      if (kind === 'accord') return S.chord.notes.some((c) => (S.chord.pair ? c === m : c % 12 === m % 12));
+      if (kind === 'accord') return S.chord.notes.some((c) => (S.chord.pair || S.chord.exact ? c === m : c % 12 === m % 12));
       return match(m, S.target);
     };
     A.onLeave(() => { E.expect = null; });
@@ -468,7 +468,7 @@
       }
       if (kind === 'accord') {
         /* une note dans chaque main : l'octave compte (Do grave et Do aigu sont deux notes différentes) */
-        const ex5 = lvl >= 5 || S.chord.pair, ck = (x) => (ex5 ? x : x % 12);
+        const ex5 = lvl >= 5 || S.chord.pair || S.chord.exact, ck = (x) => (ex5 ? x : x % 12);
         const inChord = S.chord.notes.some((c) => ck(c) === ck(m));
         if (!inChord) { wrong(); return; }
         if (!S.got.has(ck(m))) { S.got.add(ck(m)); S.ok++; }

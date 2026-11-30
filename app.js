@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.18.0';
+  const VERSION = '0.19.0';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -182,6 +182,7 @@
         (window.Avent ? window.Avent.homeCard() : '') +
         (window.Daily ? window.Daily.card() : '') +
       '</div><div class="stack">' +
+        (window.Duel ? window.Duel.homeCards(p) : '') +
         shortcuts(p, [
           ['#morceaux', 'Morceaux', openSongs(p) + ' ouverts', 'songs'],
           ['#exo-libre', 'Entraînement', 'Adapté à vos notes · 3 min', 'keys'],
@@ -249,8 +250,7 @@
         (window.Parent ? window.Parent.homeCard() : '') +
         (window.Coach ? window.Coach.weekCard() : '') +
         (today && !window.Daily ? '<a class="card line kid-row" href="#jeu-' + today.id + '"><span class="eyebrow">Défi du jour</span><span class="label">' + esc(today.title) + '</span><span class="help">' + (mine[today.id] ? 'Ton record : ' + mine[today.id].stars + ' étoile' + (mine[today.id].stars > 1 ? 's' : '') : 'Pas encore joué') + '</span></a>' : '') +
-        (dad ? '<div class="card line" style="flex-direction:row;align-items:center"><div class="row" style="gap:4px"><span class="icon-btn" style="background:var(--alt);font-weight:700">' + esc(p.name[0]) + '</span><span style="font-family:var(--font-display);color:var(--accent);font-size:18px">VS</span><span class="icon-btn" style="font-weight:700">' + esc(dad.name[0]) + '</span></div>' +
-          '<div style="flex:1"><div class="label">Défi contre ' + esc(dad.name) + '</div><div class="help">' + (dad.path ? 'Il a validé ' + Object.keys(dad.path).length + ' étape' + (Object.keys(dad.path).length > 1 ? 's' : '') + ', et toi ' + Object.keys(p.path || {}).length + '.' : 'Il n\'a pas encore commencé !') + '</div></div></div>' : '') +
+        (window.Duel ? window.Duel.homeCards(p) : '') +
         '<div class="row">' + status + '</div>' +
       '</div></div>');
     if (window.Tiers) window.Tiers.record(p);
