@@ -1105,3 +1105,39 @@ body:has(.main-game) .dj-pill{display:none}
 .tier-buy .btn{margin-top:0}
 .tier-nav{flex-wrap:wrap;overflow:visible}
 @media (max-width:480px){.tier-nav .chip{min-height:40px;padding:0 12px;font-size:12.5px}}
+/* ================= fin de morceau : apparition et résumé ================= */
+.main.enter{animation:mainIn .15s ease-out}
+@keyframes mainIn{from{opacity:.25}to{opacity:1}}
+.g-overlay:has(> .g-card.res){animation:resBack .3s ease-out}
+@keyframes resBack{from{background:transparent}}
+.g-card.res{animation:resCard .5s cubic-bezier(.2,.8,.25,1) .08s both}
+@keyframes resCard{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+.g-stars .st{display:inline-block;color:var(--muted)}
+.g-stars .st.on{color:var(--accent);animation:starPop .42s cubic-bezier(.3,1.6,.5,1) var(--d) both}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.28)}100%{transform:none;opacity:1}}
+.g-card.res.win .g-res-mascot{position:relative}
+.g-card.res.win .g-res-mascot::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 45%,transparent),transparent 68%);animation:glow 1.4s ease-out .3s both;z-index:-1}
+@keyframes glow{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:.35;transform:scale(1.15)}}
+.res-acc{font-variant-numeric:tabular-nums}
+.res-sum{align-self:stretch;display:grid;gap:10px;margin:14px 0 4px;text-align:left}
+.rs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rs-tile{padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);min-width:0}
+.rs-tile[data-k="mains"]{grid-column:1/-1}
+.rs-k{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.rs-v{font-size:18px;font-weight:700;line-height:1.2}
+.rs-v.up{color:var(--good,#2E9E5B)}
+.rs-s{font-size:12px;color:var(--muted)}
+.rs-bar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:13px;margin-top:4px}
+.rs-bar span{min-width:52px}
+.rs-bar i{height:8px;border-radius:4px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden}
+.rs-bar b{display:block;height:100%;width:var(--w);border-radius:4px;background:var(--accent);animation:barIn .7s ease-out .55s both}
+@keyframes barIn{from{width:0}}
+.rs-bar em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+.rs-measures{display:flex;flex-wrap:wrap;gap:4px}
+.rs-m{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:7px;font-size:11px;font-weight:700;color:#fff}
+.rs-m.ok{background:#2E9E5B}.rs-m.mid{background:#E0A020}.rs-m.bad{background:#D9483B}
+.rs-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:6px}
+.rs-legend .rs-m{min-width:12px;height:12px;border-radius:3px;margin-left:6px}
+.rs-legend .rs-m:first-child{margin-left:0}
+@media (prefers-reduced-motion: reduce){.main.enter,.g-overlay:has(> .g-card.res),.g-card.res,.g-stars .st.on,.g-card.res.win .g-res-mascot::before,.rs-bar b{animation:none!important}}
+.rs-tile.wide{grid-column:1/-1}

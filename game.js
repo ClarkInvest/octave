@@ -762,6 +762,45 @@
       const ge = document.getElementById('gend'); if (ge) ge.onclick = () => finish(true);
     }
     /* graphique du rythme : précision et avance/retard moyens par mesure */
+    /* le résumé détaillé de la partie : mains, record, tempo, série, mesure par mesure */
+    function summary(r, perHand, offAvg, prev, acc, record, work) {
+      const tiles = [], HN = { d: 'Main droite', g: 'Main gauche' }, hs = Object.keys(perHand);
+      if (hs.length) tiles.push(['mains', hs.length > 1 ? (kid ? 'Tes deux mains' : 'Les deux mains') : HN[hs[0]], hs.map((h) => {
+        const v = Math.max(0, Math.round((1 - perHand[h].bad / perHand[h].n) * 100));
+        return '<div class="rs-bar">' + (hs.length > 1 ? '<span>' + (h === 'd' ? 'Droite' : 'Gauche') + '</span>' : '') + '<i><b style="--w:' + v + '%"></b></i><em>' + v + ' %</em></div>';
+      }).join('')]);
+      if (!work && !song.gen) {
+        const pv = prev ? prev.acc : null;
+        tiles.push(['record', kid ? 'Ton record' : 'Record', pv === null ? '<div class="rs-v">' + (kid ? 'Premier essai !' : 'Premier essai') + '</div>'
+          : record ? '<div class="rs-v up">+' + Math.max(0, acc - pv) + ' pts</div><div class="rs-s">' + (kid ? 'avant : ' : 'précédent : ') + pv + ' %</div>'
+          : '<div class="rs-v">' + pv + ' %</div><div class="rs-s">' + (pv - acc > 0 ? (kid ? 'encore ' + (pv - acc) + ' pts pour le battre' : 'à ' + (pv - acc) + ' pts') : (kid ? 'égalé !' : 'égalé')) + '</div>']);
+      }
+      if (st.mode === 'defi' && offAvg !== null) {
+        const a = Math.abs(offAvg), early = offAvg < 0;
+        tiles.push(['tempo', kid ? 'Ton rythme' : 'Tempo', '<div class="rs-v">' + (a < 25 ? (kid ? 'Pile à l\'heure !' : 'Bien en place') : early ? (kid ? 'Un peu pressé' : 'En avance') : (kid ? 'Un peu lent' : 'En retard')) + '</div><div class="rs-s">' + (a < 25 ? (kid ? 'bravo' : 'écart moyen ' + a + ' ms') : (early ? '−' : '+') + a + ' ms ' + (kid ? 'en moyenne' : 'en moyenne')) + '</div>']);
+      }
+      tiles.push(['serie', kid ? 'Meilleure série' : 'Meilleure série', '<div class="rs-v">' + (r.best || 0) + '</div><div class="rs-s">' + (kid ? 'notes d\'affilée' : 'notes justes d\'affilée') + '</div>']);
+      /* mesure par mesure (en Défi, le graphique du rythme le montre déjà) */
+      let strip = '';
+      if (st.mode !== 'defi') {
+        const cnt = {}, weak = Object.assign({}, r.weak || {});
+        own().forEach((n) => { const k = measureOf(n.t + t0); cnt[k] = (cnt[k] || 0) + 1; });
+        const ks = Object.keys(cnt).map(Number).sort((a, b) => a - b);
+        if (ks.length >= 2) strip = '<div class="rs-measures-w"><div class="rs-k">' + (kid ? 'Mesure par mesure' : 'Mesure par mesure') + '</div><div class="rs-measures" role="img" aria-label="' + ks.filter((k) => (weak[k] || 0) / cnt[k] > 0.25).length + ' mesures difficiles sur ' + ks.length + '">' +
+          ks.map((k) => { const w = (weak[k] || 0) / cnt[k]; return '<span class="rs-m ' + (w === 0 ? 'ok' : w <= 0.25 ? 'mid' : 'bad') + '">' + k + '</span>'; }).join('') + '</div>' +
+          '<div class="rs-legend"><span class="rs-m ok"></span>' + (kid ? 'sans faute' : 'sans faute') + '<span class="rs-m mid"></span>' + (kid ? 'une hésitation' : 'hésitations') + '<span class="rs-m bad"></span>' + (kid ? 'à revoir' : 'à retravailler') + '</div></div>';
+      }
+      const small = tiles.filter((x) => x[0] !== 'mains').length;
+      return '<div class="res-sum"><div class="rs-grid">' + tiles.map((x, i) => '<div class="rs-tile' + (small % 2 && i === tiles.length - 1 ? ' wide' : '') + '" data-k="' + x[0] + '"><div class="rs-k">' + x[1] + '</div>' + x[2] + '</div>').join('') + '</div>' + strip + '</div>';
+    }
+    /* le pourcentage monte de 0 à sa valeur (sauf si l'appareil demande moins d'animations) */
+    function countUp(el) {
+      if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const to = +el.dataset.acc, t0c = performance.now() + 350, dur = 750;
+      el.textContent = '0 %';
+      const f = (t) => { const k = Math.max(0, Math.min(1, (t - t0c) / dur)), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e) + ' %'; if (k < 1 && el.isConnected) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    }
     function rhythmChart() {
       const bars = {};
       own().forEach((n) => { const k = measureOf(n.t + t0); const b = bars[k] = bars[k] || { q: 0, n: 0, off: 0, h: 0 }; b.n++; b.q += n.q || 0; if (n.hit && typeof n.off === 'number') { b.off += n.off; b.h++; } });
@@ -845,9 +884,10 @@
         : st.mode === 'tranquille' ? r.good + ' notes justes · ' + r.wrong + ' fausses · meilleure série ' + r.best
         : r.perfect + ' parfaites · ' + r.okay + ' bien' + (r.close ? ' · ' + r.close + ' un peu tôt ou tard' : '') + (r.lateN ? ' · ' + r.lateN + ' en retard' : '') + ' · ' + r.missN + ' ratées · meilleure série ' + r.best;
       over.hidden = false; placeOver();
-      over.innerHTML = '<div class="g-card"><div class="g-res-mascot" style="color:var(--text)">' + M.svg(p.mascot, nStars >= 2 ? 'happy' : 'idle') + '</div>' +
-        '<div class="g-stars" aria-label="' + nStars + ' étoiles sur 3">' + stars(nStars) + '</div>' +
-        '<div class="h1" style="font-size:44px">' + acc + ' %</div><div class="help">' + detail + (coins ? ' · +' + coins + ' pièces' : '') + (record ? ' · nouveau record' : '') + '</div>' +
+      over.innerHTML = '<div class="g-card res' + (nStars >= 2 ? ' win' : '') + '"><div class="g-res-mascot" style="color:var(--text)">' + M.svg(p.mascot, nStars >= 2 ? 'happy' : 'idle') + '</div>' +
+        '<div class="g-stars" aria-label="' + nStars + ' étoiles sur 3">' + [0, 1, 2].map((i) => '<span class="st' + (i < nStars ? ' on' : '') + '" style="--d:' + (480 + i * 170) + 'ms" aria-hidden="true">' + (i < nStars ? '★' : '☆') + '</span>').join('') + '</div>' +
+        '<div class="h1 res-acc" style="font-size:44px" data-acc="' + acc + '">' + acc + ' %</div><div class="help">' + (!passage && !fromLoop ? detail.replace(/ · meilleure série \d+/, '') : detail) + (coins ? ' · +' + coins + ' pièces' : '') + (record ? ' · nouveau record' : '') + '</div>' +
+        (!passage && !fromLoop ? summary(r, perHand, offAvg, prev, acc, record, work) : '') +
         (tuned ? '<div class="help step-rule">' + (kid ? 'Octave s\'est réglé sur ton jeu (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre ton rythme.' : 'Octave a ajusté le délai de ' + (DB.input.source === 'micro' ? 'votre micro' : 'votre clavier') + ' (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre votre rythme.') + '</div>' : '') +
         (!fromLoop && st.mode === 'defi' ? rhythmChart() : '') +
         (window.Coach && !concert && !course && !lecture && !spot && !passage ? window.Coach.afterSong({ song: song.id, acc }) : '') +
@@ -860,6 +900,7 @@
         (res ? '<div class="g-next">' + window.Path.resultHtml(res) + '</div>' : '') +
         '<div class="row" style="margin-top:12px;justify-content:center;flex-wrap:wrap"><button class="btn' + (res && res.passed ? ' ghost' : '') + '" id="gagain">Rejouer</button><a class="btn ghost" href="' + back + '">' + (back === '#morceaux' ? 'Autres morceaux' : 'Retour') + '</a></div></div>';
       document.getElementById('gagain').onclick = () => { stopReplay(); ready(); };
+      countUp(over.querySelector('.res-acc'));
       if (window.Coach) window.Coach.bind(over);
       const gmine = document.getElementById('gmine'), gmodel = document.getElementById('gmodel');
       if (gmine) gmine.onclick = () => replay(recNotes(r.rec), gmine);

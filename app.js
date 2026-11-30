@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.16.0';
+  const VERSION = '0.16.1';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -89,6 +89,7 @@
   function go(route) { location.hash = '#' + route; }
   const SCREENS = {};
   let param = '', lastHash = '', prevHash = '';
+  let curScreen = '';
   function route() {
     cleanup.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); cleanup = []; hush();
     const raw = (location.hash || '').replace(/^#\/?/, '');
@@ -99,7 +100,11 @@
     if (!name) name = 'accueil';
     if (window.octaveUpdate && name === 'accueil') { location.reload(); return; }
     applyTheme();
+    const changed = name !== curScreen; curScreen = name;
     SCREENS[name](param);
+    /* fondu court, seulement quand on change vraiment d'écran */
+    const mn = document.querySelector('.main');
+    if (mn && changed && !matchMedia('(prefers-reduced-motion: reduce)').matches) { mn.classList.add('enter'); setTimeout(() => mn.classList.remove('enter'), 200); }
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
