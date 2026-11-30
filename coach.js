@@ -139,7 +139,7 @@
       if (s.prep.hand) pr.hand = s.prep.hand;
       if (s.prep.from) { pr.from = s.prep.from; pr.to = s.prep.to; pr.loop = !!s.prep.loop; pr.ramp = !!s.prep.loop; } else if (s.prep.hand) { pr.from = 1; pr.to = 999; pr.loop = false; }
       p.practice[s.prep.song] = pr;
-      if (s.prep.speed) DB.input.gameSpeed = s.prep.speed;
+      pr.speed = s.prep.speed || 1; /* chaque conseil fixe sa vitesse (100 % sinon) */
       if (s.prep.mode) DB.input.gameMode = s.prep.mode;
       if (s.prep.metro) DB.input.metro = true;
       A.save();

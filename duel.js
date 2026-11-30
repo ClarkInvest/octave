@@ -29,7 +29,7 @@
   const echoLen = (t) => [3, 4, 5, 6][Math.min(3, t - 1)];
   function songFor(p) {
     const t = tierOf(p), TI = window.Tiers;
-    const L = MU.SONGS.filter((s) => !s.perso && !s.gen && !s.avent && !/^lv/.test(s.id) && s.kind !== 'exercice' && (!TI || TI.songOpen(p, s)));
+    const L = MU.SONGS.filter((s) => !s.perso && !s.gen && !s.avent && !s.mod && !/^lv/.test(s.id) && s.kind !== 'exercice' && (!TI || TI.songOpen(p, s)));
     const at = L.filter((s) => s.level === t), below = L.filter((s) => s.level < t).sort((a, b) => b.level - a.level);
     return pick(at.length ? at : below.length ? below.slice(0, 4) : L.slice(0, 3));
   }
@@ -202,15 +202,15 @@
     const d = D(), pl = player(), s = songFor(pl); if (!s) { record(0, 0); A.route(); return; }
     const bars = Math.ceil(s.length / (s.bar || 4));
     pl.practice = pl.practice || {};
-    d.await = { player: pl.id, song: s.id, old: pl.practice[s.id] || null, mode: A.DB.input.gameMode, speed: A.DB.input.gameSpeed };
-    pl.practice[s.id] = Object.assign({}, pl.practice[s.id] || {}, { hand: 'tout', from: 1, to: Math.min(8, bars), loop: false, ramp: false });
-    A.DB.input.gameMode = tierOf(pl) <= 1 ? 'tranquille' : 'defi'; A.DB.input.gameSpeed = 1;
+    d.await = { player: pl.id, song: s.id, old: pl.practice[s.id] || null, mode: A.DB.input.gameMode };
+    pl.practice[s.id] = Object.assign({}, pl.practice[s.id] || {}, { hand: 'tout', from: 1, to: Math.min(8, bars), loop: false, ramp: false, speed: 1 });
+    A.DB.input.gameMode = tierOf(pl) <= 1 ? 'tranquille' : 'defi';
     A.save(); location.hash = '#jeu-' + s.id;
   }
   function restore(aw) {
     const pl = prof(aw.player); if (!pl) return;
     if (aw.old) pl.practice[aw.song] = aw.old; else if (pl.practice) delete pl.practice[aw.song];
-    A.DB.input.gameMode = aw.mode || 'tranquille'; A.DB.input.gameSpeed = aw.speed || 1;
+    A.DB.input.gameMode = aw.mode || 'tranquille';
   }
   window.addEventListener('octave:done', (e) => {
     const d = D(), ev = e.detail || {};

@@ -4,7 +4,10 @@
   const A = window.App, E = window.Engine, M = window.Mascots, MU = window.Music;
 
   function Game(param) {
-    const parts = String(param || '').split('-'), concert = parts[1] === 'concert';
+    /* l'id d'un morceau peut contenir des tirets (md-valse1…) : on prend le plus long début qui existe */
+    const raw = String(param || '').split('-');
+    let cut = raw.length; while (cut > 1 && !MU.song(raw.slice(0, cut).join('-'))) cut--;
+    const parts = [raw.slice(0, cut).join('-')].concat(raw.slice(cut)), concert = parts[1] === 'concert';
     const song = MU.fingers(MU.hands(MU.song(parts[0]) || MU.SONGS[0]));
     /* étape d'un cours « Apprendre ce morceau » : réglages imposés par le cours */
     const course = parts[1] === 'cours' && window.Course ? window.Course.stepOf(song, +parts[2]) : null;
@@ -13,7 +16,9 @@
     const lecture = !!song.lecture || parts[1] === 'lecture';
     const p = A.prof(), kid = A.isKid(), DB = A.DB;
     const rvItem = passage ? (RV.list(p).find((x) => x.s === song.id && x.from === passage.from && x.to === passage.to) || null) : null;
-    const st = { mode: concert ? 'defi' : course ? course.mode : (DB.input.gameMode || 'tranquille'), speed: course ? course.speed : DB.input.gameSpeed || 1, metro: DB.input.metro !== false, fingers: DB.input.fingers !== false, accomp: !!DB.input.accomp, names: !!DB.input.staffNames, zones: DB.input.zones !== false, hands: DB.input.hands !== undefined ? DB.input.hands : DB.input.source !== 'ecran', skin: DB.input.skin || 'clair', view: DB.input.gview || 'both', accStyle: DB.input.accStyle || 'piano' };
+    /* vitesse : toujours un multiple de 5 %, et propre à chaque morceau */
+    const snap5 = (v) => Math.round((+v || 1) * 20) / 20;
+    const st = { mode: concert ? 'defi' : course ? course.mode : (DB.input.gameMode || 'tranquille'), speed: snap5(course ? course.speed : ((p.practice || {})[parts[0]] || {}).speed || 1), metro: DB.input.metro !== false, fingers: DB.input.fingers !== false, accomp: !!DB.input.accomp, names: !!DB.input.staffNames, zones: DB.input.zones !== false, hands: DB.input.hands !== undefined ? DB.input.hands : DB.input.source !== 'ecran', skin: DB.input.skin || 'clair', view: DB.input.gview || 'both', accStyle: DB.input.accStyle || 'piano' };
     /* paliers : morceau ou mode pas encore débloqué → page du palier qui l'ouvre */
     const TI = window.Tiers;
     if (TI && !lecture && !TI.songOpen(p, song)) { const n = TI.tierOfSong(song); A.toast(TI.lockMsg(n)); location.replace('#palier-' + n + '-morceaux'); return; }
@@ -39,7 +44,7 @@
     const others = DB.profiles.filter((x) => x.id !== p.id);
     if (passage) Object.assign(pr, { hand: 'tout', from: passage.from, to: passage.to, loop: true, ramp: true });
     if (lecture) Object.assign(pr, { hand: 'tout', from: 1, to: totalBars, loop: false, ramp: false });
-    if (passage) st.speed = RV.speedFor(rvItem);
+    if (passage) st.speed = snap5(RV.speedFor(rvItem));
     if (lecture) Object.assign(st, { view: 'score', names: false, fingers: false, zones: false, hands: false, accomp: false });
     if (!both || (pr.hand === 'duo' && !others.length)) pr.hand = 'tout';
     if (!pr.duo || !DB.profiles.find((x) => x.id === pr.duo.d) || !DB.profiles.find((x) => x.id === pr.duo.g)) {
@@ -50,7 +55,7 @@
     const prof = (id) => DB.profiles.find((x) => x.id === id) || p;
     pr.from = Math.max(1, Math.min(totalBars, pr.from)); pr.to = Math.max(pr.from, Math.min(totalBars, pr.to || totalBars));
     const practicing = () => pr.from > 1 || pr.to < totalBars || pr.hand !== 'tout';
-    const savePr = () => { if (course || passage || lecture) return; p.practice[song.id] = { hand: pr.hand, from: pr.from, to: pr.to, loop: pr.loop, ramp: pr.ramp, duo: pr.duo }; A.save(); };
+    const savePr = () => { if (course || passage || lecture) return; p.practice[song.id] = { hand: pr.hand, from: pr.from, to: pr.to, loop: pr.loop, ramp: pr.ramp, duo: pr.duo, speed: st.speed }; A.save(); };
 
     /* tessiture du clavier : octaves entières autour du morceau */
     const ms = song.notes.map((n) => n.m);
@@ -187,10 +192,10 @@
       if (pr.loop) bits.push(pr.ramp ? 'en boucle, vitesse qui monte' : 'en boucle');
       w.hidden = !bits.length; w.textContent = bits.join(' · ');
     }
-    const setSpeed = (v) => { if (!canFast && v > 1.001) { A.toast(TI.lockMsg(3)); v = 1; } st.speed = Math.max(0.4, Math.min(canFast ? 1.5 : 1, Math.round(v * 100) / 100)); if (!course && !passage) { DB.input.gameSpeed = st.speed; A.save(); } setControls(); };
+    const setSpeed = (v) => { if (!canFast && v > 1.001) { A.toast(TI.lockMsg(3)); v = 1; } st.speed = Math.max(0.4, Math.min(canFast ? 1.5 : 1, snap5(v))); savePr(); setControls(); };
     document.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { if (run && run.kind === 'play') return; st.mode = b.dataset.gm; if (!course) { DB.input.gameMode = st.mode; A.save(); } setControls(); ready(); });
-    document.getElementById('slower').onclick = () => setSpeed(st.speed - 0.1);
-    document.getElementById('faster').onclick = () => setSpeed(st.speed + 0.1);
+    document.getElementById('slower').onclick = () => setSpeed(st.speed - 0.05);
+    document.getElementById('faster').onclick = () => setSpeed(st.speed + 0.05);
     document.getElementById('grot').onclick = () => A.toggleOrient();
     document.getElementById('listen').onclick = () => { if (run && run.kind === 'demo') { stop(); ready(); } else startDemo(); };
     document.getElementById('gpause').onclick = () => { if (!run) return; run.paused = !run.paused; if (!run.paused) { last = performance.now(); over.innerHTML = ''; over.hidden = true; } else { autoOff(); overlayPause(); } };
