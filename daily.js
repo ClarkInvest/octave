@@ -35,7 +35,7 @@
       cur ? { id: 'step', title: PA.stepTitle(cur), help: T('Ta tournée · monde ', 'Parcours · monde ') + cur.world.n, href: PA.href(cur), min: 3 }
         : { id: 'step', title: T('Lis les notes', 'Lecture de notes'), help: T('10 questions, sans piano', 'Quiz de lecture'), href: '#quiz-lecture-sol', min: 2 }
     ];
-    if (window.Lecture) items.push({ id: 'lecture', title: T('La lecture du jour', 'Lecture à vue'), help: T('Une mélodie toute nouvelle à lire', 'Une mélodie inédite à déchiffrer'), href: window.Lecture.href(p), min: 2 });
+    if (window.Lecture && (!window.Tiers || window.Tiers.feat(p, 'lecture'))) items.push({ id: 'lecture', title: T('La lecture du jour', 'Lecture à vue'), help: T('Une mélodie toute nouvelle à lire', 'Une mélodie inédite à déchiffrer'), href: window.Lecture.href(p), min: 2 });
     /* un cours entamé, sinon un morceau à réviser (en alternance un jour sur deux quand il y a les deux) */
     const cs = D.course && MU.song(D.course), rv = MU.song(D.review);
     const odd = +String(D.date).split('-').pop() % 2 === 1;

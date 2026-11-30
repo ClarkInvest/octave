@@ -207,7 +207,7 @@
   /* ================= Jouer d'oreille : retrouver un air ================= */
   function Ear(param) {
     const p = A.prof(), kid = A.isKid(), DB = A.DB;
-    const pool = MU.SONGS.filter((s) => !s.perso && !s.avent && s.level <= 3 && s.kind !== 'exercice' && !s.lh && s.hand !== 'gauche');
+    const pool = MU.SONGS.filter((s) => !s.perso && !s.avent && s.level <= 3 && s.kind !== 'exercice' && !s.lh && s.hand !== 'gauche' && (!window.Tiers || window.Tiers.songOpen(A.prof(), s)));
     p.ear = p.ear || {};
     let song = MU.song(param) && pool.includes(MU.song(param)) ? MU.song(param) : pool.find((s) => !p.ear[s.id]) || pool[0];
     MU.hands(song);

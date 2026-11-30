@@ -535,7 +535,10 @@
     const drill = (h, t, d) => '<a class="drill" href="' + h + '"><span class="label">' + t + '</span><span class="help">' + d + '</span></a>';
     const lessons = window.Learn.LESSONS;
     const early = cur && WORLDS.indexOf(cur.world) <= 1 && !p.placed && window.Niveau;
+    const TI = window.Tiers; if (TI) TI.record(p);
     A.shell('parcours', A.header() + '<h1 class="h1">' + (kid ? 'Ta tournée' : 'Parcours') + '</h1>' +
+      (TI ? '<section class="tiers-sec" aria-label="' + (kid ? 'Tes niveaux' : 'Paliers') + '">' + TI.strip(p) +
+        '<div class="card tier-curve"><div class="between"><div class="label">' + (kid ? 'Ta progression' : 'Progression') + '</div><span class="help">' + TI.globalPct(p) + (kid ? ' % de tout Octave' : ' % de l\'ensemble') + '</span></div>' + TI.curve(p) + '</div></section>' : '') +
       (kid && window.TourMap ? window.TourMap.html(p) : '') +
       (early ? '<a class="card lt-banner" href="#niveau"><div><div class="label">' + (kid ? 'Tu sais déjà jouer un peu ?' : 'Vous jouez déjà un peu ?') + '</div><div class="help">' + (kid ? 'Passe le test de niveau : en 3 minutes, Octave te place au bon endroit.' : 'Le test de niveau (3 minutes) valide les mondes que vous maîtrisez déjà.') + '</div></div><span class="btn small">' + (kid ? 'Passer le test' : 'Passer le test') + '</span></a>' : '') +
       '<div class="cols"><div class="stack">' + worlds + '</div><div class="stack">' +

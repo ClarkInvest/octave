@@ -183,5 +183,13 @@
   }
 
   A.screens.avent = Avent;
-  window.Avent = { open, unlocked, visible, homeCard, today, decDay, DAYS, spec, state };
+  /* pendant la saison, le calendrier prête ce que ses défis demandent (chants de Noël, lecture à vue du 7) */
+  function grants(what, p) {
+    if (!season()) return false;
+    p = p || A.prof(); if (!p) return false;
+    if (what === 'noel') return true;
+    if (what === 'lecture') { const st = state(p); return !!st.open[7] && !st.done[7]; }
+    return false;
+  }
+  window.Avent = { grants, season, open, unlocked, visible, homeCard, today, decDay, DAYS, spec, state };
 })();

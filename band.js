@@ -103,6 +103,7 @@
 
   /* ---------- Écran : improviser avec le groupe ---------- */
   function Impro(param) {
+    if (window.Tiers && !window.Tiers.feat(A.prof(), 'impro')) { A.toast(window.Tiers.lockMsg(2)); location.replace('#palier-2-modes'); return; }
     const p = A.prof(), kid = A.isKid(), DB = A.DB, PA = window.Path;
     DB.input.impro = DB.input.impro || { style: 'pop', tempo: {} };
     const cfg = DB.input.impro; let style = STYLES[param] ? param : cfg.style || 'pop';

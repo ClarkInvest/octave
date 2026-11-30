@@ -80,7 +80,7 @@
       const s = recent(c, 6, (x) => x.k === 'song' && x.stars === 3 && !x.work);
       if (s.length < 2) return null;
       const last = MU.song(s[s.length - 1].song); if (!last) return null;
-      const next = MU.SONGS.filter((x) => !x.perso && !x.avent && x.level === Math.min(4, last.level + 1) && !((p.songs || {})[x.id])).sort((a, b) => a.level - b.level)[0];
+      const next = MU.SONGS.filter((x) => !x.perso && !x.avent && x.level === Math.min(4, last.level + 1) && !((p.songs || {})[x.id]) && (!window.Tiers || window.Tiers.songOpen(p, x))).sort((a, b) => a.level - b.level)[0];
       if (!next) return null;
       return { id: 'monter-' + next.id, skill: 'morceau', w: 4, song: next.id, text: T('Bravo, c\'est facile pour toi maintenant ! Essaie ' + next.title + '.', 'Ces morceaux sont acquis. Essayer ' + next.title + ', un cran au-dessus ?'), label: T('Essayer', 'Essayer'), href: '#jeu-' + next.id };
     },
@@ -113,15 +113,18 @@
     return { id: s.id + '-revoir', skill: s.skill, w: s.w, text: T('On relit la leçon tranquillement, puis on réessaiera.', 'Relire la leçon, puis réessayer à tête reposée.'), label: T('Relire la leçon', 'Relire la leçon'), href: '#cours-' + lesson };
   }
   function harder(s) {
-    if (s.song && MU.song(s.song)) return Object.assign({}, s, { id: s.id + '-dur', text: T('En mode Défi, un peu plus vite !', 'En Défi, à 110 % de la vitesse.'), label: T('Défi plus rapide', 'Défi à 110 %'), prep: { song: s.song, speed: 1.1, mode: 'defi', hand: 'tout' } });
-    return { id: s.id + '-dur', skill: s.skill, w: s.w, text: T('Un défi : la lecture à vue du jour, sans aide.', 'Plus exigeant : la lecture à vue du jour.'), label: T('Lecture à vue', 'Lecture à vue'), href: window.Lecture ? window.Lecture.href() : '#morceaux' };
+    const TI = window.Tiers, p = A.prof(), fast = !TI || TI.feat(p, 'vite');
+    if (s.song && MU.song(s.song)) return Object.assign({}, s, { id: s.id + '-dur', text: fast ? T('En mode Défi, un peu plus vite !', 'En Défi, à 110 % de la vitesse.') : T('En mode Défi, à pleine vitesse !', 'En Défi, à la vitesse réelle.'), label: fast ? T('Défi plus rapide', 'Défi à 110 %') : T('Mode Défi', 'Défi à 100 %'), prep: { song: s.song, speed: fast ? 1.1 : 1, mode: 'defi', hand: 'tout' } });
+    if (window.Lecture && (!TI || TI.feat(p, 'lecture'))) return { id: s.id + '-dur', skill: s.skill, w: s.w, text: T('Un défi : la lecture à vue du jour, sans aide.', 'Plus exigeant : la lecture à vue du jour.'), label: T('Lecture à vue', 'Lecture à vue'), href: window.Lecture.href() };
+    return { id: s.id + '-dur', skill: s.skill, w: s.w, text: T('Un défi : lis les notes en clé de fa.', 'Plus exigeant : le quiz de lecture en clé de fa.'), label: T('Quiz clé de fa', 'Quiz clé de fa'), href: '#quiz-lecture-fa' };
   }
   /* autre chose qui travaille la même compétence, autrement */
   function other(s, p) {
     const alt = suggest(p).find((x) => x.id !== s.id);
     if (alt) return alt;
-    const ALT = { lecture: ['#ecoute-aigu', T('Jeu d\'oreille', 'Jeu d\'oreille'), T('Et si on jouait d\'oreille à la place ?', 'Autre approche : un jeu d\'oreille.')], rythme: ['#tape', T('Tape le rythme', 'Taper le rythme'), T('On tape le rythme dans les mains, sans piano.', 'Travailler le rythme sans piano : taper la mesure.')], mains: ['#impro', T('Improviser', 'Improviser'), T('On improvise avec le groupe, pour le plaisir !', 'Improviser librement avec le groupe.')] };
-    const a = ALT[s.skill] || ['#impro', T('Improviser', 'Improviser'), T('On joue pour le plaisir avec le groupe !', 'Jouer librement avec le groupe.')];
+    const imp = !window.Tiers || window.Tiers.feat(p, 'impro');
+    const ALT = { lecture: ['#ecoute-aigu', T('Jeu d\'oreille', 'Jeu d\'oreille'), T('Et si on jouait d\'oreille à la place ?', 'Autre approche : un jeu d\'oreille.')], rythme: ['#tape', T('Tape le rythme', 'Taper le rythme'), T('On tape le rythme dans les mains, sans piano.', 'Travailler le rythme sans piano : taper la mesure.')], mains: imp ? ['#impro', T('Improviser', 'Improviser'), T('On improvise avec le groupe, pour le plaisir !', 'Improviser librement avec le groupe.')] : ['#exo-libre', T('Entraînement express', 'Entraînement adapté'), T('3 minutes avec tes notes, sans pression.', 'Trois minutes avec vos notes, sans pression.')] };
+    const a = ALT[s.skill] || (imp ? ['#impro', T('Improviser', 'Improviser'), T('On joue pour le plaisir avec le groupe !', 'Jouer librement avec le groupe.')] : ['#oreille-jeu', T('Joue d\'oreille', 'Jouer d\'oreille'), T('Retrouve un air rien qu\'en l\'écoutant.', 'Retrouver un air à l\'oreille.')]);
     return { id: 'alt-' + s.id, skill: s.skill, w: 1, text: a[2], label: a[1], href: a[0] };
   }
 

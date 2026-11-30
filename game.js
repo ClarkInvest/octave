@@ -14,6 +14,16 @@
     const p = A.prof(), kid = A.isKid(), DB = A.DB;
     const rvItem = passage ? (RV.list(p).find((x) => x.s === song.id && x.from === passage.from && x.to === passage.to) || null) : null;
     const st = { mode: concert ? 'defi' : course ? course.mode : (DB.input.gameMode || 'tranquille'), speed: course ? course.speed : DB.input.gameSpeed || 1, metro: DB.input.metro !== false, fingers: DB.input.fingers !== false, accomp: !!DB.input.accomp, names: !!DB.input.staffNames, zones: DB.input.zones !== false, hands: DB.input.hands !== undefined ? DB.input.hands : DB.input.source !== 'ecran', skin: DB.input.skin || 'clair', view: DB.input.gview || 'both', accStyle: DB.input.accStyle || 'piano' };
+    /* paliers : morceau ou mode pas encore débloqué → page du palier qui l'ouvre */
+    const TI = window.Tiers;
+    if (TI && !lecture && !TI.songOpen(p, song)) { const n = TI.tierOfSong(song); A.toast(TI.lockMsg(n)); location.replace('#palier-' + n + '-morceaux'); return; }
+    if (TI && lecture && !TI.feat(p, 'lecture')) { A.toast(TI.lockMsg(2)); location.replace('#palier-2-modes'); return; }
+    if (TI && st.accStyle !== 'piano' && !TI.feat(p, st.accStyle)) st.accStyle = 'piano';
+    const canFast = !TI || TI.feat(p, 'vite');
+    if (!canFast && st.speed > 1) st.speed = 1;
+    /* Sans lumières (Expert) : aucune aide visuelle */
+    st.nuit = !!DB.input.nuit && !!TI && TI.feat(p, 'nuit') && !lecture && !course && !concert;
+    if (st.nuit) { st.fingers = false; st.zones = false; st.names = false; st.hands = false; }
     const back = course ? '#apprendre-' + song.id : A.prevHash && A.prevHash.indexOf('jeu') !== 0 ? '#' + A.prevHash : '#morceaux';
     const micro = () => DB.input.source === 'micro';
 
@@ -174,7 +184,7 @@
       if (pr.loop) bits.push(pr.ramp ? 'en boucle, vitesse qui monte' : 'en boucle');
       w.hidden = !bits.length; w.textContent = bits.join(' · ');
     }
-    const setSpeed = (v) => { st.speed = Math.max(0.4, Math.min(1.5, Math.round(v * 100) / 100)); if (!course && !passage) { DB.input.gameSpeed = st.speed; A.save(); } setControls(); };
+    const setSpeed = (v) => { if (!canFast && v > 1.001) { A.toast(TI.lockMsg(3)); v = 1; } st.speed = Math.max(0.4, Math.min(canFast ? 1.5 : 1, Math.round(v * 100) / 100)); if (!course && !passage) { DB.input.gameSpeed = st.speed; A.save(); } setControls(); };
     document.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { if (run && run.kind === 'play') return; st.mode = b.dataset.gm; if (!course) { DB.input.gameMode = st.mode; A.save(); } setControls(); ready(); });
     document.getElementById('slower').onclick = () => setSpeed(st.speed - 0.1);
     document.getElementById('faster').onclick = () => setSpeed(st.speed + 0.1);
@@ -186,7 +196,7 @@
     /* lumières du Casio */
     const lit = new Set();
     function lights(set) {
-      if (!DB.input.lights) return;
+      if (!DB.input.lights || st.nuit) return;
       lit.forEach((m) => { if (!set.has(m)) { E.midi.light(m, false); lit.delete(m); } });
       set.forEach((m) => { if (!lit.has(m)) { const n = view.find((x) => x.m === m && !x.auto && !x.hit); E.midi.light(m, true, n ? n.h : (m < 60 ? 'g' : 'd')); lit.add(m); } });
     }
@@ -527,13 +537,15 @@
         (course ? '<div class="course-tip"><div class="label">' + A.esc(course.title) + '</div><div class="help">' + (kid ? course.tip[0] : course.tip[1]) + '</div><div class="help step-rule">' + (course.untilFull ? (kid ? 'L\'étape est gagnée quand tu arrives à 100 % de la vitesse.' : 'Validée à 100 % de la vitesse, avec au moins ' + course.pass + ' %.') : (kid ? 'Pour réussir : ' : 'Pour valider : ') + course.pass + ' %' + (course.mode === 'defi' ? ', en mode Défi' : '')) + '</div></div>' : '') +
         '<div class="g-opts"' + (lecture ? ' hidden' : '') + '>' +
           (st.mode === 'defi' ? '<label class="row"><input type="checkbox" id="gmetro"' + (st.metro ? ' checked' : '') + '> Métronome</label>' : '') +
+          (TI && TI.feat(p, 'nuit') && !course && !concert ? '<label class="row"><input type="checkbox" id="gnuit"' + (st.nuit ? ' checked' : '') + '> Sans lumières</label>' : '') +
+          (st.nuit ? '<div class="help g-nuit">' + (kid ? 'Aucune touche ne s\'allume : lis la partition et les notes qui tombent.' : 'Ni touches guidées, ni doigtés, ni lumières du Casio.') + '</div>' :
           '<label class="row"><input type="checkbox" id="gfing"' + (st.fingers ? ' checked' : '') + '> Doigtés</label>' +
           '<label class="row"><input type="checkbox" id="gzones"' + (st.zones ? ' checked' : '') + '> Position des mains</label>' +
-          '<label class="row"><input type="checkbox" id="ghands"' + (st.hands ? ' checked' : '') + '> Mains animées</label>' +
+          '<label class="row"><input type="checkbox" id="ghands"' + (st.hands ? ' checked' : '') + '> Mains animées</label>') +
           (st.hands ? '<div class="skin-pick" role="group" aria-label="Couleur des mains">' + [['clair', '#F2C3A0'], ['dore', '#E2AC7E'], ['mat', '#C08558'], ['fonce', '#83552F']].map(([k, c]) => '<button type="button" data-skin="' + k + '" aria-pressed="' + (st.skin === k) + '" aria-label="Peau ' + k + '" style="background:' + c + '"></button>').join('') + '</div>' : '') +
-          (kid ? '' : '<label class="row"><input type="checkbox" id="gnames"' + (st.names ? ' checked' : '') + '> Noms sur la partition</label>') +
+          (kid || st.nuit ? '' : '<label class="row"><input type="checkbox" id="gnames"' + (st.names ? ' checked' : '') + '> Noms sur la partition</label>') +
           (!both ? '<label class="row"><input type="checkbox" id="gaccomp"' + (st.accomp ? ' checked' : '') + '> Accompagnement' + (micro() ? ' <span class="help">(pas au micro)</span>' : '') + '</label>' : '') +
-          (!both && st.accomp && window.Band ? '<div class="seg acc-style" role="group" aria-label="Style d\'accompagnement">' + [['piano', 'Piano'], ['groupe', 'Groupe'], ['orchestre', 'Orchestre']].map(([k, l]) => '<button type="button" data-acc="' + k + '" aria-pressed="' + (st.accStyle === k) + '">' + l + '</button>').join('') + '</div>' : '') +
+          (!both && st.accomp && window.Band ? '<div class="seg acc-style" role="group" aria-label="Style d\'accompagnement">' + [['piano', 'Piano'], ['groupe', 'Groupe'], ['orchestre', 'Orchestre']].map(([k, l]) => { const lk = TI && k !== 'piano' && !TI.feat(p, k); return '<button type="button" data-acc="' + k + '" aria-pressed="' + (st.accStyle === k) + '"' + (lk ? ' data-lock="' + (k === 'groupe' ? 2 : 3) + '" class="locked"' : '') + '>' + (lk ? TI.LOCK : '') + l + '</button>'; }).join('') + '</div>' : '') +
         '</div>' +
         (empty ? '<div class="help step-rule">Rien à jouer pour cette main dans ce passage : choisissez l\'autre main ou d\'autres mesures.</div>' : '') +
         '<button class="btn" id="ggo" style="margin-top:14px"' + (empty ? ' disabled' : '') + '>' + A.ICON.play + (kid ? ' C\'est parti' : ' Jouer') + '</button>' +
@@ -544,10 +556,11 @@
       over.querySelectorAll('[data-skin]').forEach((b) => b.onclick = () => { st.skin = b.dataset.skin; DB.input.skin = st.skin; A.save(); setupHands(); draw(); over.querySelectorAll('[data-skin]').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
       const gz = document.getElementById('gzones'); if (gz) gz.onchange = () => { st.zones = gz.checked; DB.input.zones = st.zones; A.save(); draw(); };
       const gn = document.getElementById('gnames'); if (gn) gn.onchange = () => { st.names = gn.checked; DB.input.staffNames = st.names; A.save(); buildStaff(); drawStaff(0, 0); };
-      const gf = document.getElementById('gfing'); gf.onchange = () => { st.fingers = gf.checked; DB.input.fingers = st.fingers; A.save(); buildStaff(); drawStaff(0, 0); draw(); };
+      const gf = document.getElementById('gfing'); if (gf) gf.onchange = () => { st.fingers = gf.checked; DB.input.fingers = st.fingers; A.save(); buildStaff(); drawStaff(0, 0); draw(); };
       const ga = document.getElementById('gaccomp'); if (ga) ga.onchange = () => { st.accomp = ga.checked; DB.input.accomp = st.accomp; A.save(); build(); buildStaff(); drawStaff(0, 0); draw(); ready(true); };
-      over.querySelectorAll('[data-acc]').forEach((b) => b.onclick = () => { st.accStyle = b.dataset.acc; DB.input.accStyle = st.accStyle; A.save(); over.querySelectorAll('[data-acc]').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (window.Band && st.accStyle !== 'piano') { const orch = st.accStyle === 'orchestre'; window.Band.note(36, 0.8, 100, orch ? 'cello' : 'bass'); [60, 64, 67].forEach((m) => window.Band.note(m, 0.8, 75, orch ? 'strings' : 'keys')); if (!orch) window.Band.drum('kick'); } });
+      over.querySelectorAll('[data-acc]').forEach((b) => b.onclick = () => { if (b.dataset.lock) { A.toast(TI.lockMsg(+b.dataset.lock)); return; } st.accStyle = b.dataset.acc; DB.input.accStyle = st.accStyle; A.save(); over.querySelectorAll('[data-acc]').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (window.Band && st.accStyle !== 'piano') { const orch = st.accStyle === 'orchestre'; window.Band.note(36, 0.8, 100, orch ? 'cello' : 'bass'); [60, 64, 67].forEach((m) => window.Band.note(m, 0.8, 75, orch ? 'strings' : 'keys')); if (!orch) window.Band.drum('kick'); } });
       document.getElementById('ggo').onclick = () => { A.hush(); start(); };
+      const gnu = document.getElementById('gnuit'); if (gnu) gnu.onchange = () => { DB.input.nuit = gnu.checked; A.save(); A.route(); };
       bindWork();
       if (!keepScroll && !saidReady && A.sayAuto() && !E.mic.running) { saidReady = true; setTimeout(() => A.say(song.title + '. ' + (st.mode === 'tranquille' ? 'La musique attend la bonne note.' : 'Joue en rythme.')), 350); }
       if (sc) over.scrollTop = sc;
@@ -606,7 +619,7 @@
       /* l'autre main avance avec la musique, mais attend elle aussi la note à jouer */
       const upto = Math.min(run.beat, g.t - 1e-4); autoPlay(run.autoBeat, upto); run.autoBeat = Math.max(run.autoBeat, upto);
       /* lecture à vue : la touche ne s'allume qu'après deux erreurs sur la même note */
-      const near = g.t - run.beat < 0.6 && (!lecture || (run.gw && run.gw[run.gi] >= 2));
+      const near = !st.nuit && g.t - run.beat < 0.6 && (!lecture || (run.gw && run.gw[run.gi] >= 2));
       lights(near ? new Set(g.notes.map((n) => n.m)) : new Set());
       for (const m in keyEls) { const n = near && g.notes.find((x) => x.m === +m); keyEls[m].classList.toggle('target', !!n); if (n) keyEls[m].dataset.h = n.h; }
       drawStaff(g.t, run.beat);
@@ -619,7 +632,7 @@
       if (st.metro) { const tick = Math.floor(run.beat); if (tick > run.lastTick) { run.lastTick = tick; if (run.beat < vlen) click(((tick - (pickup && pr.from <= 1 ? pickup : 0)) % bar + bar) % bar === 0); } }
       const win = WIN.ok / spb(), wait = (WIN.ok + lat()) / spb();
       view.forEach((n) => { if (!n.auto && !n.hit && !n.miss && run.beat > n.t + wait) { n.miss = true; n.missAt = run.beat; n.q = 0; run.missN++; if (run.combo >= 5) react('oops'); run.combo = 0; } });
-      const soon = lecture ? new Set() : new Set(view.filter((n) => !n.auto && !n.hit && !n.miss && n.t - run.beat < 1 && n.t - run.beat > -win).map((n) => n.m));
+      const soon = lecture || st.nuit ? new Set() : new Set(view.filter((n) => !n.auto && !n.hit && !n.miss && n.t - run.beat < 1 && n.t - run.beat > -win).map((n) => n.m));
       lights(soon);
       for (const m in keyEls) { const on = soon.has(+m); keyEls[m].classList.toggle('target', on); if (on) keyEls[m].dataset.h = handFor(+m); }
       const g = groups.find((gg) => gg.notes.some((n) => !n.hit && !n.miss)); drawStaff(g ? g.t : vlen + 1, run.beat);
@@ -819,7 +832,7 @@
       if (lecture) { sts.lecture = (sts.lecture || 0) + 1; if (nStars >= 2) sts.lecture2 = (sts.lecture2 || 0) + 1; }
       const perHand = {}; ['d', 'g'].forEach((h) => { const ns = own().filter((n) => n.h === h); if (!ns.length) return; const bad = st.mode === 'defi' ? ns.filter((n) => n.miss || (n.q || 0) < 0.7).length + (r.hw[h] || 0) : (r.hw[h] || 0); perHand[h] = { n: ns.length, bad }; });
       const offs = (r.offs || []).slice(), offAvg = offs.length >= 6 ? Math.round(offs.reduce((a, b) => a + b, 0) / offs.length * 1000) : null;
-      if (!passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'song', song: song.id, acc, stars: nStars, work, mode: st.mode, speed: st.speed, hands: perHand, conf: r.conf || [], off: offAvg, both, lecture } }));
+      if (!passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'song', song: song.id, acc, stars: nStars, work, mode: st.mode, speed: st.speed, hands: perHand, conf: r.conf || [], off: offAvg, both, lecture, nuit: !!st.nuit } }));
       if (passage) window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'passage', song: song.id, acc, ok: !!(rres && rres.ok) } }));
       let coins = 0;
       if (lecture) coins = 5 + nStars * 5;
@@ -838,7 +851,7 @@
         (tuned ? '<div class="help step-rule">' + (kid ? 'Octave s\'est réglé sur ton jeu (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre ton rythme.' : 'Octave a ajusté le délai de ' + (DB.input.source === 'micro' ? 'votre micro' : 'votre clavier') + ' (' + (tuned > 0 ? '+' : '') + tuned + ' ms) pour mieux suivre votre rythme.') + '</div>' : '') +
         (!fromLoop && st.mode === 'defi' ? rhythmChart() : '') +
         (window.Coach && !concert && !course && !lecture && !spot && !passage ? window.Coach.afterSong({ song: song.id, acc }) : '') +
-        (!fromLoop && st.mode === 'defi' && r.rec && r.rec.some((e) => e.on) ? '<div class="row rg-btns"><button class="btn small ghost rg-play" id="gmine">' + A.ICON.play + (kid ? ' Écouter mon jeu' : ' Mon interprétation') + '</button><button class="btn small ghost rg-play" id="gmodel">' + A.ICON.play + (kid ? ' Écouter le modèle' : ' Le modèle') + '</button></div>' : '') +
+        (!fromLoop && st.mode === 'defi' && r.rec && r.rec.some((e) => e.on) && (!TI || TI.feat(p, 'reecoute')) ? '<div class="row rg-btns"><button class="btn small ghost rg-play" id="gmine">' + A.ICON.play + (kid ? ' Écouter mon jeu' : ' Mon interprétation') + '</button><button class="btn small ghost rg-play" id="gmodel">' + A.ICON.play + (kid ? ' Écouter le modèle' : ' Le modèle') + '</button></div>' : '') +
         (rres ? '<div class="rv-res' + (rres.ok ? ' ok' : '') + '"><div class="label">' + (rres.mastered ? (kid ? 'Passage maîtrisé ! Il ne reviendra plus.' : 'Passage maîtrisé : il sort des révisions.') : rres.ok ? (kid ? 'Bravo, ce passage devient facile !' : 'Révision réussie') : (kid ? 'Encore un peu d\'entraînement' : 'Pas encore tout à fait au point')) + '</div>' +
           (rres.mastered ? '' : '<div class="help">' + (kid ? 'On le revoit ' : 'Prochaine révision ') + RV.whenTxt(rres.days) + '.</div>') + '</div>'
           : passage ? '' : work ? '<div class="help step-rule">' + A.esc(document.getElementById('gwork').textContent) + '. Quand c\'est au point, jouez le morceau entier pour le record.</div>' : '') +
@@ -916,24 +929,40 @@
         (extra || '') + '</div>';
     };
     const base = MU.SONGS.filter((s) => !s.perso && (!window.Avent || window.Avent.visible(s)));
+    const TI = window.Tiers, sOpen = (s) => !TI || TI.songOpen(p, s);
     /* morceau conseillé : le plus facile qui n'est pas encore bien joué (2 étoiles), en commençant par un cours entamé */
     const started = C ? base.filter((s) => { const g = C.progress(p, s); return g.n > 0 && !g.done; }) : [];
-    const todo = base.filter((s) => !mine[s.id] || mine[s.id].stars < 2).sort((a, b) => a.level - b.level);
+    const todo = base.filter((s) => sOpen(s) && (!mine[s.id] || mine[s.id].stars < 2)).sort((a, b) => b.level - a.level === 0 ? 0 : a.level - b.level);
+    /* morceau conseillé : de préférence dans le palier en cours */
+    if (TI) { const lv = TI.level(p).n; todo.sort((a, b) => (a.level === lv ? 0 : 1) - (b.level === lv ? 0 : 1) || a.level - b.level); }
     const pick = started[0] || todo[0] || null;
     const xmas = new Date().getMonth() === 11 || new Date().getMonth() === 0;
     const noel = base.filter((s) => s.pack === 'noel');
     const section = (title, help, list) => list.length ? '<div class="song-sec"><div class="h2">' + title + '</div>' + (help ? '<div class="help">' + help + '</div>' : '') + '</div><div class="songs">' + list.map((s) => card(s)).join('') + '</div>' : '';
-    const noelHtml = section(kid ? 'Noël ✶' : 'Pack de Noël', kid ? 'Des chants de Noël, en version facile et à deux mains.' : 'Chants du domaine public, en version facile et à deux mains.', noel);
-    const levels = [1, 2, 3, 4].map((lv) => section('Niveau ' + lv + ' · ' + LEVELS[lv][0], LEVELS[lv][1], base.filter((s) => s.level === lv && s.pack !== 'noel'))).join('');
+    const noelHtml = section(kid ? 'Noël ✶' : 'Pack de Noël', kid ? 'Des chants de Noël, en version facile et à deux mains.' : 'Chants du domaine public, en version facile et à deux mains.', noel.filter(sOpen)) + (noel.some((s) => !sOpen(s)) ? '<div class="help">' + noel.filter((s) => !sOpen(s)).length + (kid ? ' autres chants de Noël s\'ouvrent avec les niveaux suivants.' : ' autres chants s\'ouvrent avec les paliers suivants.') + '</div>' : '');
+    /* une section par palier ; un palier fermé se résume à une ligne (et aux morceaux déjà ouverts) */
+    const levels = [1, 2, 3, 4].map((lv) => {
+      const L = base.filter((s) => s.level === lv && s.pack !== 'noel'), name = TI ? TI.TIERS[lv - 1].name : 'Niveau ' + lv;
+      if (!TI || TI.open(p, lv)) return section(name + ' · ' + LEVELS[lv][0], LEVELS[lv][1], L);
+      const op = L.filter(sOpen);
+      return '<a class="card tier-teaser" href="#palier-' + lv + '"><span class="tier-lock">' + TI.LOCK + '</span><span style="min-width:0;flex:1"><span class="label">' + name + ' · ' + LEVELS[lv][0] + '</span><span class="help">' + (L.length - op.length) + (kid ? ' morceaux t\'attendent. Voir comment ouvrir ce niveau.' : ' morceaux à débloquer. Voir comment ouvrir ce palier.') + '</span></span><span class="tb-go" aria-hidden="true">›</span></a>' +
+        (op.length ? '<div class="songs">' + op.map((s) => card(s)).join('') + '</div>' : '');
+    }).join('');
     const pg = pick && C ? C.progress(p, pick) : null;
+    function lockedCard(id) {
+      const f = TI.FEATS.find((x) => x.id === id);
+      return '<a class="card lv-card locked" href="#palier-' + f.tier + '-modes"><span class="tier-lock">' + TI.LOCK + '</span><div style="min-width:0"><div class="label">' + TI.featName(f) + '</div><div class="help">' + TI.lockMsg(f.tier) + '</div></div></a>';
+    }
     A.shell('morceaux', A.header() + '<h1 class="h1">Morceaux</h1>' +
       '<div class="help">' + (kid ? 'Choisis un morceau. « Apprendre » te guide pas à pas ; « Jouer », c\'est direct !' : 'Touchez un morceau pour le jouer, ou « Apprendre » pour un cours guidé, pas à pas.') + '</div>' +
       (pick ? '<div class="hero next-hero pick-hero"><div class="nh-top"><span class="eyebrow accent-text">' + (started[0] ? (kid ? 'Ton cours en cours' : 'Votre cours en cours') : (kid ? 'Ton prochain morceau' : 'Morceau conseillé')) + '</span><span class="eyebrow">Niveau ' + pick.level + '</span></div><div class="body">' +
         '<div class="h2">' + A.esc(pick.title) + '</div><div class="help">' + A.esc(pick.desc) + '</div>' +
         '<div class="row" style="flex-wrap:wrap"><a class="btn" href="' + (C ? C.hrefOf(pick, C.nextStep(p, pick) || C.plan(pick)[0]) : '#jeu-' + pick.id) + '">' + A.ICON.play + ' ' + (pg && pg.n ? 'Continuer le cours (' + pg.n + '/' + pg.total + ')' : (kid ? 'L\'apprendre pas à pas' : 'L\'apprendre pas à pas')) + '</a><a class="btn ghost" href="#jeu-' + pick.id + '">Jouer directement</a></div></div></div>' : '') +
       '<div class="rv-row">' + (window.Review ? window.Review.block() : '') +
-      (window.Lecture ? '<a class="card lv-card" href="' + window.Lecture.href(p) + '"><div class="lv-art">' + MU.preview(MU.song(window.Lecture.todayId(p)), { x0: 50, dx: 28, width: 220, height: 92, gap: 7, top: 30, gapG: 5.4, topG: 14, label: 'Début de la mélodie du jour' }) + '</div><div class="lv-txt"><div class="label">' + (kid ? 'La lecture du jour' : 'Lecture à vue du jour') + '</div><div class="help">' + (kid ? 'Une petite mélodie toute neuve, à lire sur la portée.' : 'Une mélodie inédite chaque jour, avec les notes que vous connaissez.') + '</div></div>' + A.ICON.play + '</a>' : '') +
-      (window.Band ? '<a class="card lv-card im-link" href="#impro"><div class="im-art" aria-hidden="true">' + [0.5, 0.9, 0.65, 1, 0.75, 0.45, 0.85].map((h, i) => '<i style="height:' + Math.round(h * 100) + '%;animation-delay:' + (i * 0.12) + 's"></i>').join('') + '</div><div class="lv-txt"><div class="label">' + (kid ? 'Improvise avec le groupe' : 'Improviser avec le groupe') + '</div><div class="help">' + (kid ? 'Batterie, basse et claviers jouent avec toi : invente ta musique !' : 'Batterie, basse et accords : pop, ballade ou blues, les bonnes notes sont colorées.') + '</div></div>' + A.ICON.play + '</a>' : '') + '</div>' +
+      (window.Lecture && TI && !TI.feat(p, 'lecture') ? lockedCard('lecture') : '') +
+      (window.Lecture && (!TI || TI.feat(p, 'lecture')) ? '<a class="card lv-card" href="' + window.Lecture.href(p) + '"><div class="lv-art">' + MU.preview(MU.song(window.Lecture.todayId(p)), { x0: 50, dx: 28, width: 220, height: 92, gap: 7, top: 30, gapG: 5.4, topG: 14, label: 'Début de la mélodie du jour' }) + '</div><div class="lv-txt"><div class="label">' + (kid ? 'La lecture du jour' : 'Lecture à vue du jour') + '</div><div class="help">' + (kid ? 'Une petite mélodie toute neuve, à lire sur la portée.' : 'Une mélodie inédite chaque jour, avec les notes que vous connaissez.') + '</div></div>' + A.ICON.play + '</a>' : '') +
+      (window.Band && TI && !TI.feat(p, 'impro') ? lockedCard('impro') : '') +
+      (window.Band && (!TI || TI.feat(p, 'impro')) ? '<a class="card lv-card im-link" href="#impro"><div class="im-art" aria-hidden="true">' + [0.5, 0.9, 0.65, 1, 0.75, 0.45, 0.85].map((h, i) => '<i style="height:' + Math.round(h * 100) + '%;animation-delay:' + (i * 0.12) + 's"></i>').join('') + '</div><div class="lv-txt"><div class="label">' + (kid ? 'Improvise avec le groupe' : 'Improviser avec le groupe') + '</div><div class="help">' + (kid ? 'Batterie, basse et claviers jouent avec toi : invente ta musique !' : 'Batterie, basse et accords : pop, ballade ou blues, les bonnes notes sont colorées.') + '</div></div>' + A.ICON.play + '</a>' : '') + '</div>' +
       (xmas ? noelHtml : '') +
       '<div class="between song-sec"><div class="h2">' + (kid ? 'Tes morceaux à toi' : 'Mes morceaux') + '</div><a class="btn small" href="#importer">+ Importer un fichier MIDI</a></div>' +
       (perso.length ? '<div class="songs">' + perso.map((s) => card(s)).join('') + '</div>'

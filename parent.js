@@ -134,6 +134,7 @@
           kpi(tro, 'trophées', (sel.coins || 0) + ' pièces en poche') +
           kpi(rv, 'passages en révision', (st.mastered || 0) + ' maîtrisés') +
         '</section>' +
+        (window.Tiers ? '<section class="card tier-curve"><div class="between"><div class="h2">Progression de ' + A.esc(sel.name) + '</div><span class="chip">' + window.Tiers.level(sel).name + ' · ' + window.Tiers.pct(sel, window.Tiers.level(sel).n) + ' %</span></div>' + window.Tiers.curve(sel) + '</section>' : '') +
         (window.Coach ? window.Coach.weekCard(sel, true).replace('class="card coach-week"', 'class="card coach-week pa-week2"') : '') +
         (recent.length ? '<section class="card"><div class="h2">Derniers morceaux</div><div class="pa-recent">' + recent.map((x) => '<div class="between"><span class="label">' + A.esc(x.s.title) + '</span><span class="help">' + '★★★'.slice(0, x.r.stars) + '☆☆☆'.slice(0, 3 - x.r.stars) + ' · ' + x.r.acc + ' %' + (x.r.at ? ' · ' + new Date(x.r.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '') + '</span></div>').join('') + '</div></section>' : '') +
       '</div><div class="stack">' +

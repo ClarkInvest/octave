@@ -1,7 +1,7 @@
 /* Octave — application familiale d'apprentissage du piano (socle v0.1) */
 (function () {
   'use strict';
-  const VERSION = '0.15.1';
+  const VERSION = '0.16.0';
   const E = window.Engine, M = window.Mascots;
   const app = document.getElementById('app');
   const KEY = 'octave.v1';
@@ -124,7 +124,8 @@
     const avatar = isKid()
       ? '<a href="#qui" class="row hd-who" style="text-decoration:none" aria-label="Changer de joueur"><span style="width:56px;height:56px;border-radius:28px;border:3px solid var(--accent);background:var(--surf);display:flex;align-items:center;justify-content:center;overflow:hidden">' + M.svg(p.mascot).replace('<svg ', '<svg width="48" height="48" ') + '</span>' +
         '<span class="hd-name"><span style="display:block;font-family:var(--font-display);font-size:24px;letter-spacing:1px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.name.toUpperCase()) + '</span>' +
-        '<span class="row" style="gap:8px;margin-top:4px"><span style="font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap">NIVEAU ' + (1 + Math.floor(earnedOf(p) / 100)) + '</span><span class="progress" style="width:84px"><i style="width:' + (earnedOf(p) % 100) + '%"></i></span></span></span></a>'
+        (window.Tiers ? (() => { const t = window.Tiers.level(p), v = window.Tiers.pct(p, t.n); return '<span class="row" style="gap:8px;margin-top:4px" title="Niveau ' + t.name + ' : ' + v + ' %"><span style="font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap">' + t.name.toUpperCase() + '</span><span class="progress" style="width:84px"><i style="width:' + v + '%"></i></span></span></span></a>'; })()
+          : '<span class="row" style="gap:8px;margin-top:4px"><span style="font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap">NIVEAU ' + (1 + Math.floor(earnedOf(p) / 100)) + '</span><span class="progress" style="width:84px"><i style="width:' + (earnedOf(p) % 100) + '%"></i></span></span></span></a>')
       : '<a href="#qui" class="icon-btn" style="border:2px solid var(--accent);font-weight:600" aria-label="Changer de joueur">' + esc(p.name[0]) + '</a>';
     const gear = location.hash.indexOf('reglages') >= 0 ? '' : '<a href="#reglages" class="icon-btn" aria-label="Réglages">' + ICON.gear.replace('<svg ', '<svg width="20" height="20" ') + '</a>';
     /* voix : un bouton toujours visible pour l'activer ou la couper */
@@ -161,8 +162,6 @@
     const dots = w.steps.filter((s) => !s.bonus).map((s) => '<i class="' + (PA.isDone(p, s) ? 'ok' : s === cur ? 'now' : '') + '"></i>').join('');
     const after = cur ? w.steps.slice(cur.n, cur.n + 3) : [];
     const tip = TIPS[new Date().getDate() % TIPS.length];
-    const notes = PA.learned(p).map((m) => window.Music.natName(m)).filter((x, i, a) => a.indexOf(x) === i);
-    const songs = window.Music.SONGS.filter((s) => PA.STEPS.some((st) => (st.type === 'morceau' || st.type === 'concert') && st.ref === s.id && PA.unlocked(p, st)) || (p.songs || {})[s.id]);
     shell('accueil',
       header('<a href="#boutique" class="chip" style="text-decoration:none" aria-label="' + (p.coins || 0) + ' pièces, ouvrir la boutique"><span class="coin"></span>' + (p.coins || 0) + '</a>' + status) +
       '<div><div class="muted" style="font-size:14px">' + hello + ', ' + esc(p.name) + '</div><h1 class="h1" style="margin-top:4px">' + (fresh ? 'On commence ?' : 'On continue ?') + '</h1></div>' +
@@ -174,27 +173,44 @@
           (after.length ? '<div class="help">Ensuite : ' + after.map((s) => esc(PA.stepTitle(s))).join(' · ') + '</div>' : '')
           : '<div class="h2">Les mondes suivants arrivent bientôt</div><div class="help">En attendant, révisez avec l\'entraînement adapté et les morceaux.</div><a href="#parcours" class="btn">Voir le parcours</a>') +
         '</div></div>' +
-        '<div class="tip" style="color:var(--text)">' + M.svg(p.mascot) + '<div><div class="label muted" style="font-size:12px">Astuce de ' + esc(M.list[p.mascot].name) + '</div><div style="font-size:14px;line-height:1.35">' + tip + '</div></div></div>' +
-      '</div><div class="stack">' +
+        (window.Tiers ? window.Tiers.homeBar(p) : '') +
         (window.Avent ? window.Avent.homeCard() : '') +
         (window.Daily ? window.Daily.card() : '') +
+      '</div><div class="stack">' +
+        shortcuts(p, [
+          ['#morceaux', 'Morceaux', openSongs(p) + ' ouverts', 'songs'],
+          ['#exo-libre', 'Entraînement', 'Adapté à vos notes · 3 min', 'keys'],
+          ['#trophees', 'Trophées', (window.Trophies ? window.Trophies.count(p) + ' / ' + window.Trophies.TROPHIES.length : ''), 'cup'],
+          ['#boutique', 'Boutique', (p.coins || 0) + ' pièces', 'coin'],
+          ['#parent', 'Espace parent', parentLine(), 'gift']
+        ]) +
         (window.Coach ? window.Coach.weekCard() : '') +
         (window.Backup ? window.Backup.card() : '') +
-        (window.Parent ? window.Parent.homeCard() : '') +
-        '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement adapté</span><span class="help">Avec vos notes (' + notes.join(', ') + '). Plus vous réussissez, plus il se corse.</span></a>' +
-        rewardTiles(p) +
-        '<div class="between"><div class="h2" style="font-size:18px">Vos morceaux</div><a href="#morceaux" class="accent-text" style="font-size:13px;text-decoration:none">Tout voir</a></div>' +
-        '<div class="path">' + songs.slice(0, 4).map((s) => { const b = (p.songs || {})[s.id]; return '<a class="path-item" href="#jeu-' + s.id + '"><span class="path-num' + (b && b.stars ? ' ok' : '') + '">' + (b ? b.stars + '★' : '♪') + '</span><span class="path-txt"><span class="label">' + esc(s.title) + '</span><span class="help">Niveau ' + s.level + ' · ' + esc(s.by) + '</span></span></a>'; }).join('') +
-        (songs.length ? '' : '<div class="path-item"><span class="help">Vos premiers morceaux se débloquent dans le parcours.</span></div>') + '</div>' +
+        '<div class="tip" style="color:var(--text)">' + M.svg(p.mascot) + '<div><div class="label muted" style="font-size:12px">Astuce de ' + esc(M.list[p.mascot].name) + '</div><div style="font-size:14px;line-height:1.35">' + tip + '</div></div></div>' +
       '</div></div>');
+    if (window.Tiers) window.Tiers.record(p);
   }
 
-  function rewardTiles(p) {
-    const T = window.Trophies; if (!T) return '';
-    const n = T.count(p), last = T.TROPHIES.filter((t) => (p.trophies || {})[t.id]).sort((a, b) => p.trophies[b.id] - p.trophies[a.id])[0];
-    return '<div class="reward-tiles"><a class="drill reward" href="#trophees"><span class="rt-badge">' + (last ? T.badge(last.shape, last.tier, last.glyph, last.ribbon) : T.badge('cup', 'bronze', '?')) + '</span><span><span class="label">' + (isKid() ? 'Mes trophées' : 'Trophées') + '</span><span class="help">' + n + ' / ' + T.TROPHIES.length + '</span></span></a>' +
-      '<a class="drill reward" href="#boutique"><span class="rt-badge rt-shop"><span class="coin"></span></span><span><span class="label">Boutique</span><span class="help">' + (p.coins || 0) + ' pièces</span></span></a></div>';
+  /* grille de raccourcis de l'accueil */
+  const SC_ICO = {
+    songs: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    keys: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8"/>',
+    cup: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+    coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',
+    gift: '<path d="M4 11h16v9H4z"/><path d="M3 7h18v4H3zM12 7v13"/><path d="M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',
+    read: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>'
+  };
+  function shortcuts(p, list) {
+    return '<nav class="shortcuts" aria-label="Raccourcis">' + list.map((x) => '<a class="sc-tile" href="' + x[0] + '"><span class="sc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SC_ICO[x[3]] + '</svg></span><span class="label">' + x[1] + '</span><span class="help">' + x[2] + '</span></a>').join('') + '</nav>';
   }
+  const openSongs = (p) => window.Music.SONGS.filter((s) => !s.perso && (!window.Avent || window.Avent.visible(s)) && (!window.Tiers || window.Tiers.songOpen(p, s))).length;
+  function parentLine() {
+    const kid = DB.profiles.find((x) => x.mode === 'enfant');
+    if (!kid || !window.Parent || !window.Parent.week) return 'Cadeaux et temps de pratique';
+    const m = window.Parent.week(kid).reduce((a, x) => a + x.min, 0);
+    return esc(kid.name) + ' : ' + m + ' min cette semaine';
+  }
+
   function KidHome(p, status) {
     const PA = window.Path, MU = window.Music, cur = PA.current(p), w = cur ? cur.world : PA.WORLDS.filter((x) => !x.soon).pop();
     const dad = DB.profiles.find((x) => x.mode === 'adulte' && x.id !== p.id);
@@ -214,20 +230,25 @@
         '<div class="between"><div class="h2">Ta tournée</div><a href="#parcours" class="muted" style="font-size:12px">Monde ' + w.n + ' · ' + esc(w.kid) + '</a></div>' +
         '<div class="tour"><div class="tour-line" aria-hidden="true"></div>' +
         strip.map((s) => { const done = PA.isDone(p, s), here = s === cur; return '<a href="' + (done || here ? PA.href(s) : '#parcours') + '" class="tour-step' + (here ? ' here' : done ? ' done' : '') + '"><span class="tour-dot">' + (done ? '✓' : here ? PA.TICON[s.type] : s.n) + '</span><span class="tour-lab">' + PA.TLABEL[s.type] + '</span></a>'; }).join('') + '</div>' +
+        (window.Tiers ? window.Tiers.homeBar(p) : '') +
       '</div><div class="stack">' +
         (window.Avent ? window.Avent.homeCard() : '') +
         (window.Daily ? window.Daily.card() : '') +
-        (window.Coach ? window.Coach.weekCard() : '') +
-        (window.Backup ? window.Backup.card() : '') +
+        shortcuts(p, [
+          ['#morceaux', 'Morceaux', openSongs(p) + ' à jouer', 'songs'],
+          ['#exo-libre', 'Entraînement', 'Express · 3 min', 'keys'],
+          ['#trophees', 'Trophées', (window.Trophies ? window.Trophies.count(p) + ' / ' + window.Trophies.TROPHIES.length : ''), 'cup'],
+          ['#boutique', 'Boutique', (p.coins || 0) + ' pièces', 'coin'],
+          ['#quiz-lecture-sol', 'Lis les notes', 'Sans piano', 'read']
+        ]) +
         (window.Parent ? window.Parent.homeCard() : '') +
-        '<a class="drill drill-main" href="#exo-libre"><span class="eyebrow">Au clavier · 3 min</span><span class="label">Entraînement express</span><span class="help">Avec tes notes. Plus tu réussis, plus ça monte de niveau !</span></a>' +
+        (window.Coach ? window.Coach.weekCard() : '') +
         (today && !window.Daily ? '<a class="card line kid-row" href="#jeu-' + today.id + '"><span class="eyebrow">Défi du jour</span><span class="label">' + esc(today.title) + '</span><span class="help">' + (mine[today.id] ? 'Ton record : ' + mine[today.id].stars + ' étoile' + (mine[today.id].stars > 1 ? 's' : '') : 'Pas encore joué') + '</span></a>' : '') +
         (dad ? '<div class="card line" style="flex-direction:row;align-items:center"><div class="row" style="gap:4px"><span class="icon-btn" style="background:var(--alt);font-weight:700">' + esc(p.name[0]) + '</span><span style="font-family:var(--font-display);color:var(--accent);font-size:18px">VS</span><span class="icon-btn" style="font-weight:700">' + esc(dad.name[0]) + '</span></div>' +
           '<div style="flex:1"><div class="label">Défi contre ' + esc(dad.name) + '</div><div class="help">' + (dad.path ? 'Il a validé ' + Object.keys(dad.path).length + ' étape' + (Object.keys(dad.path).length > 1 ? 's' : '') + ', et toi ' + Object.keys(p.path || {}).length + '.' : 'Il n\'a pas encore commencé !') + '</div></div></div>' : '') +
-        rewardTiles(p) +
-        '<a class="drill" href="#quiz-lecture-sol"><span class="label">Révise sans piano</span><span class="help">Lis les notes · 10 questions</span></a>' +
         '<div class="row">' + status + '</div>' +
       '</div></div>');
+    if (window.Tiers) window.Tiers.record(p);
   }
 
   /* ---------- Verrou parent (en mode Enfant) ---------- */
