@@ -23,7 +23,7 @@
       }
       /* un passage à revoir remplace l'échauffement */
       const RV = window.Review, dp = RV ? RV.due(p)[0] : null;
-      p.daily = { date: today(), review: review.id, course: course ? course.id : null, passage: dp ? { s: dp.s, from: dp.from, to: dp.to } : null, coach: !dp && window.Coach ? window.Coach.dailyPick(p) : null, done: {}, started: false };
+      p.daily = { date: today(), review: review.id, course: course ? course.id : null, passage: dp ? { s: dp.s, from: dp.from, to: dp.to } : null, coach: !dp && window.Coach ? window.Coach.dailyPick(p) : null, qrev: window.Lexique ? window.Lexique.due(p).length >= 3 : false, done: {}, started: false };
       A.save();
     }
     const D = p.daily, cur = PA.current(p);
@@ -41,6 +41,7 @@
     const odd = +String(D.date).split('-').pop() % 2 === 1;
     if (cs && C && (!rv || !odd || D.done.course)) { const nx = C.nextStep(p, cs) || C.plan(cs)[C.plan(cs).length - 1]; items.push({ id: 'course', title: cs.title, help: T('Ton cours · ', 'Cours · ') + nx.title, href: C.hrefOf(cs, nx), min: 3 }); }
     else if (rv) items.push({ id: 'review', title: rv.title, help: T('Révision : bats ton record !', 'Morceau à réviser'), href: '#jeu-' + rv.id, min: 2 });
+    if (D.qrev) items.push({ id: 'qrev', title: T('Révise ton solfège', 'Révision de solfège'), help: T('Les questions que tu avais ratées', 'Les questions ratées des quiz'), href: '#quiz-revision', min: 2 });
     items.forEach((it) => { it.done = !!D.done[it.id]; });
     return { items, done: items.filter((x) => x.done).length, total: items.length, complete: items.every((x) => x.done), started: D.started };
   }
@@ -59,7 +60,8 @@
       if (hit) changed = tick('coach') || changed;
     }
     if (kind === 'step') changed = tick('step') || changed;
-    if (kind === 'quiz' && !window.Path.current(p)) changed = tick('step') || changed;
+    if (kind === 'quiz' && detail && detail.id === 'revision') changed = tick('qrev') || changed;
+    else if (kind === 'quiz' && !window.Path.current(p)) changed = tick('step') || changed;
     if (kind === 'course' && detail && detail.song === D.course) changed = tick('course') || changed;
     if (kind === 'song' && detail && detail.song === D.review) changed = tick('review') || changed;
     if (kind === 'song' && detail && /^lv\d/.test(detail.song)) changed = tick('lecture') || changed;

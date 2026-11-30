@@ -12,10 +12,10 @@
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Clavier avec les touches repérées">';
     wh.forEach((m, i) => {
       const on = mark.includes(m);
-      s += '<rect x="' + (i * kw + 1) + '" y="0" width="' + (kw - 2) + '" height="' + H + '" rx="4" fill="' + (on ? 'var(--accent)' : '#FFFFFF') + '" stroke="#C9C2B8"/>';
+      s += '<rect data-m="' + m + '" x="' + (i * kw + 1) + '" y="0" width="' + (kw - 2) + '" height="' + H + '" rx="4" fill="' + (on ? 'var(--accent)' : '#FFFFFF') + '" stroke="#C9C2B8"/>';
       if (m % 12 === 0) s += '<text x="' + (i * kw + kw / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" font-weight="600" fill="' + (on ? 'var(--on-accent)' : '#8A8580') + '">' + E.name(m) + '</text>';
     });
-    for (let m = from; m <= to; m++) if (E.isBlack(m)) { const i = wh.indexOf(m - 1); s += '<rect x="' + ((i + 1) * kw - 9) + '" y="0" width="18" height="66" rx="3" fill="' + (mark.includes(m) ? 'var(--accent)' : '#1C1B1F') + '"/>'; }
+    for (let m = from; m <= to; m++) if (E.isBlack(m)) { const i = wh.indexOf(m - 1); s += '<rect data-m="' + m + '" x="' + ((i + 1) * kw - 9) + '" y="0" width="18" height="66" rx="3" fill="' + (mark.includes(m) ? 'var(--accent)' : '#1C1B1F') + '"/>'; }
     return s + '</svg>';
   }
   function handSvg() {
@@ -172,28 +172,97 @@
     } }
   };
 
+  /* ---------- Son des figures : toucher une note, écouter un exemple ---------- */
+  function click(strong, at) {
+    const c = E.audio(); if (!c) return;
+    const t = at || c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = strong ? 1600 : 1100; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(strong ? 0.12 : 0.07, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.06);
+  }
+  let seqTimers = [];
+  function stopSeq() { seqTimers.forEach(clearTimeout); seqTimers = []; document.querySelectorAll('.lx-play.on').forEach((b) => b.classList.remove('on')); }
+  function note(m, ms) { E.audio(); E.sound.play(m, 88); seqTimers.push(setTimeout(() => E.sound.stop(m), Math.max(160, ms - 40))); }
+  /* joue une suite de notes {m, d} ; d en temps, avec décompte de 4 clics si c'est un exemple de rythme */
+  function playSeq(notes, rhythm, btn, svg) {
+    stopSeq(); E.audio();
+    const beat = 60000 / (rhythm ? 76 : 92), heads = svg ? svg.querySelectorAll('ellipse') : [];
+    let t = 0;
+    if (rhythm) { for (let k = 0; k < 4; k++) { const kk = k; seqTimers.push(setTimeout(() => click(kk === 0), t)); t += beat; } }
+    if (btn) btn.classList.add('on');
+    notes.forEach((n, i) => {
+      const at = t, d = (n.d || 1) * beat;
+      seqTimers.push(setTimeout(() => { note(n.m, d); if (heads[i]) { heads[i].classList.add('lx-lit'); setTimeout(() => heads[i] && heads[i].classList.remove('lx-lit'), Math.min(d, 600)); } }, at));
+      t += d;
+    });
+    seqTimers.push(setTimeout(() => { if (btn) btn.classList.remove('on'); }, t));
+  }
+  const PLAY_ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
   /* ---------- Écran : leçon ---------- */
   function Lesson(id) {
     const L = lesson(id); if (!L) { A.go('parcours'); return; }
-    const p = A.prof(), done = (p.lessons || {})[id];
-    const i = LESSONS.indexOf(L);
-    const blocks = L.body.map((b) => {
+    const p = A.prof(), done = (p.lessons || {})[id], kid = A.isKid();
+    const figs = [];
+    const fig = (inner, cap, notes, cls) => {
+      let btn = '';
+      if (notes) {
+        const k = figs.length, rhythm = notes.length > 1 && (notes.some((n) => (n.d || 1) !== (notes[0].d || 1)) || notes.every((n) => n.m === notes[0].m));
+        figs.push({ notes: notes.map((n) => ({ m: n.m, d: n.d || 1 })), rhythm });
+        btn = '<button class="btn small ghost lx-play" data-fig="' + k + '"' + (rhythm ? ' data-count="4"' : '') + ' aria-label="' + (rhythm ? 'Écouter le rythme, après un décompte de 4 temps' : 'Écouter l\'exemple') + '">' + PLAY_ICO + (rhythm ? ' Écouter le rythme' : ' Écouter') + '</button>';
+      }
+      return '<figure class="lesson-fig"' + (notes ? ' data-fig="' + (figs.length - 1) + '"' : '') + '><div class="' + cls + '">' + inner + '</div><figcaption>' + cap + '</figcaption>' + btn + '</figure>';
+    };
+    const toNotes = (arr) => arr.map((x) => (typeof x === 'string' ? { m: N(x), d: 1 } : x));
+    const blockHtml = (b) => {
       if (b.p) return '<p class="lesson-p">' + b.p + '</p>';
       if (b.hand) return '<figure class="lesson-fig"><div class="hand-box">' + handSvg() + '</div><figcaption>' + b.cap + '</figcaption></figure>';
-      if (b.keys) return '<figure class="lesson-fig"><div class="kbd-mini">' + miniKeys(b.keys, b.from, b.to) + '</div><figcaption>' + b.cap + '</figcaption></figure>';
-      if (b.staff) return '<figure class="lesson-fig"><div class="staff-box">' + st(b.staff, 'sol') + '</div><figcaption>' + b.cap + '</figcaption></figure>';
-      if (b.staffFa) return '<figure class="lesson-fig"><div class="staff-box">' + st(b.staffFa, 'fa') + '</div><figcaption>' + b.cap + '</figcaption></figure>';
-      if (b.grand) return '<figure class="lesson-fig"><div class="staff-box grand-box">' + MU.staff({ notes: b.grand, grand: true, width: 340, height: 190, gap: 9, top: 26, sep: 34 }) + '</div><figcaption>' + b.cap + '</figcaption></figure>';
+      if (b.keys) return '<figure class="lesson-fig"><div class="kbd-mini" title="Touche une touche pour l\'entendre">' + miniKeys(b.keys, b.from, b.to) + '</div><figcaption>' + b.cap + '</figcaption></figure>';
+      if (b.staff) return fig(st(b.staff, 'sol'), b.cap, toNotes(b.staff), 'staff-box');
+      if (b.staffFa) return fig(st(b.staffFa, 'fa'), b.cap, toNotes(b.staffFa), 'staff-box');
+      if (b.grand) return fig(MU.staff({ notes: b.grand, grand: true, width: 340, height: 190, gap: 9, top: 26, sep: 34 }), b.cap, toNotes(b.grand).slice().sort((a, c) => (a.t || 0) - (c.t || 0)), 'staff-box grand-box');
       return '';
-    }).join('');
+    };
     const PA = window.Path, step = PA ? PA.stepFor(p, 'lire', id) : null, now = step && !PA.isDone(p, step);
     const ctx = step ? 'Monde ' + step.world.n + ' · étape ' + step.n + ' sur ' + step.world.steps.length + ' · ' + L.min + ' min' : 'Leçon · ' + L.min + ' min';
+    const endHtml = '<div class="lesson-end"><div class="tip" style="color:var(--text)">' + M.svg(p.mascot, 'happy') + '<div><div class="label">' + (now ? 'C\'est lu ?' : 'Prêt pour le quiz ?') + '</div><div class="help">' + (now ? 'Passe à l\'étape suivante du parcours.' : L.quiz.length + ' questions' + (done ? ' · dernier score ' + done.score + '/' + done.total : '')) + '</div></div></div>' +
+      (now ? '<button class="btn" id="lread">J\'ai lu, étape suivante ' + A.ICON.play + '</button>' : '<a class="btn" href="#quiz-' + L.id + '">Faire le quiz</a>') + '</div>';
+    let body;
+    if (kid) {
+      /* enfant : une idée par carte (un texte et la figure qui le suit) */
+      const slides = []; let cur = null;
+      L.body.forEach((b) => { if (b.p || !cur) { cur = []; slides.push(cur); } cur.push(b); });
+      body = '<div class="lx-deck" aria-roledescription="carrousel">' + slides.map((sl, k) => '<section class="lx-slide"' + (k ? ' hidden' : '') + ' aria-label="Carte ' + (k + 1) + ' sur ' + slides.length + '">' +
+          (k === 0 ? '' : '') + '<div class="lx-bubble"><span class="lx-face" style="color:var(--text)">' + M.svg(p.mascot, k === slides.length - 1 ? 'happy' : 'idle') + '</span><div class="lx-say">' + sl.filter((b) => b.p).map(blockHtml).join('') + '</div></div>' +
+          sl.filter((b) => !b.p).map(blockHtml).join('') + (k === slides.length - 1 ? endHtml : '') + '</section>').join('') + '</div>' +
+        '<div class="lx-nav"><button class="btn ghost small" id="lxprev" aria-label="Carte précédente">‹ Avant</button><div class="lx-dots" aria-hidden="true">' + slides.map((_, k) => '<i' + (k ? '' : ' class="on"') + '></i>').join('') + '</div><button class="btn small" id="lxnext">Suivant ›</button></div>';
+    } else body = L.body.map(blockHtml).join('') + endHtml;
     A.shell('parcours', A.header() +
-      '<div class="row"><a href="#parcours" class="icon-btn" aria-label="Retour au parcours">' + A.ICON.back + '</a><span class="eyebrow">' + ctx + '</span></div>' +
-      '<article class="lesson"><h1 class="h1">' + A.esc(L.title) + '</h1>' +
-      (A.canSay ? '<div class="say-row">' + A.sayBtn(L.title + '. ' + L.body.filter((b) => b.p).map((b) => b.p).join(' '), 'Écouter la leçon') + '</div>' : '') + blocks +
-      '<div class="lesson-end"><div class="tip" style="color:var(--text)">' + M.svg(p.mascot, 'happy') + '<div><div class="label">' + (now ? 'C\'est lu ?' : 'Prêt pour le quiz ?') + '</div><div class="help">' + (now ? 'Passe à l\'étape suivante du parcours.' : L.quiz.length + ' questions' + (done ? ' · dernier score ' + done.score + '/' + done.total : '')) + '</div></div></div>' +
-      (now ? '<button class="btn" id="lread">J\'ai lu, étape suivante ' + A.ICON.play + '</button>' : '<a class="btn" href="#quiz-' + L.id + '">Faire le quiz</a>') + '</div></article>');
+      '<div class="row"><a href="#parcours" class="icon-btn" aria-label="Retour au parcours">' + A.ICON.back + '</a><span class="eyebrow" style="flex:1">' + ctx + '</span><a class="chip" href="#lexique" style="text-decoration:none;color:var(--text)">Lexique</a></div>' +
+      '<article class="lesson' + (kid ? ' lx-kid' : '') + '"><h1 class="h1">' + A.esc(L.title) + '</h1>' +
+      (A.canSay ? '<div class="say-row">' + A.sayBtn(L.title + '. ' + L.body.filter((b) => b.p).map((b) => b.p).join(' '), 'Écouter la leçon') + '</div>' : '') + body + '</article>');
+    const art = document.querySelector('.lesson');
+    if (window.Lexique) window.Lexique.link(art);
+    /* sons : boutons Écouter, notes des portées, touches des claviers miniatures */
+    art.querySelectorAll('.lx-play').forEach((b) => b.onclick = () => { if (b.classList.contains('on')) { stopSeq(); return; } const f = figs[+b.dataset.fig]; playSeq(f.notes, f.rhythm, b, b.closest('figure').querySelector('svg')); });
+    art.querySelectorAll('figure[data-fig] .staff-box svg').forEach((svg) => svg.addEventListener('click', (e) => {
+      const f = figs[+svg.closest('figure').dataset.fig], heads = [...svg.querySelectorAll('ellipse')]; if (!heads.length) return;
+      let best = 0, bd = 1e9; heads.forEach((h, i) => { const r = h.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - e.clientX); if (d < bd) { bd = d; best = i; } });
+      if (bd > 60 || !f.notes[best]) return;
+      stopSeq(); note(f.notes[best].m, 700); heads[best].classList.add('lx-lit'); setTimeout(() => heads[best].classList.remove('lx-lit'), 500);
+    }));
+    art.querySelectorAll('.kbd-mini').forEach((k) => k.addEventListener('click', (e) => { const r = e.target.closest('[data-m]'); if (r) { stopSeq(); note(+r.dataset.m, 600); r.classList.add('lx-lit'); setTimeout(() => r.classList.remove('lx-lit'), 350); } }));
+    A.onLeave(stopSeq);
+    /* cartes de l'enfant : boutons et glissement du doigt */
+    if (kid) {
+      const sl = [...art.querySelectorAll('.lx-slide')], dots = [...art.querySelectorAll('.lx-dots i')], prev = document.getElementById('lxprev'), next = document.getElementById('lxnext');
+      let at = 0;
+      const show = (k) => { at = Math.max(0, Math.min(sl.length - 1, k)); sl.forEach((s, i) => { s.hidden = i !== at; }); dots.forEach((d, i) => d.classList.toggle('on', i === at)); prev.disabled = at === 0; next.hidden = at === sl.length - 1; stopSeq(); window.scrollTo({ top: 0 }); };
+      prev.onclick = () => show(at - 1); next.onclick = () => show(at + 1);
+      const deck = art.querySelector('.lx-deck'); let x0 = null, y0 = 0;
+      deck.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+      deck.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) show(at + (dx < 0 ? 1 : -1)); });
+      show(0);
+    }
     const rb = document.getElementById('lread');
     if (rb) rb.onclick = () => { const res = PA.report('lire', id, {}); location.hash = res && res.next ? PA.href(res.next) : '#parcours'; };
     if (A.sayAuto()) setTimeout(() => A.say(L.title + '. ' + L.body.filter((b) => b.p).map((b) => b.p).join(' ')), 400);
@@ -201,11 +270,25 @@
 
   /* ---------- Écran : quiz ---------- */
   function Quiz(id) {
-    const L = lesson(id), D = DRILLS[id];
-    if (!L && !D) { A.go('parcours'); return; }
+    const LX = window.Lexique, rev = id === 'revision';
+    const L = rev ? null : lesson(id), D = rev ? null : DRILLS[id];
+    if (!L && !D && !rev) { A.go('parcours'); return; }
     const p = A.prof(), kid = A.isKid();
-    const qs = (L ? L.quiz : D.make()).map((q) => { const good = q.o[0]; return Object.assign({}, q, { opts: shuffle(q.o), good }); });
-    const title = L ? 'Quiz · ' + L.title : D.title;
+    const src = rev ? LX.due(p).slice(0, 8).map((k) => LX.question(k)).filter(Boolean) : L ? L.quiz.map((q, k) => Object.assign({}, q, { key: L.id + ':' + k })) : D.make();
+    if (rev && !src.length) { A.toast(kid ? 'Rien à réviser aujourd\'hui, bravo !' : 'Aucune question à réviser aujourd\'hui.'); A.go('parcours'); return; }
+    const qs = src.map((q) => { const good = q.o[0]; return Object.assign({}, q, { opts: shuffle(q.o), good }); });
+    const title = rev ? (kid ? 'Révise ton solfège' : 'Révision de solfège') : L ? 'Quiz · ' + L.title : D.title;
+    /* « Essaie au clavier » : avec le câble MIDI ou le micro, on peut répondre en jouant la note */
+    const canPlay = ['midi', 'micro'].includes(A.DB.input.source);
+    if (canPlay) { A.startInput(); A.onLeave(() => { offIn(); A.stopInput(); }); }
+    const offIn = canPlay ? E.on((ev) => {
+      if (ev.type !== 'on' || answered || !box.isConnected) return;
+      const q = qs[i], one = (q.staff && q.staff.length === 1 && q.staff[0]) || (q.staffFa && q.staffFa.length === 1 && q.staffFa[0]);
+      if (!one) return;
+      const target = N(one);
+      if (ev.midi % 12 === target % 12) answer(q.opts.indexOf(q.good));
+      else { const nm = MU.natName(ev.midi); const k = q.opts.indexOf(nm); answer(k >= 0 ? k : -1, nm); }
+    }) : () => {};
     let i = 0, score = 0, answered = false;
     A.shell('parcours', A.header() + '<div class="row"><a href="' + (L ? '#cours-' + L.id : '#parcours') + '" class="icon-btn" aria-label="Retour">' + A.ICON.back + '</a><span class="eyebrow">' + A.esc(title) + '</span></div><div id="qz" class="quiz"></div>');
     const box = document.getElementById('qz');
@@ -220,20 +303,24 @@
       box.innerHTML = '<div class="between"><span class="eyebrow">Question ' + (i + 1) + ' sur ' + qs.length + '</span><div class="pips">' + qs.map((_, k) => '<i class="' + (k < i ? 'ok' : '') + '"></i>').join('') + '</div></div>' +
         '<div class="card q-card"><div class="say-row"><div class="h2 q-title" style="flex:1">' + A.esc(q.q) + '</div>' + A.sayBtn(q.q + ' ' + q.opts.join(' ? ') + ' ?', '') + '</div>' + visual(q) +
         '<div class="q-opts">' + q.opts.map((o, k) => '<button class="q-opt" data-k="' + k + '">' + A.esc(o) + '</button>').join('') + '</div>' +
+        (canPlay && ((q.staff && q.staff.length === 1) || (q.staffFa && q.staffFa.length === 1)) ? '<div class="q-play" role="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8"/></svg>' + (kid ? 'Ou joue-la sur ton piano !' : 'Ou jouez-la sur le piano') + '</div>' : '') +
+        (rev && q.from ? '<div class="help q-from">' + (kid ? 'De la leçon : ' : 'Leçon : ') + A.esc(q.from) + '</div>' : '') +
         '<div class="q-why" id="qwhy" hidden></div></div>';
-      box.querySelectorAll('.q-opt').forEach((b) => b.onclick = () => answer(b));
+      box.querySelectorAll('.q-opt').forEach((b) => b.onclick = () => answer(+b.dataset.k));
       if (A.sayAuto()) A.say(q.q + ' ' + q.opts.join(' ? ') + ' ?');
     }
-    function answer(b) {
+    function answer(k, played) {
       if (answered) return; answered = true;
-      const q = qs[i], ok = q.opts[+b.dataset.k] === q.good;
+      const q = qs[i], ok = k >= 0 && q.opts[k] === q.good, b = box.querySelector('.q-opt[data-k="' + k + '"]');
       if (ok) score++;
+      /* révision espacée : une question ratée revient plus tard ; réussie en révision, elle s'espace */
+      if (q.key && LX) { if (!ok) LX.miss(p, q.key); else if ((p.qrev || {})[q.key]) LX.hit(p, q.key); }
       box.querySelectorAll('.q-opt').forEach((x) => { x.disabled = true; if (q.opts[+x.dataset.k] === q.good) x.classList.add('good'); });
       if (A.sayAuto()) A.say((ok ? (kid ? 'Bien joué !' : 'Exact.') : 'Pas tout à fait : c\'est ' + q.good + '.') + ' ' + (q.why || ''));
-      if (!ok) b.classList.add('bad');
+      if (!ok && b) b.classList.add('bad');
       E.sound.blip(ok);
       const why = document.getElementById('qwhy'); why.hidden = false;
-      why.innerHTML = '<div class="row" style="align-items:flex-start"><div class="q-mascot" style="color:var(--text)">' + M.svg(p.mascot, ok ? 'happy' : 'oops') + '</div><div><div class="label">' + (ok ? (kid ? 'Bien joué !' : 'Exact.') : 'Pas tout à fait : c\'est « ' + A.esc(q.good) + ' ».') + '</div>' + (q.why ? '<div class="help">' + A.esc(q.why) + '</div>' : '') + '</div></div>' +
+      why.innerHTML = '<div class="row" style="align-items:flex-start"><div class="q-mascot" style="color:var(--text)">' + M.svg(p.mascot, ok ? 'happy' : 'oops') + '</div><div><div class="label">' + (ok ? (kid ? 'Bien joué !' : 'Exact.') : (played ? (kid ? 'Tu as joué ' : 'Vous avez joué ') + A.esc(played) + '. ' : '') + 'Pas tout à fait : c\'est « ' + A.esc(q.good) + ' ».') + '</div>' + (q.why ? '<div class="help">' + A.esc(q.why) + '</div>' : '') + '</div></div>' +
         '<button class="btn" id="qnext" style="margin-top:12px">' + (i + 1 < qs.length ? 'Question suivante' : 'Voir mon score') + '</button>';
       document.getElementById('qnext').onclick = () => { i++; if (i < qs.length) show(); else end(); };
       document.getElementById('qnext').focus();
@@ -242,12 +329,12 @@
       const total = qs.length;
       p.lessons = p.lessons || {};
       const prev = p.lessons[id];
-      if (!prev || score >= prev.score) p.lessons[id] = { score, total };
+      if (!rev && (!prev || score >= prev.score)) p.lessons[id] = { score, total };
       let coins = score * 2; A.addCoins(p, coins);
       A.save();
       const great = score >= total * 0.75;
       const next = L ? LESSONS[LESSONS.indexOf(L) + 1] : null;
-      const res = window.Path ? window.Path.report('quiz', id, { score, total }) : null;
+      const res = window.Path && !rev ? window.Path.report('quiz', id, { score, total }) : null;
       window.dispatchEvent(new CustomEvent('octave:done', { detail: { kind: 'quiz', id, score, total } }));
       box.innerHTML = '<div class="card q-card" style="align-items:center;text-align:center"><div class="q-res-mascot" style="color:var(--text)">' + M.svg(p.mascot, great ? 'happy' : 'idle') + '</div>' +
         '<div class="h1" style="font-size:48px">' + score + '/' + total + '</div><div class="help">' + (great ? (kid ? 'Champion !' : 'Très bien, c\'est acquis.') : 'Relis la leçon et réessaie : ça viendra vite.') + (coins ? ' +' + coins + ' pièces' : '') + '</div>' +
@@ -255,6 +342,7 @@
         (res ? '' : next ? '<a class="btn" href="#cours-' + next.id + '">Leçon suivante</a>' : '<a class="btn" href="#parcours">Parcours</a>') + '</div>' + (res ? '<div class="q-next">' + window.Path.resultHtml(res) + '</div>' : '') + '</div>';
       document.getElementById('qagain').onclick = () => A.route();
     }
+    window.Learn.answerGood = () => { if (!answered) answer(qs[i].opts.indexOf(qs[i].good)); };
     show();
   }
 
