@@ -26,15 +26,16 @@ export function render(root, ctx, id) {
 
   const offer = !ok && fails >= 2
     ? '<div class="offer"><span class="display">On réessaie plus doucement ?</span><p class="muted">La voix te dira chaque note avant de la jouer.</p>' +
-      '<button class="btn" id="doux">Oui, plus doucement</button><button class="btn quiet" id="same">Rejouer pareil</button></div>'
+      '<button class="btn" id="doux">Oui, plus doucement</button><button class="btn quiet" id="same">Rejouer pareil</button>' +
+      '<a class="link" href="#accueil" style="text-align:center">Plus tard</a></div>'
     : '';
   const actions = offer ? '' : '<div class="actions"><a class="btn" href="#accueil">Continuer</a><button class="link" id="again">Rejouer</button></div>';
 
-  h(root, '<main class="page result">' +
+  h(root, '<main class="page result"><div class="res-body">' +
     '<div class="big-stars" role="img" aria-label="' + last.stars + ' étoile' + (last.stars > 1 ? 's' : '') + ' sur 3">' + starsHtml + '</div>' +
     '<h1 class="display">' + title + '</h1>' +
-    '<p>' + last.firstTry + ' notes justes sur ' + last.total + ' du premier coup</p>' +
-    '<p class="muted">' + esc(hint) + '</p>' + offer + actions + '</main>');
+    '<p class="score"><b>' + last.firstTry + '</b> notes justes sur ' + last.total + ' du premier coup</p>' +
+    '<p class="muted">' + esc(hint) + '</p>' + offer + '</div>' + actions + '</main>');
 
   ctx.say(title + '. ' + (ok ? '' : 'Tu peux réessayer.'));
   const replay = (soft) => { sessionStorage.setItem('octave2.doux', soft ? '1' : '0'); ctx.go('#lecon-' + id); };

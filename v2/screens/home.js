@@ -27,7 +27,7 @@ export function render(root, ctx) {
     '<div class="top"><div class="hello"><span class="avatar">' + esc(p.name[0].toUpperCase()) + '</span><b>' + greeting() + ' ' + esc(p.name) + '</b></div></div>' +
     (ctx.store.notice === 'corrupt' ? '<div class="banner" role="status"><span>Ta sauvegarde était abîmée, une copie a été gardée.</span><button aria-label="Fermer" id="nb">×</button></div>' : '') +
     '<section class="chapter"><h2>Chapitre ' + ch.n + ', ' + ch.title.toLowerCase() + '</h2>' +
-      '<p class="muted">Leçon ' + Math.min(doneCount + 1, ch.size) + ' sur ' + ch.size + '</p>' +
+      '<p class="muted">' + (doneCount ? doneCount + ' leçon' + (doneCount > 1 ? 's' : '') + ' réussie' + (doneCount > 1 ? 's' : '') + ' sur ' + ch.size : 'Leçon 1 sur ' + ch.size) + '</p>' +
       '<div class="steps" aria-hidden="true">' + steps + '</div></section>' +
     '<article class="lesson-card">' +
       '<div class="kicker">Leçon ' + L.id.slice(1) + '</div>' +

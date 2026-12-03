@@ -65,6 +65,7 @@ export function render(root, ctx, id) {
   function listen(s) {
     listening = true;
     partsBar(s);
+    lights.show([]); kb.setFingers({});
     h(stage, '<div class="song-head"><span class="display">' + esc(s.song.title) + '</span><span>' + esc(s.song.by || '') + '</span></div>' +
       '<div class="listen"><p class="say">' + esc(s.song.say || 'Écoute d’abord.') + '</p><button class="link" id="skip">Passer l’écoute</button></div>');
     ctx.say(s.song.say || 'Écoute d’abord.');

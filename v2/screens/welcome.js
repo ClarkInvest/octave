@@ -3,7 +3,7 @@ import { h } from '../ui/dom.js';
 
 export function render(root, ctx) {
   h(root, '<main class="page welcome">' +
-    '<div class="mark"><span class="display">Octave</span><span class="mark-keys" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>' +
+    '<div class="mark"><span class="display">Octave</span><span class="mark-keys" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><b style="left:10.5px"></b><b style="left:26.5px"></b></span></div>' +
     '<h2 class="display">Qui va jouer ?</h2>' +
     '<div class="field"><label for="nm">Ton prénom</label><input id="nm" autocomplete="given-name" maxlength="20" enterkeyhint="done"></div>' +
     '<div class="kinds">' +
