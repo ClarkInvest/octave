@@ -20,7 +20,7 @@ Octave est une appli web progressive (PWA) d'apprentissage du piano, pour un usa
    - court document de design dans `docs/superpowers/specs/` ;
    - tests écrits d'abord ;
    - vérification réelle (tests + captures d'écran) avant d'annoncer un succès.
-3. **Ne jamais perdre une progression déjà faite** : profils, records, parcours, pièces, trophées. Toute évolution du format de sauvegarde passe par une migration.
+3. **Progressions.** Le 3 décembre 2026, Axel a accepté de perdre les sauvegardes de l'ancienne appli : la v2 démarre à neuf, sans reprendre les anciennes données. **Dans la v2**, on ne perd plus jamais une progression. Toute évolution du format de sauvegarde passe par une migration (`schema` + `migrate()` dans `v2/store.js`).
 4. **Droit d'auteur** : aucune mélodie protégée. Uniquement des créations originales (« Création Octave ») ou le domaine public.
 5. **Voix** : on garde la voix actuelle de lecture à voix haute.
 6. **Langue** : appli et échanges en français. Axel est toujours ouvert aux suggestions.
@@ -75,6 +75,37 @@ Le détail est dans `docs/superpowers/specs/`.
   - Réglage unique « Aides » (Toutes / Quelques-unes / Aucune).
   - « Plus de réglages » replié (version, métronome, accompagnement, Travailler).
 
+## Octave 2 (reconstruction en cours, depuis le 3 décembre 2026)
+- **Pourquoi.** L'évaluation (`docs/evaluation.md`) et la proposition (`docs/refonte.md`) ont conclu qu'il fallait reconstruire. Axel a choisi de **tout reconstruire à neuf**.
+- **Où.**
+  - La nouvelle appli est dans `v2/`, publiée sur https://clarkinvest.github.io/octave/v2/.
+  - L'ancienne appli reste à la racine, inchangée, jusqu'à ce qu'Axel juge la v2 meilleure.
+  - **Ne plus faire évoluer l'ancienne appli**, sauf un bug bloquant.
+- **Ce qui est repris.** `engine.js` et `music.js` (puis `simplify.js`), copiés tels quels. Les sons de `sounds/` et la voix fr-FR de Chrome sont aussi repris.
+- **Architecture.**
+  - Modules JavaScript natifs, sans compilation.
+  - Un fichier par rôle, 400 lignes au plus par fichier.
+  - Le contenu des leçons est écrit comme des données, dans `v2/lessons/`.
+- **Principes** (`refonte.md` § 2) :
+  - un seul bouton à l'accueil ;
+  - des leçons en trois temps (Découvrir, Essayer, Jouer) ;
+  - une seule échelle d'étoiles (finie, puis 80 %, puis 95 %) ;
+  - l'appli choisit les réglages, avec un seul bouton « Plus lent » ;
+  - tutoiement partout.
+- **Version.** Elle est écrite à un seul endroit, `v2/version.js`, lu par l'appli et par `v2/sw.js`. La règle des trois endroits ne concerne que l'ancienne appli.
+- **Tests.**
+  - `v2/tests.html`, à ouvrir dans le navigateur, sans rien installer.
+  - Parcours dans le navigateur en 412×915 et en tablette.
+  - Liste à cocher sur le vrai Casio.
+- **Plan.** `refonte.md` § 7, revu le 3 décembre 2026 :
+  1. socle et leçon 1 ;
+  2. chapitre 1 et écran de jeu ;
+  3. Morceaux ;
+  4. mode enfant et Famille ;
+  5. chapitres suivants ;
+  6. bascule à la racine.
+- **Specs.** Une par étape, dans `docs/superpowers/specs/2026-12-03-octave2-*`.
+
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.
-- Axel trouve encore les cours pas assez simples à suivre. Prochaine étape envisagée : évaluation complète et proposition de refonte (voir `docs/PROMPT-evaluation-refonte.md`).
+- Git n'est pas installé sur le PC Windows d'Axel. Pour publier, il faut soit installer Git, soit passer par son compte GitHub.
