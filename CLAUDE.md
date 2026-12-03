@@ -108,4 +108,6 @@ Le détail est dans `docs/superpowers/specs/`.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.
-- Git n'est pas installé sur le PC Windows d'Axel. Pour publier, il faut soit installer Git, soit passer par son compte GitHub.
+- **Git et publication.** Le dépôt est cloné dans `Desktop\Cowork IA\Octave`. Git vient de GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`) : on peut faire des commits en ligne de commande, mais pas de push, faute d'identifiants. Axel publie lui-même avec « Push origin » dans GitHub Desktop.
+- **Serveur local sans cache** pour développer la v2 : `python v2/qa/serve.py`, puis http://localhost:8770/v2/.
+- Le navigateur intégré de Claude refuse les service workers. Le mode hors ligne se vérifie donc sur le téléphone (voir `v2/qa/CASIO.md`).
