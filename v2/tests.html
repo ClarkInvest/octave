@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests Octave 2</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 24px; background: #1E1A2E; color: #F3EBDD; }
+  #sum { padding: 12px 16px; border-radius: 10px; font-weight: 600; }
+  #sum.ok { background: #2F7A55; } #sum.ko { background: #B8402A; }
+  ul { list-style: none; padding: 0; } li { padding: 3px 0; } li.ko { color: #FF9A9A; }
+</style>
+<script src="version.js"></script>
+<script src="engine.js"></script>
+<script src="music.js"></script>
+</head>
+<body>
+<div id="sum">Tests en cours…</div>
+<ul id="out"></ul>
+<script type="module">
+  import { run, failLoad } from './tests/harness.js';
+  const FILES = ['score', 'store', 'runner', 'input', 'voice', 'keyboard', 'lights', 'router', 'lesson-screen', 'sw'];
+  for (const f of FILES) {
+    try { await import('./tests/' + f + '.test.js'); } catch (e) { failLoad(f, e); }
+  }
+  const { pass, fail } = await run(document.getElementById('out'));
+  const sum = document.getElementById('sum');
+  sum.textContent = pass + ' réussis · ' + fail + ' échec' + (fail > 1 ? 's' : '');
+  sum.className = fail ? 'ko' : 'ok';
+  document.title = (fail ? 'KO ' + fail : 'OK ' + pass);
+</script>
+</body>
+</html>
