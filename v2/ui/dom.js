@@ -1,0 +1,41 @@
+/* Petits utilitaires d'affichage, et les icônes. */
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function h(root, html) { root.innerHTML = html; return root; }
+
+const svg = (d, extra = '') => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + extra + '>' + d + '</svg>';
+
+export const ICON = {
+  cours: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8"/>'),
+  morceaux: svg('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
+  famille: svg('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="10" r="2.3"/><path d="M3 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5M14 19c.4-2.3 1.6-3.6 3-3.6s2.6 1.3 3 3.6"/>'),
+  moi: svg('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 3.8-6 7-6s6 2 7 6"/>'),
+  play: svg('<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>'),
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  voiceOn: svg('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'),
+  voiceOff: svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>'),
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1L3.2 9.2l6.1-.8z"/></svg>'
+};
+
+export function greeting(d = new Date()) {
+  const h = d.getHours();
+  return h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour';
+}
+
+/** Petite fenêtre de confirmation qui monte du bas. Renvoie une promesse : true si confirmé. */
+export function confirmSheet({ title, text, yes, no }) {
+  return new Promise((resolve) => {
+    const el = document.createElement('div');
+    el.className = 'sheet';
+    el.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="sh-t"><h3 class="display" id="sh-t">' + esc(title) + '</h3>' +
+      (text ? '<p>' + esc(text) + '</p>' : '') +
+      '<button class="btn" data-a="yes">' + esc(yes) + '</button><button class="btn quiet" data-a="no">' + esc(no) + '</button></div>';
+    const done = (v) => { el.remove(); resolve(v); };
+    el.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a) done(a === 'yes'); else if (e.target === el) done(false);
+    });
+    document.body.appendChild(el);
+    el.querySelector('[data-a="no"]').focus();
+  });
+}

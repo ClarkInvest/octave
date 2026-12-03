@@ -1,0 +1,80 @@
+/* Démarrage d'Octave 2 : sauvegarde, entrée, voix, routeur par hash (#ecran-param). */
+import { createStore } from './store.js';
+import { initInput } from './input.js';
+import { createVoice } from './voice.js';
+import { ICON } from './ui/dom.js';
+import * as welcome from './screens/welcome.js';
+import * as home from './screens/home.js';
+import * as lesson from './screens/lesson.js';
+import * as result from './screens/result.js';
+import * as me from './screens/me.js';
+import * as soon from './screens/soon.js';
+
+export const ROUTES = { bienvenue: welcome, accueil: home, lecon: lesson, resultat: result, moi: me, morceaux: soon, famille: soon };
+export const TABS = [
+  { name: 'accueil', label: 'Cours', icon: 'cours' },
+  { name: 'morceaux', label: 'Morceaux', icon: 'morceaux' },
+  { name: 'famille', label: 'Famille', icon: 'famille' },
+  { name: 'moi', label: 'Moi', icon: 'moi' }
+];
+const FULLSCREEN = ['bienvenue', 'lecon', 'resultat'];
+
+export function parse(hash) {
+  const s = String(hash || '').replace(/^#/, '');
+  if (!s) return { name: 'accueil', arg: '' };
+  const i = s.indexOf('-');
+  return i < 0 ? { name: s, arg: '' } : { name: s.slice(0, i), arg: s.slice(i + 1) };
+}
+
+export function resolve(name, store) {
+  if (!store.current()) return 'bienvenue';
+  if (name === 'bienvenue' || !ROUTES[name]) return 'accueil';
+  return name;
+}
+
+function tabbar(active) {
+  return '<nav class="tabs" aria-label="Navigation">' + TABS.map((t) =>
+    '<a href="#' + t.name + '"' + (t.name === active ? ' aria-current="page"' : '') + '>' + ICON[t.icon] + '<span>' + t.label + '</span></a>').join('') + '</nav>';
+}
+
+export function start() {
+  window.OCTAVE_SOUNDS = '../sounds/';
+  const app = document.getElementById('app');
+  const store = createStore();
+  const voice = createVoice();
+  let cleanup = null, current = '';
+  const ctx = {
+    store, voice,
+    kid: () => store.current()?.kind === 'enfant',
+    say: (t) => voice.say(t, { kid: ctx.kid() }),
+    go: (hash) => { if (location.hash === hash) route(); else location.hash = hash; },
+    refresh: () => route()
+  };
+  ctx.input = initInput({ store, onChange: () => { if (current === 'accueil' || current === 'moi') route(); } });
+  if (store.data.input.mic) ctx.input.setMic(true).catch(() => {});
+
+  function route() {
+    if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+    const { name, arg } = parse(location.hash);
+    const target = resolve(name, store);
+    if (target !== name && !(name === 'accueil' && target === 'accueil')) { history.replaceState(null, '', '#' + target); }
+    current = target;
+    const p = store.current();
+    document.documentElement.dataset.kind = p?.kind || 'adulte';
+    voice.setEnabled(p ? p.voice !== false : true);
+    const full = FULLSCREEN.includes(target);
+    app.className = 'app' + (target === 'lecon' ? ' lesson' : '');
+    app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + tabbar(target);
+    const root = full ? app : app.querySelector('#page');
+    cleanup = ROUTES[target].render(root, ctx, arg || target) || null;
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+if (document.getElementById('app')) start();

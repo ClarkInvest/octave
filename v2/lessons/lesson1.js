@@ -20,7 +20,7 @@ export default {
     {
       kind: 'essayer',
       steps: [
-        { say: 'Il y a un Do devant chaque groupe de deux touches noires. Trouve trois autres Do.', text: 'Trouve 3 autres Do.', expect: AUTRES_DO, light: AUTRES_DO, distinct: 3 },
+        { say: 'Il y a un Do devant chaque groupe de deux touches noires. Trouve deux autres Do.', text: 'Trouve 2 autres Do.', expect: AUTRES_DO, light: AUTRES_DO, distinct: 2 },
         one(60, 'Pouce sur Do.', { say: 'Pose ton pouce sur Do. C’est le doigt numéro 1.' }),
         one(62, 'L’index sur Ré.', { say: 'L’index, le doigt 2, joue Ré.' }),
         one(64, 'Le majeur sur Mi.', { say: 'Et le majeur, le doigt 3, joue Mi.' }),

@@ -1,0 +1,27 @@
+import { test, eq } from './harness.js';
+import { parse, resolve, ROUTES, TABS } from '../main.js';
+
+test('routeur : lecture du hash', () => {
+  eq(parse('#lecon-L1'), { name: 'lecon', arg: 'L1' });
+  eq(parse(''), { name: 'accueil', arg: '' });
+  eq(parse('#moi'), { name: 'moi', arg: '' });
+  eq(parse('#resultat-L1'), { name: 'resultat', arg: 'L1' });
+});
+
+test('routeur : sans profil, toujours le premier lancement', () => {
+  const none = { current: () => null };
+  eq(resolve('accueil', none), 'bienvenue');
+  eq(resolve('lecon', none), 'bienvenue');
+});
+
+test('routeur : route inconnue = accueil, profil présent', () => {
+  const me = { current: () => ({ id: 'p1' }) };
+  eq(resolve('nimportequoi', me), 'accueil');
+  eq(resolve('bienvenue', me), 'accueil');
+  eq(resolve('moi', me), 'moi');
+});
+
+test('routeur : écrans et onglets', () => {
+  eq(Object.keys(ROUTES).sort(), ['accueil', 'bienvenue', 'famille', 'lecon', 'moi', 'morceaux', 'resultat']);
+  eq(TABS.map((t) => t.name), ['accueil', 'morceaux', 'famille', 'moi']);
+});
