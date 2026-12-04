@@ -194,12 +194,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: linear-gradient(rgba(40, 34, 63, 0), rgba(40, 34, 63, 0.7)); }
 .fall-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .play .kbd { height: clamp(140px, 26vh, 240px); }
+/* rangées fixées : sans la ligne des temps (mode attente), la rangée 1 reste vide et la chute garde l'espace libre */
+.play .beats { grid-row: 1; }
+.play .score-box { grid-row: 2; }
+.play .fall-box { grid-row: 3; }
+.play .kbd-wrap { grid-row: 4; }
 @media (min-width: 900px) and (orientation: landscape) {
   .play { grid-template-columns: minmax(280px, 38%) 1fr; grid-template-rows: auto 1fr auto; }
   .play .beats { grid-column: 1 / -1; }
-  .score-box { grid-column: 1; grid-row: 2; height: auto; align-self: center; margin: 0 16px; }
-  .fall-box { grid-column: 2; grid-row: 2; margin: 0; }
-  .play .kbd-wrap { grid-column: 1 / -1; }
+  .play .score-box { grid-column: 1; grid-row: 2; height: auto; align-self: center; margin: 0 16px; }
+  .play .fall-box { grid-column: 2; grid-row: 2; margin: 0; }
+  .play .kbd-wrap { grid-column: 1 / -1; grid-row: 3; }
 }
 
 /* écran de jeu : en-tête, zone de jeu, bilan du professeur, boutons */
@@ -232,7 +237,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .defis span.now { color: var(--ivory); }
 .defis span.now::before { background: var(--lilac); }
 .defis span.past::before { background: var(--amber); }
-.defis .boss { color: var(--amber); font-weight: 600; }
+.defis span.now { flex: 3; }
+.defis span:not(.now):not(.boss) { font-size: 0; }
+.defis .boss { color: var(--amber); font-weight: 600; flex: 0 0 44px; }
 .defis .boss::before { background: repeating-linear-gradient(90deg, var(--amber-deep) 0 6px, var(--velvet-2) 6px 10px); }
 .streak { position: absolute; right: 16px; top: 100%; z-index: 5; background: var(--amber); color: var(--ink); font-family: var(--display); font-weight: 600;
   font-size: 20px; padding: 6px 14px; border-radius: 30px; animation: pop 1.4s both; }
@@ -261,7 +268,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hold { width: 34px; height: 150px; border-radius: 20px; background: var(--velvet); box-shadow: inset 0 0 0 1.5px var(--line); position: relative; overflow: hidden; }
 .hold i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(var(--amber), var(--amber-deep)); }
 .hold.full { box-shadow: 0 0 26px rgba(255, 182, 72, 0.5); }
+.stage.has-play { justify-content: flex-start; padding: 4px 0 calc(6px + var(--safe-b)); gap: 6px; }
+.stage.has-play .say, .stage.has-play .part-name, .stage.has-play .instr { padding: 0 20px; }
 .stage .play-in { align-self: stretch; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.stage .play-in > .play { flex: 1; height: auto; }
 .retry { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
 /* ---------- Fenêtre de confirmation ---------- */

@@ -39,11 +39,12 @@ export function render(root, ctx, id) {
     const s = runner.state(), st = s.step, type = st.type || 'note';
     drawHead(s); stopView();
     kw.style.display = type === 'play' ? 'none' : '';
+    stage.classList.toggle('has-play', type === 'play');
     E.expect = type === 'note' || type === 'hold' ? (n) => st.expect.includes(n) : null;
     const intro = !kid && s.label ? '<p class="part-name">' + esc(s.label) + ' <span>' + (s.partStep + 1) + '/' + s.partTotal + '</span></p>' : '';
     kb.setFingers(st.fingers || {});
     if (type === 'quiz') { lights.show([]); return renderQuiz(stage, st, onAnswer, { intro }); }
-    if (type === 'play') return mountPlay(st);
+    if (type === 'play') return mountPlay(st, intro);
     if (type === 'hold') gauge = renderHold(stage, st, { intro, now });
     else renderNote(stage, st, s, { intro });
     lights.show(st.distinct ? st.light.filter((n) => !s.hit.includes(n)) : (st.light || st.expect));
@@ -63,14 +64,15 @@ export function render(root, ctx, id) {
     later(() => { busy = false; lights.show(st.light || st.expect); }, playDemo(st.demo, { sound: E.sound, lights, later }));
   }
 
-  function mountPlay(st) {
+  function mountPlay(st, intro) {
     lights.clear();
-    view = renderPlay(stage, st, { kid, mount: ctx.playView, src: () => ctx.input?.source?.() || 'ecran',
+    view = renderPlay(stage, st, { intro, kid, mount: ctx.playView, src: () => ctx.input?.source?.() || 'ecran',
       lightsOn: () => ctx.store.data.input.lights !== false,
       onNote: (v) => { if (v === 'hit') { touched = true; cheer(); } else if (v === 'wrong') streak = 0; },
       onDone: (res) => (runner.complete(res) === 'ok' ? progressed() : retry(res)),
       onAbort: () => retry(null) });
-    view.start();
+    if (st.mode === 'attente') view.start();
+    else retryBanner(stage, '', () => view?.start(), 'Commencer');
   }
 
   function retry(res) {

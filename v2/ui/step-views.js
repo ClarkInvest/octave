@@ -78,9 +78,10 @@ export function askContinue(stage, onNext) {
   stage.querySelector('#cont').addEventListener('click', onNext);
 }
 
-/** Bandeau au-dessus d'un exercice raté ou interrompu. */
-export function retryBanner(stage, msg, onRetry) {
-  stage.insertAdjacentHTML('afterbegin', '<div class="retry"><p class="say">' + esc(msg) + '</p><button class="btn" id="retry">Encore une fois</button></div>');
+/** Bandeau au-dessus d'un exercice : avant le départ (en rythme), ou après un essai raté ou interrompu. */
+export function retryBanner(stage, msg, onRetry, label = 'Encore une fois') {
+  stage.querySelector('.retry')?.remove();
+  stage.insertAdjacentHTML('afterbegin', '<div class="retry">' + (msg ? '<p class="say">' + esc(msg) + '</p>' : '') + '<button class="btn" id="retry">' + esc(label) + '</button></div>');
   stage.querySelector('#retry').addEventListener('click', () => { stage.querySelector('.retry')?.remove(); onRetry(); });
 }
 
@@ -93,8 +94,8 @@ export function playDemo(notes, { sound, lights, later }) {
 
 /** Exercice joué dans la vue de jeu (technique, rythme frappé). @returns la vue (stop() à l'arrêt) */
 export function renderPlay(stage, step, opts) {
-  stage.innerHTML = sayLine(step) + (step.text ? '<div class="display instr small">' + esc(step.text) + '</div>' : '') + '<div class="play-in"></div>';
-  const tl = buildTimeline({ rh: step.rh, lh: step.lh, tempo: step.tempo || 70, fingers: step.fingers });
+  stage.innerHTML = (opts.intro || '') + sayLine(step) + (step.text ? '<div class="display instr small">' + esc(step.text) + '</div>' : '') + '<div class="play-in"></div>';
+  const tl = buildTimeline({ rh: step.rh, lh: step.lh, tempo: step.tempo || 70, fingers: step.fingers, lfingers: step.lfingers });
   const view = (opts.mount || mountPlayView)(stage.querySelector('.play-in'), {
     tl, mode: step.mode || 'rythme', factor: step.factor || 1, names: true, fingers: true, kid: opts.kid,
     src: opts.src, lightsOn: opts.lightsOn, onDone: opts.onDone, onAbort: opts.onAbort, onNote: opts.onNote

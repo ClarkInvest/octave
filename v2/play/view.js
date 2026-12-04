@@ -38,6 +38,7 @@ export function mountPlayView(el, opts) {
   const kb = renderKeyboard(ui.kw, { from, to, onDown: (m) => E.screen.down(m), onUp: (m) => E.screen.up(m) });
   const lights = opts.lights || createLights({ midi: E.midi, kb, enabled: lightsOn });
   const score = createScoreView(ui.score, tl, { names, fingers });
+  score.show(0);   /* la partition se lit avant de jouer */
   const fall = createFall(ui.canvas, { lane: kb.lane, bar: tl.bar, names });
   const metro = opts.metronome || createMetronome({ engine: E, now });
   let judge = null, running = false, frameId = null, t0 = 0, last = 0, tBeats = 0, beat = 1000, litKey = '';

@@ -4,8 +4,12 @@ importScripts('version.js');
 const CACHE = 'octave2-' + self.OCTAVE_VERSION;
 const SOUNDS = 'octave-sons-v1'; /* partagé avec l'ancienne appli */
 const FILES = ['./', './index.html', './version.js', './engine.js', './music.js', './main.js', './store.js', './input.js', './voice.js',
-  './styles.css', './manifest.webmanifest', './lessons/index.js', './lessons/lesson1.js', './lessons/runner.js', './lessons/score.js',
-  './ui/keyboard.js', './ui/lights.js', './ui/dom.js', './screens/welcome.js', './screens/home.js', './screens/lesson.js',
+  './styles.css', './manifest.webmanifest', './teacher.js',
+  './lessons/index.js', './lessons/runner.js', './lessons/score.js', './lessons/stages.js', './lessons/kit.js',
+  './lessons/ch1/L1.js', './lessons/ch1/L2.js', './lessons/ch1/L3.js', './lessons/ch1/L4.js', './lessons/ch1/L5.js', './lessons/ch1/L6.js', './lessons/ch1/L7.js',
+  './play/timeline.js', './play/judge.js', './play/metronome.js', './play/fall.js', './play/score-view.js', './play/view.js',
+  './ui/keyboard.js', './ui/lights.js', './ui/dom.js', './ui/step-views.js', './ui/kid.js',
+  './screens/welcome.js', './screens/home.js', './screens/lesson.js', './screens/play.js',
   './screens/result.js', './screens/me.js', './screens/soon.js', '../icons/icon.svg', '../icons/icon-192.png', '../icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
