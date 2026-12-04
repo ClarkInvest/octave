@@ -303,6 +303,25 @@ Chaque étape est livrable, testée (tests + captures en 412×915 et sur la tabl
 7. **v0.34 · Modules → chapitres 6 et suivants**, plus l'écran Morceaux filtrable sans cadenas.
 8. **v0.35 · Famille** (duel, défis, espace parent) et nettoyage final : retrait de path.js, tiers.js, course.js et daily.js. Allègement du chargement : mains 3D chargées seulement si elles sont activées.
 
+### 7.1 Le plan d'Octave 2 (revu le 3 décembre 2026, complété le 4 décembre)
+Axel a choisi de tout reconstruire dans `v2/`. La liste ci-dessus est remplacée par celle-ci :
+
+1. **Socle et leçon 1** : fait (2.0.0-a1).
+2. **Chapitre 1 et écran de jeu** : fait (2.0.0-a2).
+3. **Morceaux.** En plus du catalogue et des étapes du morceau :
+   - **Éteindre les lumières petit à petit** : toutes les lumières, puis la première note de chaque mesure, puis aucune. Sur le Casio comme à l'écran. C'est la réponse au défaut principal de Piano LED (« on recopie sans savoir quelle note on joue »).
+   - **Boucle sur un passage** : choisir deux mesures, les répéter, +5 % de vitesse à chaque réussite.
+   - **S'écouter** : enregistrer son jeu et le réécouter, à côté de la mélodie modèle.
+   - **Suivi de progression visible** : courbe de précision par morceau et notes le plus souvent ratées (le profil garde déjà `weak`).
+   - **Morceaux de Noël du domaine public**, pour jouer en famille (par exemple « Douce nuit », « Il est né le divin enfant »).
+4. **Mode enfant et Famille.** En plus de l'univers visuel enfant :
+   - **Mode Studio** (jeu libre) : on joue ce qu'on veut, l'écran réagit avec des animations et les touches du Casio s'allument sous les doigts. Récompense après une leçon.
+   - **Une couleur par main à l'écran** (notes qui tombent, clavier, partition). Les lumières du Casio n'ont qu'une couleur.
+5. **Chapitres suivants.**
+6. **Bascule à la racine.**
+
+**Plus tard** : **import de morceaux** (fichiers MIDI, puis peut-être partitions). Axel accepte l'import de morceaux protégés pour l'usage familial.
+
 ---
 
 ## 8. Questions pour Axel (ce qui te revient)
@@ -312,3 +331,14 @@ Chaque étape est livrable, testée (tests + captures en 412×915 et sur la tabl
 4. **Séance du jour et coach** : d'accord pour qu'ils disparaissent comme écrans et soient fondus dans la leçon du jour ?
 5. **Duel, défis, Avent** : on les garde dans l'onglet « Famille » ou on les met en pause pendant la refonte ?
 6. **Ordre** : on commence par l'étape 1 (sauvegarde) et l'étape 2 (simplification rapide dans le code actuel) avant le nouveau socle ? C'est ma recommandation.
+
+---
+
+## 9. Piano LED App (étudiée le 4 décembre 2026)
+L'appli qui pilote la bande lumineuse Piano LED Plus (4,2/5 sur Google Play, 269 notes). Non essayée : elle exige leur bande.
+
+- **Ce qu'elle fait** : la touche s'allume et l'appli attend la bonne note ; notes qui tombent ou partition ; mains séparées (une couleur par main), ralenti, boucle, anticipation de la note suivante ; quelques leçons de gammes et d'accords ; jeu adaptatif, statistiques, enregistrement ; mode « Artiste » (jeu libre éclairé) ; 50 morceaux gratuits, plus de 5 000 sur abonnement, import MIDI.
+- **Ce qui plaît** (avis App Store France, novembre 2026) : on progresse vite, c'est ludique, pas besoin de lire la musique, bon pour la famille.
+- **Ce qui déplaît** : on recopie les lumières sans apprendre les notes ; pas de vraies leçons de mémoire ; pas de doigtés ; plantages et connexion fragile ; abonnement cher ; peu de morceaux gratuits (de Noël, par exemple).
+- **Leçon pour Octave** : leur force (la lumière qui guide), Octave l'a déjà avec le Casio. Leur faiblesse (on n'apprend pas vraiment), Octave y répond par la lecture, la théorie, le rythme et le jeu sans aide. Les idées retenues sont dans le § 7.1.
+- **Sources** : fiche Google Play `com.pianoled.piano_led_app` ; avis App Store France (appli 6468573666) ; article du blog pianoledshop.com « Applications des fabricants de pianos : que valent-elles ? » (26 octobre 2026).

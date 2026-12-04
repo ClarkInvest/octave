@@ -21,7 +21,9 @@ Octave est une appli web progressive (PWA) d'apprentissage du piano, pour un usa
    - tests écrits d'abord ;
    - vérification réelle (tests + captures d'écran) avant d'annoncer un succès.
 3. **Progressions.** Le 3 décembre 2026, Axel a accepté de perdre les sauvegardes de l'ancienne appli : la v2 démarre à neuf, sans reprendre les anciennes données. **Dans la v2**, on ne perd plus jamais une progression. Toute évolution du format de sauvegarde passe par une migration (`schema` + `migrate()` dans `v2/store.js`).
-4. **Droit d'auteur** : aucune mélodie protégée. Uniquement des créations originales (« Création Octave ») ou le domaine public.
+4. **Droit d'auteur.**
+   - Les morceaux livrés avec l'appli (écrits par Claude, publiés sur un site public) restent des créations originales (« Création Octave ») ou du domaine public.
+   - Le 4 décembre 2026, Axel a accepté l'**import de morceaux protégés** par la famille, pour son usage privé : c'est une fonction prévue plus tard (fichiers MIDI, puis peut-être partitions).
 5. **Voix** : on garde la voix actuelle de lecture à voix haute.
 6. **Langue** : appli et échanges en français. Axel est toujours ouvert aux suggestions.
 7. **Version** : la monter à chaque livraison, au même numéro à trois endroits : `VERSION` (app.js), `BUILD` (diag.js) et `CACHE` (sw.js). Tout nouveau fichier doit aussi être ajouté à la liste `FILES` de sw.js et à index.html.
@@ -97,13 +99,14 @@ Le détail est dans `docs/superpowers/specs/`.
   - `v2/tests.html`, à ouvrir dans le navigateur, sans rien installer.
   - Parcours dans le navigateur en 412×915 et en tablette.
   - Liste à cocher sur le vrai Casio.
-- **Plan.** `refonte.md` § 7, revu le 3 décembre 2026 :
+- **Plan.** `refonte.md` § 7.1, revu le 3 décembre 2026 et complété le 4 décembre avec les idées tirées de Piano LED (§ 9) :
   1. socle et leçon 1 (fait, 2.0.0-a1) ;
   2. chapitre 1 et écran de jeu (fait, 2.0.0-a2, 4 décembre 2026) ;
-  3. Morceaux ;
-  4. mode enfant et Famille ;
+  3. Morceaux, avec lumières éteintes petit à petit, boucle sur un passage, enregistrement, suivi de progression et morceaux de Noël du domaine public ;
+  4. mode enfant et Famille, avec le mode Studio (jeu libre) et une couleur par main ;
   5. chapitres suivants ;
   6. bascule à la racine.
+  - Plus tard : import de morceaux (MIDI).
 - **Specs.** Une par étape, dans `docs/superpowers/specs/2026-12-03-octave2-*`. Plans dans `docs/superpowers/plans/`.
 - **Étape 2, ce qui existe.**
   - Un seul programme, deux traitements :
