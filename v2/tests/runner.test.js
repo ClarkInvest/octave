@@ -1,79 +1,51 @@
-import { test, eq, ok } from './harness.js';
-import { createRunner } from '../lessons/runner.js';
-import lesson1 from '../lessons/lesson1.js';
-import { LESSONS, lessonById } from '../lessons/index.js';
+import { test, eq } from './harness.js';
+import { createRunner, noteName } from '../lessons/runner.js';
 
-const mini = () => ({
-  id: 'T', title: 'Test', minutes: 1, next: null,
-  parts: [
-    { kind: 'decouvrir', steps: [{ text: 'a', expect: [60], light: [60] }] },
-    { kind: 'essayer', steps: [{ text: 'b', expect: [36, 48, 72], light: [36, 48, 72], distinct: 2 }, { text: 'c', expect: [62], light: [62] }] },
-    { kind: 'jouer', song: { title: 'S', rh: 'C4 D4 E4 C4', tempo: 80 } }
-  ]
+const parts = () => [
+  { kind: 'decouvrir', steps: [{ text: 'a', expect: [60], light: [60] }] },
+  { kind: 'technique', label: 'Technique', steps: [
+    { text: 'b', expect: [48, 60, 72], light: [48, 60, 72], distinct: 2 },
+    { type: 'hold', text: 'tiens', expect: [60], light: [60], ms: 800 }
+  ] },
+  { kind: 'theorie', steps: [{ type: 'quiz', question: 'Une blanche dure ?', choices: ['1 temps', '2 temps'], answer: 1, explain: '2 temps.' }] },
+  { kind: 'rythme', steps: [{ type: 'play', text: 'frappe', rh: 'C4 C4 C4:2', tempo: 70, mode: 'rythme' }] }
+];
+
+test('déroulé : chaque type de pas, jusqu’à la fin', () => {
+  const r = createRunner(parts());
+  eq(r.state().kind, 'decouvrir'); eq(r.press(60), 'ok');
+  eq(r.state().kind, 'technique'); eq(r.state().label, 'Technique');
+  eq(r.press(48), 'ok'); eq(r.press(48), 'ignored'); eq(r.state().hit, [48]); eq(r.press(72), 'ok');
+  eq(r.state().step.type, 'hold'); eq(r.press(60), 'holding'); eq(r.release(60, 900), 'ok');
+  eq(r.state().kind, 'theorie'); eq(r.answer(1), 'ok');
+  eq(r.state().kind, 'rythme'); eq(r.complete({ accuracy: 1 }), 'ok');
+  eq(r.state().done, true); eq(r.press(60), 'ignored');
 });
-
-const playAll = (r, notes) => notes.map((n) => r.press(n));
-
-test('déroulé : les parties s’enchaînent jusqu’à la fin', () => {
-  const r = createRunner(mini());
-  eq(r.state().kind, 'decouvrir');
-  r.press(60);
-  eq(r.state().kind, 'essayer');
-  playAll(r, [36, 48, 62]);
-  eq(r.state().kind, 'jouer');
-  eq(r.state().partTotal, 4);
-  playAll(r, [60, 62, 64, 60]);
-  eq(r.state().done, true);
-});
-
 test('déroulé : une mauvaise note ne fait pas avancer', () => {
-  const r = createRunner(mini());
-  eq(r.press(61), 'wrong');
-  eq(r.state().kind, 'decouvrir');
-  eq(r.press(60), 'ok');
+  const r = createRunner(parts()); eq(r.press(61), 'wrong'); eq(r.state().part, 0); eq(r.press(60), 'ok');
 });
-
-test('déroulé : « distinct » demande des notes différentes', () => {
-  const r = createRunner(mini());
-  r.press(60);
-  eq(r.press(36), 'ok');
-  eq(r.press(36), 'ignored');
-  eq(r.state().partStep, 0);
-  eq(r.press(48), 'ok');
-  eq(r.state().partStep, 1);
+test('déroulé : reprise à une partie', () => {
+  const r = createRunner(parts(), { startPart: 2 }); eq(r.state().part, 2); eq(r.state().kind, 'theorie');
+  eq(createRunner(parts(), { startPart: 9 }).state().done, true);
 });
-
-test('déroulé : comptage du premier coup dans « jouer »', () => {
-  const r = createRunner(mini());
-  playAll(r, [60, 36, 48, 62]);
-  playAll(r, [60, 65, 62, 64, 60]);
-  eq(r.result(), { finished: true, firstTry: 3, total: 4 });
+test('déroulé : quiz faux puis juste', () => {
+  const r = createRunner(parts(), { startPart: 2 }); eq(r.answer(0), 'wrong'); eq(r.state().kind, 'theorie'); eq(r.answer(1), 'ok');
 });
-
-test('déroulé : les erreurs hors « jouer » ne comptent pas', () => {
-  const r = createRunner(mini());
-  playAll(r, [61, 60, 40, 36, 48, 63, 62]);
-  playAll(r, [60, 62, 64, 60]);
-  eq(r.result(), { finished: true, firstTry: 4, total: 4 });
+test('déroulé : hold trop court', () => {
+  const r = createRunner([parts()[1]]); r.press(48); r.press(60);
+  eq(r.press(61), 'wrong'); eq(r.press(60), 'holding'); eq(r.release(60, 300), 'short'); eq(r.release(60, 900), 'ignored');
+  eq(r.press(60), 'holding'); eq(r.release(60, 900), 'ok'); eq(r.state().done, true);
 });
-
-test('déroulé : appuis après la fin ignorés', () => {
-  const r = createRunner(mini());
-  playAll(r, [60, 36, 48, 62, 60, 62, 64, 60]);
-  eq(r.press(60), 'ignored');
+test('déroulé : play sous le seuil = retry', () => {
+  const r = createRunner(parts(), { startPart: 3 });
+  eq(r.complete({ accuracy: 0.5 }), 'retry'); eq(r.state().done, false); eq(r.complete({ accuracy: 0.9 }), 'ok');
 });
-
-test('leçon 1 : 3 parties, 16 notes sur Do Ré Mi', () => {
-  eq(lesson1.parts.map((p) => p.kind), ['decouvrir', 'essayer', 'jouer']);
-  const r = createRunner(lesson1);
-  const n = window.Music.parse(lesson1.parts[2].song.rh).notes;
-  eq(n.length, 16);
-  ok(n.every((x) => [60, 62, 64].includes(x.m)), 'que Do, Ré, Mi');
-  ok(r.state().step.say.length > 20, 'Découvrir a une phrase dite');
+test('déroulé : les pas inadaptés sont ignorés', () => {
+  const r = createRunner(parts());
+  eq(r.answer(0), 'ignored'); eq(r.complete({ accuracy: 1 }), 'ignored'); eq(r.release(60, 100), 'ignored');
 });
-
-test('leçons : liste et recherche', () => {
-  eq(LESSONS.length, 1);
-  eq(lessonById('L1').title, 'Do, Ré, Mi');
-  eq(lessonById('L9'), null);
+test('déroulé : liste des parties', () => {
+  eq(createRunner(parts()).parts(), [{ kind: 'decouvrir', label: '', total: 1 }, { kind: 'technique', label: 'Technique', total: 2 },
+    { kind: 'theorie', label: '', total: 1 }, { kind: 'rythme', label: '', total: 1 }]);
+  eq(noteName(62), 'Ré');
 });

@@ -1,58 +1,69 @@
-/* Déroulé d'une leçon : logique pure, sans affichage.
-   Une leçon = des parties (decouvrir, essayer, jouer) ; chaque partie = des pas ; un pas attend une note.
-   Seule la partie « jouer » compte pour les étoiles (notes justes du premier coup). */
+/* Déroulé d'une leçon (Découvrir, Essayer, ou les défis enfant) : logique pure, sans affichage.
+   Une leçon = des parties ; chaque partie = des pas. Le morceau final n'est pas ici : il a son écran (screens/play.js).
+   Types de pas : note (par défaut), hold (tenir), quiz, play (exercice joué dans la vue de jeu). */
 
 /**
- * @typedef {{ say?:string, text:string, expect:number[], light:number[], distinct?:number,
- *             fingers?:Object<number,number>, name?:string }} Step
+ * @typedef {{ type?:'note'|'hold'|'quiz'|'play', say?:string, text?:string, expect?:number[], light?:number[],
+ *             distinct?:number, fingers?:Object<number,number>, staff?:{clef:'sol'|'fa', name:boolean}, demo?:number[],
+ *             ms?:number, question?:string, choices?:string[], answer?:number, explain?:string,
+ *             rh?:string, lh?:string, tempo?:number, mode?:'attente'|'rythme', factor?:number, pass?:number }} Step
+ * @typedef {{ kind:string, label?:string, steps:Step[] }} Part
  */
 
 const FR = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
 export const noteName = (m) => FR[m % 12];
+const typeOf = (s) => s.type || 'note';
 
-/** Transforme la mélodie d'une partie « jouer » en pas (un par note). */
-function songSteps(song, fingers) {
-  return window.Music.parse(song.rh).notes.map((n) => ({
-    text: noteName(n.m), name: noteName(n.m), expect: [n.m], light: [n.m], dur: n.d,
-    fingers: fingers && fingers[n.m] ? { [n.m]: fingers[n.m] } : undefined
-  }));
-}
-
-export function createRunner(lesson) {
-  const parts = lesson.parts.map((p) => ({ kind: p.kind, song: p.song, steps: p.song ? songSteps(p.song, p.fingers) : p.steps }));
-  let part = 0, idx = 0, done = false;
-  let hit = new Set();       /* notes déjà validées dans un pas « distinct » */
-  let missed = false;        /* une erreur a été faite sur le pas en cours */
-  let firstTry = 0;
-  const total = parts.filter((p) => p.kind === 'jouer').reduce((s, p) => s + p.steps.length, 0);
+/** @param {Part[]} parts */
+export function createRunner(parts, { startPart = 0 } = {}) {
+  let part = Math.max(0, startPart), idx = 0, done = part >= parts.length;
+  let hit = new Set(), holding = null;
+  const step = () => parts[part].steps[idx];
+  const is = (t) => !done && typeOf(step()) === t;
 
   function advance() {
-    if (parts[part].kind === 'jouer' && !missed) firstTry++;
-    missed = false; hit = new Set();
+    hit = new Set(); holding = null;
     idx++;
     if (idx >= parts[part].steps.length) { idx = 0; part++; }
     if (part >= parts.length) { done = true; part = parts.length - 1; idx = parts[part].steps.length - 1; }
+    return 'ok';
   }
 
   return {
     state() {
-      const p = parts[part];
-      return { part, kind: p.kind, step: p.steps[idx], partStep: idx, partTotal: p.steps.length, done, hit: [...hit], song: p.song || null };
+      const p = parts[Math.min(part, parts.length - 1)];
+      return { part, kind: p.kind, label: p.label || '', step: done && part >= parts.length ? null : step(), partStep: idx,
+        partTotal: p.steps.length, done, hit: [...hit] };
     },
-    /** @returns {'ok'|'wrong'|'ignored'} */
+    /** @returns {'ok'|'wrong'|'ignored'|'holding'} */
     press(midi) {
-      if (done) return 'ignored';
-      const step = parts[part].steps[idx];
-      if (!step.expect.includes(midi)) { missed = true; return 'wrong'; }
-      if (step.distinct) {
+      if (!is('note') && !is('hold')) return 'ignored';
+      const s = step();
+      if (!s.expect.includes(midi)) return 'wrong';
+      if (typeOf(s) === 'hold') { holding = midi; return 'holding'; }
+      if (s.distinct) {
         if (hit.has(midi)) return 'ignored';
         hit.add(midi);
-        if (hit.size < step.distinct) return 'ok';
+        if (hit.size < s.distinct) return 'ok';
       }
-      advance();
-      return 'ok';
+      return advance();
     },
-    result() { return { finished: done, firstTry, total }; },
-    parts: () => parts.map((p) => ({ kind: p.kind, total: p.steps.length }))
+    /** @returns {'ok'|'short'|'ignored'} */
+    release(midi, heldMs) {
+      if (!is('hold') || holding !== midi) return 'ignored';
+      holding = null;
+      return heldMs >= step().ms ? advance() : 'short';
+    },
+    /** @returns {'ok'|'wrong'|'ignored'} */
+    answer(i) {
+      if (!is('quiz')) return 'ignored';
+      return i === step().answer ? advance() : 'wrong';
+    },
+    /** @returns {'ok'|'retry'|'ignored'} */
+    complete(result) {
+      if (!is('play')) return 'ignored';
+      return result.accuracy >= (step().pass ?? 0.8) ? advance() : 'retry';
+    },
+    parts: () => parts.map((p) => ({ kind: p.kind, label: p.label || '', total: p.steps.length }))
   };
 }
