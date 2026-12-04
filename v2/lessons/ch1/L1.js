@@ -30,7 +30,7 @@ export default {
     ]
   },
   enfant: {
-    minutes: 6, mission: 'Trouve tous les Do du clavier et repère-le sur la portée.', stages: ['attente'], passes: 1,
+    minutes: 6, mission: 'Trouve tous les Do du clavier, puis repère le Do sur la portée.', stages: ['attente'], passes: 1,
     parts: [
       { kind: 'defi', label: 'Chasse aux Do', steps: [
         note(60, 'Joue ce Do.', { say: 'Le Do est juste à gauche des deux touches noires.' }),

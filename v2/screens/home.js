@@ -1,49 +1,68 @@
-/* Accueil = le cours. Un seul gros bouton : la leçon à faire. */
+/* Accueil = le cours. Un seul gros bouton : la leçon à faire (la première pas encore réussie, 2 étoiles ou plus). */
 import { h, esc, ICON, greeting } from '../ui/dom.js';
-import { LESSONS, CHAPTERS } from '../lessons/index.js';
+import { LESSONS, CHAPTERS, nextLesson } from '../lessons/index.js';
 
-/* mini clavier de la carte : Do à Si, les notes de la leçon allumées */
+const BLACK = new Set([1, 3, 6, 8, 10]);
+const NAME = ['Do', '', 'Ré', '', 'Mi', 'Fa', '', 'Sol', '', 'La', '', 'Si'];
+
+/* mini clavier de la carte : les notes de la leçon allumées (une ou deux octaves selon la main) */
 function miniKeyboard(lit) {
-  const W = ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'], MIDI = [60, 62, 64, 65, 67, 69, 71];
-  const blacks = [1, 2, 4, 5, 6].map((i) => '<span class="b" style="left:calc(' + (i * 100 / 7) + '% - 4.5%)"></span>').join('');
-  return '<div class="mini-kbd" aria-hidden="true">' + W.map((n, i) =>
-    '<span class="w' + (lit.includes(MIDI[i]) ? ' on' : '') + '">' + (lit.includes(MIDI[i]) ? n : '') + '</span>').join('') + blacks + '</div>';
+  const lo = Math.min(60, ...lit.map((m) => m - (m % 12))), hi = Math.max(71, ...lit);
+  const whites = [];
+  for (let m = lo; m <= hi; m++) if (!BLACK.has(m % 12)) whites.push(m);
+  const n = whites.length, bw = 63 / n;
+  const blacks = whites.slice(0, -1).map((m, i) => (BLACK.has((m + 1) % 12)
+    ? '<span class="b" style="width:' + bw.toFixed(2) + '%;left:calc(' + ((i + 1) * 100 / n).toFixed(2) + '% - ' + (bw / 2).toFixed(2) + '%)"></span>' : '')).join('');
+  return '<div class="mini-kbd" aria-hidden="true">' + whites.map((m) =>
+    '<span class="w' + (lit.includes(m) ? ' on' : '') + '">' + (lit.includes(m) ? NAME[m % 12] : '') + '</span>').join('') + blacks + '</div>';
+}
+
+const starsRow = (n) => '<div class="stars-mini" aria-label="' + n + ' étoiles sur 3">' + [1, 2, 3].map((k) => ICON.star.replace('<svg', '<svg class="' + (k <= n ? 'on' : '') + '"')).join('') + '</div>';
+
+function card(L, prog, kid) {
+  const started = prog.part > 0 || prog.stage > 0;
+  const label = kid ? 'C’est parti !' : started ? 'Reprendre la leçon' : 'Commencer la leçon';
+  return '<article class="lesson-card">' +
+    '<div class="kicker">Leçon ' + L.n + (started ? ' <span class="resume">Reprendre</span>' : '') + '</div>' +
+    '<h1 class="display">' + esc(L.title) + '</h1>' +
+    '<p class="notion">' + esc(kid ? L.enfant.mission : L.notion) + '</p>' +
+    '<p>' + L[kid ? 'enfant' : 'adulte'].minutes + ' minutes, puis le morceau : ' + esc(L.song.title) + '</p>' +
+    (prog.stars ? starsRow(prog.stars) : '') + miniKeyboard(L.keys) +
+    '<a class="btn" href="#lecon-' + L.id + '">' + ICON.play + esc(label) + '</a></article>';
+}
+
+function doneCard(ch) {
+  const last = LESSONS[LESSONS.length - 1];
+  return '<article class="lesson-card"><div class="kicker">Chapitre ' + ch.n + '</div>' +
+    '<h1 class="display">Chapitre ' + ch.n + ' terminé</h1><p>Tu as réussi les ' + LESSONS.length + ' leçons. Le chapitre 2 arrive bientôt.</p>' +
+    miniKeyboard(last.keys) + '<a class="btn" href="#jeu-' + last.id + '">' + ICON.play + 'Rejouer le concert</a></article>';
 }
 
 export function render(root, ctx) {
-  const p = ctx.store.current(), kid = ctx.kid();
-  const ch = CHAPTERS[0];
-  const todo = LESSONS.find((l) => !((p.lessons[l.id]?.stars || 0) >= 2));
-  const L = todo || LESSONS[LESSONS.length - 1];
-  const rec = p.lessons[L.id];
-  const doneCount = LESSONS.filter((l) => (p.lessons[l.id]?.stars || 0) >= 2).length;
-  const replay = !todo;
-  const steps = Array.from({ length: ch.size }, (_, i) => '<i class="' + (i < doneCount ? 'done' : i === doneCount && !replay ? 'now' : '') + '"></i>').join('');
-  const label = replay ? 'Rejouer la leçon 1' : kid ? 'C’est parti !' : 'Jouer la leçon';
-  const stars = rec ? '<div class="stars-mini" aria-label="' + rec.stars + ' étoiles sur 3">' + [1, 2, 3].map((n) => ICON.star.replace('<svg', '<svg class="' + (n <= rec.stars ? 'on' : '') + '"')).join('') + '</div>' : '';
-  const status = ctx.input.source();
+  const p = ctx.store.current(), kid = ctx.kid(), ch = CHAPTERS[0];
+  const passed = (l) => ctx.store.lesson(l.id).stars >= 2;
+  const todo = LESSONS.find((l) => !passed(l));
+  const doneCount = LESSONS.filter(passed).length;
+  const steps = LESSONS.map((l) => '<i class="' + (passed(l) ? 'done' : l === todo ? 'now' : '') + '"></i>').join('');
+  const next = todo && nextLesson(todo.id);
+  const after = !todo ? '' : next ? 'Ensuite : leçon ' + next.n + ', ' + next.title + '.' : 'C’est la dernière leçon du chapitre.';
 
   h(root,
-    '<div class="top"><div class="hello"><span class="avatar">' + esc(p.name[0].toUpperCase()) + '</span><b>' + greeting() + ' ' + esc(p.name) + '</b></div></div>' +
+    '<div class="top"><div class="hello"><span class="avatar">' + esc(p.name[0].toUpperCase()) + '</span><b>' + greeting() + ' ' + esc(p.name) + '</b></div>' +
+      (kid ? '<span class="coins" aria-label="' + (p.coins || 0) + ' pièces"><i></i>' + (p.coins || 0) + '</span>' : '') + '</div>' +
     (ctx.store.notice === 'corrupt' ? '<div class="banner" role="status"><span>Ta sauvegarde était abîmée, une copie a été gardée.</span><button aria-label="Fermer" id="nb">×</button></div>' : '') +
     '<section class="chapter"><h2>Chapitre ' + ch.n + ', ' + ch.title.toLowerCase() + '</h2>' +
       '<p class="muted">' + (doneCount ? doneCount + ' leçon' + (doneCount > 1 ? 's' : '') + ' réussie' + (doneCount > 1 ? 's' : '') + ' sur ' + ch.size : 'Leçon 1 sur ' + ch.size) + '</p>' +
       '<div class="steps" aria-hidden="true">' + steps + '</div></section>' +
-    '<article class="lesson-card">' +
-      '<div class="kicker">Leçon ' + L.id.slice(1) + '</div>' +
-      '<h1 class="display">' + esc(L.title) + '</h1>' +
-      '<p>' + L.minutes + ' minutes, et un petit morceau à la fin</p>' + stars +
-      miniKeyboard([60, 62, 64]) +
-      '<a class="btn" href="#lecon-' + L.id + '">' + ICON.play + esc(label) + '</a>' +
-    '</article>' +
-    '<p class="next muted">' + (replay ? 'Leçon 2 bientôt : Fa et Sol, la main entière.' : 'Ensuite : leçon 2, Fa et Sol (bientôt).') + '</p>' +
-    '<div class="status ' + status + '"><i></i>' + esc(ctx.input.label()) + '</div>');
+    (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch)) +
+    (after ? '<p class="next muted">' + esc(after) + '</p>' : '') +
+    '<div class="status ' + ctx.input.source() + '"><i></i>' + esc(ctx.input.label()) + '</div>');
 
   root.querySelector('#nb')?.addEventListener('click', () => { ctx.store.clearNotice(); ctx.refresh(); });
-  /* première visite d'un enfant : la voix lit la leçon du jour */
-  if (kid && !sessionStorage.getItem('octave2.greeted')) {
+  /* première visite d'un enfant : la voix lit la mission du jour */
+  if (kid && todo && !sessionStorage.getItem('octave2.greeted')) {
     sessionStorage.setItem('octave2.greeted', '1');
-    ctx.say('Salut ' + p.name + ' ! Aujourd’hui : ' + L.title + '. Appuie sur C’est parti.');
+    ctx.say('Salut ' + p.name + ' ! Ta mission : ' + todo.enfant.mission + ' Appuie sur C’est parti.');
   }
   return () => ctx.voice.hush();
 }

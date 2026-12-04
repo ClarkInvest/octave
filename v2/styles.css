@@ -110,6 +110,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mini-kbd .w.on { background: var(--amber); border-color: var(--amber-deep); color: var(--ink); box-shadow: 0 8px 22px -6px rgba(232, 150, 42, 0.8); }
 .mini-kbd .b { position: absolute; top: 0; width: 9%; height: 56%; background: var(--ink); border-radius: 0 0 5px 5px; }
 .next { margin-top: 16px; font-size: 15px; }
+.lesson-card .notion { color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+.lesson-card .resume { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 20px; background: var(--ink); color: var(--amber); font-size: 13px; font-weight: 600; }
+.coins { display: inline-flex; align-items: center; gap: 7px; font-family: var(--display); font-size: 20px; font-weight: 600; color: var(--amber); }
+.coins i { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFE1A3, var(--amber) 55%, var(--amber-deep)); }
 .status { margin-top: auto; padding-top: 22px; display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--mute); }
 .status i { width: 9px; height: 9px; border-radius: 50%; background: var(--mute); }
 .status.midi i { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
