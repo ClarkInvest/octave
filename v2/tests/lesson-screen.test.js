@@ -101,6 +101,24 @@ test('leçon : parties finies → directement au jeu', () => {
   s.end();
 });
 
+test('leçon : la note qui finit un pas ne compte pas dans l’exercice suivant', async () => {
+  const LP = { ...LT, id: 'LP', adulte: { minutes: 5, stages: ['attente'], parts: [
+    { kind: 'decouvrir', steps: [{ text: 'Joue un Do', expect: [60], light: [60] }] },
+    { kind: 'technique', label: 'Technique', steps: [{ type: 'play', rh: 'C4 D4', mode: 'attente', tempo: 70 }] }
+  ] } };
+  const store = createStore(fakeStorage()); store.addProfile('Axel', 'adulte');
+  const went = [];
+  const ctx = { store, voice: { hush() {}, enabled: () => true, setEnabled() {} }, kid: () => false, say() {}, go: (h) => went.push(h),
+    lessonById: () => LP, input: { source: () => 'ecran' } };
+  const root = document.createElement('div'); root.style.cssText = 'position:absolute;left:-9999px;width:412px;height:915px';
+  document.body.appendChild(root);
+  const cleanup = lesson.render(root, ctx, 'LP');
+  tap(60); await tick(20);
+  tap(60); tap(62); await tick(20);
+  eq(went, ['#jeu-LP']);
+  cleanup?.(); root.remove();
+});
+
 test('leçon : quitter éteint tout', async () => {
   const s = setup();
   const saved = E.midi.allOff; let off = 0;

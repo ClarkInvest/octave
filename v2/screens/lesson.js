@@ -44,7 +44,8 @@ export function render(root, ctx, id) {
     const intro = !kid && s.label ? '<p class="part-name">' + esc(s.label) + ' <span>' + (s.partStep + 1) + '/' + s.partTotal + '</span></p>' : '';
     kb.setFingers(st.fingers || {});
     if (type === 'quiz') { lights.show([]); return renderQuiz(stage, st, onAnswer, { intro }); }
-    if (type === 'play') return mountPlay(st, intro);
+    /* monté juste après : sinon la touche qui vient de finir le pas compterait aussi dans l'exercice */
+    if (type === 'play') return later(() => mountPlay(st, intro), 0);
     if (type === 'hold') gauge = renderHold(stage, st, { intro, now });
     else renderNote(stage, st, s, { intro });
     lights.show(st.distinct ? st.light.filter((n) => !s.hit.includes(n)) : (st.light || st.expect));

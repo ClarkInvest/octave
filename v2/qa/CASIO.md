@@ -16,3 +16,23 @@ Ces points n'ont pas pu être testés sur l'ordinateur. Il faut le Casio LK-110,
 - [ ] **9. Tablette.** En paysage, le clavier va de Do1 à Do5 et il reste lisible.
 
 Note ce qui ne va pas, avec une photo si possible, et dis-le à Claude dans la prochaine session.
+
+# Étape 2 : le chapitre 1 (version 2.0.0-a2)
+
+Vérifie d'abord, en bas de l'écran « Moi », que la version affichée est bien 2.0.0-a2. Si ce n'est pas le cas, ferme l'appli et rouvre-la.
+
+**En adulte (Axel)**
+- [ ] **10. Rythme au Casio.** Dans la leçon 2, bloc Rythme, appuie sur « Commencer ». Tu entends le décompte (une mesure), puis tu frappes Do en rythme. Si tu joues bien en mesure, l'exercice est validé. Sinon, l'appli est trop sévère : note de combien tu étais en avance ou en retard.
+- [ ] **11. Latence du câble.** Toujours en rythme : est-ce que le son du Casio et les notes qui tombent à l'écran restent ensemble ? Un décalage visible est à noter.
+- [ ] **12. Lumières un temps avant.** En rythme, la touche du Casio s'allume un temps avant la note, puis s'éteint quand tu l'as jouée.
+- [ ] **13. Blanches et rondes tenues.** Morceau de la leçon 3, étape en rythme : lâche exprès deux blanches trop tôt. Le professeur doit dire « Tiens les blanches deux temps entiers… ». Si tu les tiens, il ne dit rien sur la durée.
+- [ ] **14. Main gauche.** Leçon 6 : la lumière du Casio fonctionne aussi pour la main gauche (canal de guidage gauche), et les doigtés sont 5-4-3-2-1.
+- [ ] **15. Reprendre.** Quitte une leçon au milieu (croix, puis « Quitter »). L'accueil affiche « Reprendre », et la leçon repart au bloc où tu étais.
+- [ ] **16. Morceau en trois étapes.** Lent en attente, puis en rythme à 85 %, puis à 100 % sans les noms. « Plus lent » ralentit sans valider l'étape.
+
+**En enfant (Léonard), sans les visuels prévus pour plus tard**
+- [ ] **17. Défis.** La barre du haut montre les défis puis le Boss. Une pièce est gagnée à chaque défi.
+- [ ] **18. Pas de son d'échec.** Une mauvaise note ne fait pas de bip : le clavier bouge juste un peu.
+- [ ] **19. La fusée.** Tenir la touche fait monter la jauge. Si on lâche trop tôt, la jauge retombe et la voix dit « Plus longtemps ! ».
+- [ ] **20. Le Boss deux fois.** Le morceau en rythme doit être réussi deux fois. À la fin, le « Défi bonus : à 100 % » est proposé.
+- [ ] **21. Concentration.** Ressenti de Léonard : les défis sont-ils assez courts ? Y a-t-il un moment où il décroche ? Note à quel endroit.

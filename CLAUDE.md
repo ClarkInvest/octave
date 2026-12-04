@@ -98,13 +98,23 @@ Le détail est dans `docs/superpowers/specs/`.
   - Parcours dans le navigateur en 412×915 et en tablette.
   - Liste à cocher sur le vrai Casio.
 - **Plan.** `refonte.md` § 7, revu le 3 décembre 2026 :
-  1. socle et leçon 1 ;
-  2. chapitre 1 et écran de jeu ;
+  1. socle et leçon 1 (fait, 2.0.0-a1) ;
+  2. chapitre 1 et écran de jeu (fait, 2.0.0-a2, 4 décembre 2026) ;
   3. Morceaux ;
   4. mode enfant et Famille ;
   5. chapitres suivants ;
   6. bascule à la racine.
-- **Specs.** Une par étape, dans `docs/superpowers/specs/2026-12-03-octave2-*`.
+- **Specs.** Une par étape, dans `docs/superpowers/specs/2026-12-03-octave2-*`. Plans dans `docs/superpowers/plans/`.
+- **Étape 2, ce qui existe.**
+  - Un seul programme, deux traitements :
+    - adulte, exigeant : Découvrir, puis Essayer (technique, lecture, rythme, théorie), puis Jouer en 3 étapes (attente, 85 %, 100 % sans les noms) ;
+    - enfant (Léonard, TDAH) : des défis courts, puis le boss (attente, puis 85 % réussi deux fois), avec des pièces. On garde les vrais termes.
+  - **Leçons.** `v2/lessons/ch1/L1.js` à `L7.js`, écrites avec les fabriques de `v2/lessons/kit.js`. Les notes restent entre 48 et 72 pour le clavier du téléphone. `tests/lessons.test.js` vérifie le contenu.
+  - **Jeu.** Dans `v2/play/` : la timeline, le juge de rythme (±150 / ±300 ms, +100 ms au micro), le métronome, la chute et la partition. Le professeur est `v2/teacher.js`.
+  - **Écrans.** `screens/lesson.js` (orchestration ; l'affichage des pas est dans `ui/step-views.js`), `screens/play.js` (route `#jeu-ID`), `screens/home.js`.
+  - **Sauvegarde.** Schéma 2 : `stage`, `passes` et `part` par leçon ; `coins` et `weak` par profil.
+  - **Attention.** Ne jamais monter une vue de jeu pendant la distribution d'un événement de l'Engine (il transmet l'événement aux auditeurs ajoutés en cours de route) : monter au tick suivant.
+- L'univers visuel enfant (mascotte, décor) est prévu pour l'étape 3 ou 4.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.
