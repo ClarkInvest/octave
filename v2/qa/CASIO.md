@@ -19,7 +19,7 @@ Note ce qui ne va pas, avec une photo si possible, et dis-le à Claude dans la p
 
 # Étape 2 : le chapitre 1 (version 2.0.0-a2)
 
-Vérifie d'abord, en bas de l'écran « Moi », que la version affichée est bien 2.0.0-a2. Si ce n'est pas le cas, ferme l'appli et rouvre-la.
+Vérifie d'abord, en bas de l'écran « Moi », que la version affichée est bien 2.0.0-a2.1 (ou plus récente). Sous l'icône, l'appli s'appelle « Octave 2 ». Si ce n'est pas le cas, ferme l'appli et rouvre-la.
 
 **En adulte (Axel)**
 - [ ] **10. Rythme au Casio.** Dans la leçon 2, bloc Rythme, appuie sur « Commencer ». Tu entends le décompte (une mesure), puis tu frappes Do en rythme. Si tu joues bien en mesure, l'exercice est validé. Sinon, l'appli est trop sévère : note de combien tu étais en avance ou en retard.

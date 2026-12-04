@@ -1,4 +1,4 @@
-import { test, ok } from './harness.js';
+import { test, eq, ok } from './harness.js';
 
 const EXPECTED = ['./', './index.html', './version.js', './engine.js', './music.js', './main.js', './store.js', './input.js', './voice.js',
   './styles.css', './manifest.webmanifest', './teacher.js',
@@ -27,4 +27,10 @@ test('hors ligne : chaque fichier listé existe (sinon l’installation échoue)
 test('hors ligne : le cache porte le numéro de version', async () => {
   const txt = await swText();
   ok(/importScripts\('version\.js'\)/.test(txt) && /'octave2-' \+ self\.OCTAVE_VERSION/.test(txt), 'cache versionné');
+});
+
+test('installation : l’icône s’appelle « Octave 2 », distincte de l’ancienne appli', async () => {
+  const m = await (await fetch('manifest.webmanifest', { cache: 'no-store' })).json();
+  eq(m.short_name, 'Octave 2');
+  eq(m.name, 'Octave 2');
 });
