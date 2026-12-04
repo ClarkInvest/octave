@@ -125,7 +125,7 @@ Mêmes notions, mêmes morceaux, mais un découpage en **missions courtes** :
 - **Au micro**, les deux fenêtres sont élargies de 100 ms, à cause de la latence de la détection.
 - **Note d'une étape « en rythme »** :
   - juste et à temps : 1 ;
-  - juste mais décalée, ou relâchée avant 60 % de sa durée (câble et écran seulement) : 0,5 ;
+  - juste mais décalée, ou relâchée avant 60 % de sa durée (blanches et plus longues, câble et écran seulement) : 0,5 ;
   - fausse ou ratée : 0.
 
   La précision vaut la somme divisée par le nombre de notes. Les seuils d'étoiles ne changent pas : 2 étoiles à partir de 80 %, 3 étoiles à partir de 95 %.

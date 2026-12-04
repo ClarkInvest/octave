@@ -57,7 +57,8 @@ export function createRhythmJudge(tl, { beatMs, src = 'midi' }) {
     release(midi, ms) {
       if (src === 'micro') return;
       const n = tl.notes.filter((x) => x.m === midi && res[x.i].hit && res[x.i].held === undefined).pop();
-      if (n) res[n.i].held = (ms - hitAt.get(n.i)) / (n.d * beatMs);
+      /* la durée tenue n'est jugée que pour les notes longues (blanche et plus) : une noire peut être détachée */
+      if (n) res[n.i].held = n.d >= 2 ? (ms - hitAt.get(n.i)) / (n.d * beatMs) : null;
     },
     close(ms) {
       tl.notes.forEach((n) => { if (open(n) && ms > at(n) + near) Object.assign(res[n.i], { hit: false, grade: 'miss' }); });

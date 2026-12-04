@@ -44,6 +44,10 @@ test('juge rythme : blanche écourtée = 0,5', () => {
   const j = rj(); j.press(64, 2000); j.release(64, 2900);
   eq(noteScore(j.result().notes[2]), 0.5);
 });
+test('juge rythme : une noire lâchée tôt reste juste', () => {
+  const j = rj(); j.press(60, 0); j.release(60, 80);
+  eq(j.result().notes[0].held, null); eq(noteScore(j.result().notes[0]), 1);
+});
 test('juge rythme : micro, durée non jugée', () => {
   const j = rj('micro'); j.press(64, 2000); j.release(64, 2100);
   eq(j.result().notes[2].held, null); eq(noteScore(j.result().notes[2]), 1);

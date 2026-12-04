@@ -181,6 +181,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes hit { 0% { opacity: 1; filter: brightness(1.6); } 100% { opacity: 0; } }
 @keyframes nudge { 50% { filter: brightness(1.35) saturate(1.3); transform: translateY(-3px); } }
 
+/* ---------- Jeu : partition, notes qui tombent, clavier ---------- */
+.play { display: grid; grid-template-rows: auto auto 1fr auto; min-height: 0; height: 100%; }
+.play .beats { display: flex; justify-content: center; gap: 18px; padding: 4px 0 6px; font-family: var(--display); font-size: 20px; color: var(--velvet-2); }
+.play .beats i { font-style: normal; transition: color 0.08s, transform 0.08s; }
+.play .beats i.now { color: var(--amber); transform: scale(1.25); }
+.play.count .beats i.now { color: var(--ivory); }
+.score-box { background: var(--ivory); color: var(--ink); border-radius: var(--r-md); margin: 0 12px; padding: 4px 6px; height: clamp(96px, 15vh, 150px); }
+.score-box svg { display: block; }
+.score-cursor { fill: var(--amber-deep); opacity: 0.85; }
+.fall-box { position: relative; min-height: 90px; margin-top: 8px;
+  background: linear-gradient(rgba(40, 34, 63, 0), rgba(40, 34, 63, 0.7)); }
+.fall-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.play .kbd { height: clamp(140px, 26vh, 240px); }
+@media (min-width: 900px) and (orientation: landscape) {
+  .play { grid-template-columns: minmax(280px, 38%) 1fr; grid-template-rows: auto 1fr auto; }
+  .play .beats { grid-column: 1 / -1; }
+  .score-box { grid-column: 1; grid-row: 2; height: auto; align-self: center; margin: 0 16px; }
+  .fall-box { grid-column: 2; grid-row: 2; margin: 0; }
+  .play .kbd-wrap { grid-column: 1 / -1; }
+}
+
 /* ---------- Fenêtre de confirmation ---------- */
 .sheet { position: fixed; inset: 0; background: rgba(12, 10, 22, 0.72); display: grid; align-items: end; z-index: 10; }
 .sheet > div { background: var(--velvet); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 24px 22px calc(22px + var(--safe-b)); display: flex; flex-direction: column; gap: 12px; max-width: 620px; width: 100%; margin: 0 auto; }

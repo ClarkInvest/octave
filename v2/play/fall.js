@@ -1,0 +1,61 @@
+/* Les notes qui tombent : une barre par note, dans le couloir de sa touche, qui atteint la ligne de frappe
+   (en bas) au moment où il faut la jouer. Hauteur proportionnelle à la durée. Dessin sur canvas. */
+
+const COLORS = { d: '#FFB648', g: '#A99BFF', miss: '#FF8F7A', line: 'rgba(244, 236, 221, 0.10)', text: '#1C1830' };
+
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {{ lane:(m:number)=>({left:number,width:number}|null), ahead?:number, bar?:number, names?:boolean }} opts
+ */
+export function createFall(canvas, { lane, ahead = 4, bar = 4, names = false }) {
+  const g = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + rr, y); g.arcTo(x + w, y, x + w, y + h, rr); g.arcTo(x + w, y + h, x, y + h, rr);
+    g.arcTo(x, y + h, x, y, rr); g.arcTo(x, y, x + w, y, rr); g.closePath();
+  }
+
+  function barLines(tBeats) {
+    g.fillStyle = COLORS.line;
+    const first = Math.ceil(tBeats / bar) * bar;
+    for (let b = first; b <= tBeats + ahead; b += bar) g.fillRect(0, H - ((b - tBeats) / ahead) * H, W, 1);
+  }
+
+  function noteBar(n, st, tBeats) {
+    const ln = lane(n.m); if (!ln) return;
+    const yEnd = H - ((n.t - tBeats) / ahead) * H, h = Math.max(10, (n.d / ahead) * H - 4);
+    if (yEnd < 0 || yEnd - h > H) return;
+    const x = (ln.left / 100) * W + 2, w = (ln.width / 100) * W - 4;
+    g.globalAlpha = st?.hit ? 0.22 : 1;
+    g.fillStyle = st?.grade === 'miss' ? COLORS.miss : COLORS[n.h] || COLORS.d;
+    roundRect(x, yEnd - h, w, h, 7); g.fill();
+    if (names && !st?.hit && w > 18 && h > 22) {
+      g.fillStyle = COLORS.text; g.font = '600 ' + Math.min(13, w * 0.42) + 'px Figtree, system-ui, sans-serif';
+      g.textAlign = 'center'; g.fillText(n.name, x + w / 2, yEnd - 8);
+    }
+    g.globalAlpha = 1;
+  }
+
+  return {
+    resize,
+    /** @param {number} tBeats temps actuel @param {import('./timeline.js').TNote[]} notes @param {Object[]} states résultats du juge, par i */
+    draw(tBeats, notes, states) {
+      if (!W) resize();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      barLines(tBeats);
+      notes.forEach((n) => noteBar(n, states && states[n.i], tBeats));
+      /* ligne de frappe */
+      g.fillStyle = 'rgba(255, 182, 72, 0.55)'; g.fillRect(0, H - 2, W, 2);
+    }
+  };
+}
