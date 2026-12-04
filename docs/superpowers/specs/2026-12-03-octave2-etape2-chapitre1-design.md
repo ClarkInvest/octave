@@ -152,8 +152,10 @@ Les **mesures ratées** sont enregistrées dans la sauvegarde, pour la révision
 ## Sauvegarde
 - Le schéma passe de **1 à 2**, avec une migration dans `migrate()` testée sur une sauvegarde d'étape 1.
 - **Ajouts par profil** :
-  - `lessons[id].step` : la dernière étape du morceau réussie ;
-  - `lessons[id].part` : l'endroit où reprendre une leçon enfant interrompue ;
+  - `lessons[id].stage` : le nombre d'étapes du morceau validées ;
+  - `lessons[id].passes` : le nombre de réussites de la dernière étape (enfant) ;
+  - `lessons[id].part` : l'endroit où reprendre une leçon interrompue ;
+  - `coins` : les pièces gagnées (affichées pour l'enfant ; la boutique viendra plus tard) ;
   - `weak` : la liste des mesures ratées `{lesson, bar, misses, at}`, limitée aux 50 plus récentes.
 - **Rien n'est perdu** : les étoiles de l'étape 1 restent attachées aux mêmes identifiants.
 
