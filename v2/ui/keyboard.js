@@ -17,12 +17,14 @@ export function renderKeyboard(el, { from = 48, to = 72, onDown = () => {}, onUp
   root.setAttribute('aria-label', 'Clavier');
 
   let x = 0, html = '';
+  const lanes = new Map(); /* couloir de chaque touche, en % de la largeur (pour les notes qui tombent) */
   for (let m = from; m <= to; m++) {
     const black = isBlack(m);
     const style = black ? 'left:' + (x * w - w * 0.3).toFixed(3) + '%;width:' + (w * 0.6).toFixed(3) + '%' : 'width:' + w.toFixed(3) + '%';
     const label = !black && m % 12 === 0 ? '<span class="name">Do</span>' : '';
     html += '<button type="button" class="key ' + (black ? 'black' : 'white') + '" data-midi="' + m + '" style="' + style + '" aria-label="' + FR[m % 12] + '">' +
       '<span class="glow"></span><span class="finger"></span>' + label + '</button>';
+    lanes.set(m, black ? { left: x * w - w * 0.3, width: w * 0.6 } : { left: x * w, width: w });
     if (!black) x++;
   }
   root.innerHTML = html;
@@ -71,6 +73,8 @@ export function renderKeyboard(el, { from = 48, to = 72, onDown = () => {}, onUp
       k.classList.remove('hit'); void k.offsetWidth; k.classList.add('hit');
       setTimeout(() => k.classList.remove('hit'), 450);
     },
+    /** @returns {{left:number, width:number}|null} */
+    lane(m) { return lanes.get(m) || null; },
     destroy() { root.remove(); down.clear(); }
   };
 }
