@@ -121,6 +121,9 @@ Le détail est dans `docs/superpowers/specs/`.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.
-- **Git et publication.** Le dépôt est cloné dans `Desktop\Cowork IA\Octave`. Git vient de GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`) : on peut faire des commits en ligne de commande, mais pas de push, faute d'identifiants. Axel publie lui-même avec « Push origin » dans GitHub Desktop.
+- **Git et publication.** Le dépôt est cloné dans `Desktop\Cowork IA\Octave`. Git vient de GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`) .
+  - Depuis le 4 décembre 2026, Claude peut aussi pousser (`git push origin main`). Axel est connecté à GitHub CLI (`C:\Program Files\GitHub CLI\gh.exe`, compte ClarkInvest), et le `~/.gitconfig` global utilise `gh auth git-credential` pour github.com.
+  - Pousser sur `main` publie le site : demander l'accord d'Axel avant chaque publication.
+  - Si le push échoue pour des identifiants, Axel relance `gh auth login` ; sinon il publie avec « Push origin » dans GitHub Desktop.
 - **Serveur local sans cache** pour développer la v2 : `python v2/qa/serve.py`, puis http://localhost:8770/v2/.
 - Le navigateur intégré de Claude refuse les service workers. Le mode hors ligne se vérifie donc sur le téléphone (voir `v2/qa/CASIO.md`).
