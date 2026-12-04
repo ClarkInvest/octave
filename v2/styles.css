@@ -240,6 +240,29 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .coins-line { color: var(--amber); font-weight: 600; }
 @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 15% { transform: scale(1.08); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes coin { from { transform: translateY(10px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-24px); opacity: 0; } }
+.lbar { position: relative; }
+.lbar .ph { flex: 1; min-width: 0; }
+.kbd.kid .key.hit { animation: key-pop 0.35s; }
+@keyframes key-pop { 40% { transform: translateY(-4px) scale(1.04); } }
+
+/* ---------- Pas de leçon : nom de partie, portée, quiz, jauge, exercice ---------- */
+.part-name { margin: 0; font-size: 13px; color: var(--lilac); letter-spacing: 0.02em; }
+.part-name span { color: var(--mute); margin-left: 6px; }
+.lesson-staff svg { width: min(100%, 300px); height: auto; color: var(--ivory); }
+.instr.q { font-size: clamp(24px, 6.4vw, 34px); max-width: 20ch; }
+.instr.small { font-size: clamp(20px, 5vw, 26px); max-width: 24ch; }
+.choices { display: flex; flex-direction: column; gap: 10px; width: min(100%, 420px); }
+.choice { font: inherit; font-size: 17px; text-align: left; padding: 14px 18px; border-radius: var(--r-md); border: 0; color: var(--ivory);
+  background: var(--velvet); box-shadow: inset 0 0 0 1.5px var(--line); transition: background 0.15s; }
+.choice.wrong { box-shadow: inset 0 0 0 2px var(--coral); color: var(--coral); }
+.choice.right { background: var(--amber); color: var(--ink); box-shadow: none; font-weight: 600; }
+.choice:disabled:not(.right) { opacity: 0.45; }
+.explain { margin: 0; color: var(--mute); max-width: 34ch; }
+.hold { width: 34px; height: 150px; border-radius: 20px; background: var(--velvet); box-shadow: inset 0 0 0 1.5px var(--line); position: relative; overflow: hidden; }
+.hold i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(var(--amber), var(--amber-deep)); }
+.hold.full { box-shadow: 0 0 26px rgba(255, 182, 72, 0.5); }
+.stage .play-in { align-self: stretch; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.retry { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
 /* ---------- Fenêtre de confirmation ---------- */
 .sheet { position: fixed; inset: 0; background: rgba(12, 10, 22, 0.72); display: grid; align-items: end; z-index: 10; }

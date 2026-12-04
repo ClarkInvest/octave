@@ -1,68 +1,114 @@
 import { test, eq, ok, fakeStorage } from './harness.js';
 import * as lesson from '../screens/lesson.js';
 import { createStore } from '../store.js';
-import lesson1 from '../lessons/lesson1.js';
 
 const E = window.Engine;
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
-function setup() {
+/* une leçon de test : note, quiz, tenir (adulte) ; deux défis (enfant) */
+const LT = {
+  id: 'LT', n: 9, title: 'Test', notion: 'test',
+  song: { title: 'Petit air', by: 'Création Octave', rh: 'C4 D4 E4', tempo: 80 },
+  adulte: { minutes: 5, stages: ['attente'], parts: [
+    { kind: 'decouvrir', steps: [{ text: 'Joue un Do', expect: [60], light: [60] }] },
+    { kind: 'theorie', label: 'Théorie', steps: [{ type: 'quiz', question: 'Combien de temps dure une blanche ?', choices: ['Un temps', 'Deux temps'], answer: 1, explain: 'Une blanche dure deux temps.' }] },
+    { kind: 'technique', label: 'Technique', steps: [{ type: 'hold', text: 'Tiens le Do', expect: [60], light: [60], ms: 1000 }] }
+  ] },
+  enfant: { minutes: 5, mission: 'Test', stages: ['attente', 'r85'], passes: 2, parts: [
+    { kind: 'defi', label: 'Chasse aux Do', steps: [{ text: 'Trouve deux Do', expect: [48, 60, 72], light: [48, 60, 72], distinct: 2 }] },
+    { kind: 'defi', label: 'Copie-moi', steps: [{ text: 'Joue Ré', expect: [62], light: [62] }] }
+  ] }
+};
+
+function setup(kind = 'adulte', part = null) {
   const store = createStore(fakeStorage());
-  store.addProfile('Axel', 'adulte');
-  const said = [], went = [];
-  let hushed = 0;
+  store.addProfile(kind === 'enfant' ? 'Léonard' : 'Axel', kind);
+  if (part !== null) store.setProgress('LT', { part });
+  const went = [];
+  let hushed = 0, t = 0;
   const ctx = {
-    store, skipListen: true, went,
-    voice: { say: (t) => said.push(t), hush: () => hushed++, enabled: () => true, setEnabled() {} },
-    kid: () => false,
-    say: (t) => said.push(t),
-    go: (h) => went.push(h),
-    hushed: () => hushed
+    store, went, skipDemo: true,
+    voice: { say() {}, hush: () => hushed++, enabled: () => true, setEnabled() {} },
+    kid: () => kind === 'enfant', say() {}, go: (h) => went.push(h),
+    lessonById: (id) => (id === 'LT' ? LT : null), now: () => t, hushed: () => hushed
   };
   const root = document.createElement('div');
   root.style.cssText = 'position:absolute;left:-9999px;width:412px;height:915px';
   document.body.appendChild(root);
   E.sound.enabled = false;
-  const cleanup = lesson.render(root, ctx, 'L1');
-  return { ctx, root, cleanup, said };
+  const cleanup = lesson.render(root, ctx, 'LT');
+  return { ctx, root, cleanup, store, clock: (ms) => { t = ms; }, end: () => { cleanup?.(); root.remove(); } };
 }
 const tap = (m) => { E.screen.down(m); E.screen.up(m); };
-const essayerNotes = () => [48, 72, 60, 62, 64, 60, 62, 64, 64, 62, 60, 60, 62, 64, 64, 62, 60];
-const melody = () => window.Music.parse(lesson1.parts[2].song.rh).notes.map((n) => n.m);
 
-test('écran de leçon : leçon parfaite = 3 étoiles et résultat', async () => {
-  const { ctx, root, cleanup } = setup();
-  tap(60); essayerNotes().forEach(tap); await tick(); melody().forEach(tap);
-  await tick(700);
-  eq(ctx.went.at(-1), '#resultat-L1');
-  eq(ctx.store.current().lessons.L1.stars, 3);
-  cleanup(); root.remove();
+test('leçon adulte : en-tête Découvrir · Essayer · Jouer', () => {
+  const s = setup();
+  eq([...s.root.querySelectorAll('[data-part]')].map((x) => x.textContent), ['Découvrir', 'Essayer', 'Jouer']);
+  ok(s.root.querySelector('[data-part="0"].now'), 'Découvrir en cours');
+  s.end();
 });
 
-test('écran de leçon : erreurs dans « essayer » sans effet sur les étoiles', async () => {
-  const { ctx, root, cleanup } = setup();
-  tap(60); tap(61); tap(40); essayerNotes().forEach(tap); await tick(); melody().forEach(tap);
-  await tick(700);
-  eq(ctx.store.current().lessons.L1.stars, 3);
-  cleanup(); root.remove();
+test('leçon : note, quiz, hold enchaînés puis #jeu', () => {
+  const s = setup();
+  tap(60);
+  ok(s.root.querySelector('[data-part="1"].now'), 'Essayer en cours');
+  s.root.querySelector('.choice[data-i="0"]').click();
+  ok(s.root.querySelector('.choice.wrong'), 'mauvaise réponse colorée');
+  s.root.querySelector('.choice[data-i="1"]').click();
+  ok(/deux temps/.test(s.root.querySelector('.explain').textContent), 'explication');
+  s.root.querySelector('#cont').click();
+  ok(s.root.querySelector('.hold'), 'jauge');
+  s.clock(0); E.screen.down(60); s.clock(400); E.screen.up(60);
+  eq(s.ctx.went.length, 0);
+  s.clock(1000); E.screen.down(60); s.clock(2100); E.screen.up(60);
+  eq(s.ctx.went, ['#jeu-LT']); eq(s.store.lesson('LT').part, 3);
+  s.end();
 });
 
-test('écran de leçon : un relâchement seul ne fait pas avancer', () => {
-  const { root, cleanup } = setup();
-  E.screen.up(60);
-  ok(root.querySelector('[data-part="decouvrir"].now'), 'toujours dans Découvrir');
-  cleanup(); root.remove();
+test('leçon : la partie est mémorisée et reprise', () => {
+  const s = setup();
+  tap(60); eq(s.store.lesson('LT').part, 1); s.cleanup();
+  const r = document.createElement('div'); document.body.appendChild(r);
+  const c2 = lesson.render(r, s.ctx, 'LT');
+  ok(r.querySelector('.choice'), 'reprise au quiz');
+  c2(); r.remove(); s.root.remove();
 });
 
-test('écran de leçon : quitter éteint tout et coupe la voix', () => {
-  const { ctx, root, cleanup } = setup();
+test('leçon enfant : pastilles des défis + Boss, pas de son d’erreur', () => {
+  const s = setup('enfant');
+  eq([...s.root.querySelectorAll('.defis span')].map((x) => x.textContent), ['Chasse aux Do', 'Copie-moi', 'Boss']);
+  const saved = E.sound.blip; let bad = 0;
+  E.sound.blip = (good) => { if (good === false) bad++; };
+  tap(65);
+  E.sound.blip = saved;
+  eq(bad, 0);
+  s.end();
+});
+
+test('leçon enfant : pièce par défi', () => {
+  const s = setup('enfant');
+  tap(48); tap(60);
+  eq(s.store.current().coins, 1);
+  ok(s.root.querySelector('.defis span.now')?.textContent === 'Copie-moi', 'défi suivant');
+  tap(62);
+  eq(s.store.current().coins, 2); eq(s.ctx.went, ['#jeu-LT']);
+  s.end();
+});
+
+test('leçon : parties finies → directement au jeu', () => {
+  const s = setup('adulte', 3);
+  eq(s.ctx.went[0], '#jeu-LT');
+  s.end();
+});
+
+test('leçon : quitter éteint tout', async () => {
+  const s = setup();
   const saved = E.midi.allOff; let off = 0;
   E.midi.allOff = () => { off++; };
-  cleanup();
+  s.cleanup();
   E.midi.allOff = saved;
-  ok(off >= 1, 'allOff appelé');
-  ok(ctx.hushed() >= 1, 'voix coupée');
-  tap(60);
-  eq(ctx.went.length, 0);
-  root.remove();
+  ok(off >= 1, 'allOff appelé'); ok(s.ctx.hushed() >= 1, 'voix coupée');
+  tap(60); await tick();
+  eq(s.ctx.went.length, 0); eq(s.store.lesson('LT').part, 0);
+  s.root.remove();
 });

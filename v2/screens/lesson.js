@@ -1,112 +1,137 @@
-/* Écran de leçon, en plein écran : Découvrir, Essayer, Jouer. L'appli attend la bonne note. */
+/* Écran de leçon, en plein écran. Adulte : Découvrir, Essayer, puis Jouer (l'écran de jeu).
+   Enfant : des défis, puis le boss (l'écran de jeu). La partie en cours est mémorisée : on reprend là où on s'est arrêté. */
 import { h, esc, ICON, confirmSheet } from '../ui/dom.js';
-import { createRunner, noteName } from '../lessons/runner.js';
-import { lessonById } from '../lessons/index.js';
-import { stars, accuracy } from '../lessons/score.js';
+import { createRunner } from '../lessons/runner.js';
+import { lessonById as findLesson } from '../lessons/index.js';
 import { renderKeyboard } from '../ui/keyboard.js';
 import { createLights } from '../ui/lights.js';
+import { lessonFrame, markParts, renderNote, renderHold, renderQuiz, renderPlay, askContinue, retryBanner, playDemo } from '../ui/step-views.js';
+import { defiBar, streakBadge, coinPop } from '../ui/kid.js';
 
-const PART_LABEL = { decouvrir: 'Découvrir', essayer: 'Essayer', jouer: 'Jouer' };
 const range = () => (window.innerWidth >= 700 ? [36, 84] : [48, 72]);
 
 export function render(root, ctx, id) {
   const E = window.Engine;
-  const L = lessonById(id);
+  const L = (ctx.lessonById || findLesson)(id);
   if (!L) { ctx.go('#accueil'); return null; }
-  const doux = sessionStorage.getItem('octave2.doux') === '1';
-  const runner = createRunner(L);
+  const kid = ctx.kid(), parts = L[kid ? 'enfant' : 'adulte'].parts;
+  const start = ctx.store.lesson(id).part || 0;
+  if (start >= parts.length) { ctx.go('#jeu-' + id); return null; }
+  const runner = createRunner(parts, { startPart: start });
+  const now = ctx.now || (() => performance.now());
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
-  let alive = true, touched = false, listening = false, lastPart = -1;
+  let alive = true, touched = false, busy = false, streak = 0, view = null, gauge = null, pos = '';
 
-  h(root, '<header class="lbar">' +
-      '<button class="icon-btn" id="close" aria-label="Quitter la leçon">' + ICON.close + '</button>' +
-      '<div class="parts" aria-hidden="true">' + runner.parts().map((p) => '<span data-part="' + p.kind + '">' + PART_LABEL[p.kind] + '</span>').join('') + '</div>' +
-      '<button class="icon-btn" id="vt" aria-label="Voix" aria-pressed="' + ctx.voice.enabled() + '">' + (ctx.voice.enabled() ? ICON.voiceOn : ICON.voiceOff) + '</button>' +
-    '</header><section class="stage" id="stage" aria-live="polite"></section><div class="kbd-wrap" id="kw"></div>');
-  const stage = root.querySelector('#stage');
+  h(root, lessonFrame({ kid, voiceOn: ctx.voice.enabled(), icons: ICON }));
+  const stage = root.querySelector('#stage'), kw = root.querySelector('#kw'), bar = root.querySelector('.lbar');
   const [from, to] = range();
-  const kb = renderKeyboard(root.querySelector('#kw'), { from, to, onDown: (m) => E.screen.down(m), onUp: (m) => E.screen.up(m) });
+  const kb = renderKeyboard(kw, { from, to, onDown: (m) => E.screen.down(m), onUp: (m) => E.screen.up(m) });
+  if (kid) kb.el.classList.add('kid');
   const lights = createLights({ midi: E.midi, kb, enabled: () => ctx.store.data.input.lights !== false });
+  const keyOf = (s) => s.part + ':' + s.partStep;
 
-  function partsBar(s) {
-    root.querySelectorAll('[data-part]').forEach((el, i) => {
-      el.classList.toggle('now', i === s.part); el.classList.toggle('past', i < s.part || (s.done && i === s.part));
-    });
-  }
+  const drawHead = (s) => (kid ? (root.querySelector('#ph').innerHTML = defiBar(runner.parts(), s.part)) : markParts(root, s.kind));
 
-  function drawStep() {
-    const s = runner.state(), st = s.step;
-    partsBar(s);
-    E.expect = (n) => st.expect.includes(n);
-    if (s.kind === 'jouer') {
-      const dots = Array.from({ length: s.partTotal }, (_, i) => '<i class="' + (i < s.partStep ? 'done' : i === s.partStep ? 'now' : '') + '"></i>').join('');
-      const f = st.fingers && st.fingers[st.expect[0]];
-      h(stage, '<div class="song-head"><span class="display">' + esc(s.song.title) + '</span><span>' + esc(s.song.by || '') + '</span></div>' +
-        '<div class="dots" aria-label="Note ' + (s.partStep + 1) + ' sur ' + s.partTotal + '">' + dots + '</div>' +
-        '<div class="display instr big">' + esc(st.name) + '</div>' + (f ? '<p class="finger-hint">doigt ' + f + '</p>' : ''));
-      if (doux) ctx.say(st.name);
-    } else {
-      const found = st.distinct ? '<div class="found" aria-hidden="true">' + Array.from({ length: st.distinct }, (_, i) => '<i class="' + (i < s.hit.length ? 'on' : '') + '"></i>').join('') + '</div>' : '';
-      h(stage, (st.say ? '<p class="say">' + esc(st.say) + '</p>' : '') + '<div class="display instr">' + esc(st.text) + '</div>' + found);
-    }
+  function stopView() { view?.stop(); gauge?.stop(); view = gauge = null; }
+
+  function drawStep(entering) {
+    const s = runner.state(), st = s.step, type = st.type || 'note';
+    drawHead(s); stopView();
+    kw.style.display = type === 'play' ? 'none' : '';
+    E.expect = type === 'note' || type === 'hold' ? (n) => st.expect.includes(n) : null;
+    const intro = !kid && s.label ? '<p class="part-name">' + esc(s.label) + ' <span>' + (s.partStep + 1) + '/' + s.partTotal + '</span></p>' : '';
     kb.setFingers(st.fingers || {});
-    lights.show(st.distinct ? st.light.filter((n) => !s.hit.includes(n)) : st.light);
+    if (type === 'quiz') { lights.show([]); return renderQuiz(stage, st, onAnswer, { intro }); }
+    if (type === 'play') return mountPlay(st);
+    if (type === 'hold') gauge = renderHold(stage, st, { intro, now });
+    else renderNote(stage, st, s, { intro });
+    lights.show(st.distinct ? st.light.filter((n) => !s.hit.includes(n)) : (st.light || st.expect));
+    if (entering && st.demo && !ctx.skipDemo) demo(st);
   }
 
-  function enterPart(s) {
-    if (s.kind === 'jouer' && !ctx.skipListen) return listen(s);
-    const st = s.step;
-    ctx.say(st.say ? st.say + ' ' + st.text : st.text);
-    drawStep();
+  function enterStep() {
+    const st = runner.state().step;
+    ctx.say([st.say, st.question || st.text].filter(Boolean).join(' '));
+    pos = keyOf(runner.state());
+    drawStep(true);
   }
 
-  /* avant de jouer : on écoute la mélodie une fois, les touches s'allument au rythme */
-  function listen(s) {
-    listening = true;
-    partsBar(s);
-    lights.show([]); kb.setFingers({});
-    h(stage, '<div class="song-head"><span class="display">' + esc(s.song.title) + '</span><span>' + esc(s.song.by || '') + '</span></div>' +
-      '<div class="listen"><p class="say">' + esc(s.song.say || 'Écoute d’abord.') + '</p><button class="link" id="skip">Passer l’écoute</button></div>');
-    ctx.say(s.song.say || 'Écoute d’abord.');
-    const notes = window.Music.parse(s.song.rh).notes, beat = 60000 / (s.song.tempo || 80);
-    const stop = () => { if (!listening) return; listening = false; lights.show([]); drawStep(); };
-    stage.querySelector('#skip').addEventListener('click', stop);
-    let t = 2200;
-    notes.forEach((n) => {
-      later(() => { if (!listening) return; E.sound.play(n.m, 80); lights.show([n.m]); later(() => E.sound.stop(n.m), n.d * beat * 0.9); }, t);
-      t += n.d * beat;
-    });
-    later(stop, t + 500);
+  /* l'appli joue le modèle, puis attend l'élève */
+  function demo(st) {
+    busy = true;
+    later(() => { busy = false; lights.show(st.light || st.expect); }, playDemo(st.demo, { sound: E.sound, lights, later }));
   }
 
-  function finish() {
-    const r = runner.result(), n = stars(r);
-    ctx.store.recordLesson(L.id, { stars: n, best: accuracy(r.firstTry, r.total) });
-    sessionStorage.setItem('octave2.last', JSON.stringify({ id: L.id, stars: n, firstTry: r.firstTry, total: r.total }));
+  function mountPlay(st) {
     lights.clear();
-    later(() => ctx.go('#resultat-' + L.id), 550);
+    view = renderPlay(stage, st, { kid, mount: ctx.playView, src: () => ctx.input?.source?.() || 'ecran',
+      lightsOn: () => ctx.store.data.input.lights !== false,
+      onNote: (v) => { if (v === 'hit') { touched = true; cheer(); } else if (v === 'wrong') streak = 0; },
+      onDone: (res) => (runner.complete(res) === 'ok' ? progressed() : retry(res)),
+      onAbort: () => retry(null) });
+    view.start();
+  }
+
+  function retry(res) {
+    const msg = res ? 'Précision ' + Math.round(res.accuracy * 100) + ' %. ' + (kid ? 'Presque !' : 'Il faut 80 %.') : 'Exercice interrompu.';
+    retryBanner(stage, msg, () => view?.start());
+  }
+
+  function cheer() { if (kid) { streak++; streakBadge(bar, streak); } }
+
+  /* après un pas réussi : même pas (notes à trouver), pas suivant, partie suivante, ou fin */
+  function progressed() {
+    const s = runner.state();
+    if (s.done) return finishAll();
+    if (keyOf(s) === pos) return drawStep(false);
+    if (s.part !== +pos.split(':')[0]) partDone(s.part);
+    enterStep();
+  }
+
+  function partDone(part) {
+    if (kid) { ctx.store.addCoins(1); coinPop(bar, 1); }
+    ctx.store.setProgress(id, { part });
+  }
+
+  function finishAll() {
+    stopView(); partDone(parts.length); lights.clear();
+    alive = false;
+    ctx.go('#jeu-' + id);
+  }
+
+  function onAnswer(i) {
+    if (runner.answer(i) === 'wrong') { streak = 0; if (!kid) E.sound.blip(false); return; }
+    touched = true; busy = true;
+    askContinue(stage, () => { busy = false; progressed(); });
+  }
+
+  function wrong(m) {
+    streak = 0;
+    if (!kid) E.sound.blip(false);
+    kb.flash(m); kb.el.classList.remove('nudge'); void kb.el.offsetWidth; kb.el.classList.add('nudge');
+  }
+
+  function onRelease(m) {
+    const r = runner.release(m, gauge ? gauge.elapsed() : 0);
+    if (r === 'ignored') return;
+    if (r === 'short') { gauge.reset(); kb.flash(m); ctx.say(kid ? 'Plus longtemps !' : 'Tiens la note jusqu’au bout.'); return; }
+    gauge.up(); kb.played(m); cheer(); progressed();
   }
 
   const off = E.on((ev) => {
-    if (!alive || ev.type !== 'on' || listening || runner.state().done) return;
+    if (!alive || busy || view || runner.state().done) return;
+    if (ev.type === 'off') return onRelease(ev.midi);
+    if (ev.type !== 'on') return;
     touched = true;
-    const before = runner.state().part;
-    const res = runner.press(ev.midi);
-    if (res === 'wrong') {
-      E.sound.blip(false); kb.flash(ev.midi);
-      kb.el.classList.remove('nudge'); void kb.el.offsetWidth; kb.el.classList.add('nudge');
-      return;
-    }
-    if (res !== 'ok') return;
-    kb.played(ev.midi);
-    const s = runner.state();
-    if (s.done) return finish();
-    if (s.part !== before) { lastPart = s.part; enterPart(s); } else drawStep();
+    const r = runner.press(ev.midi);
+    if (r === 'wrong') return wrong(ev.midi);
+    if (r === 'holding') return gauge?.down();
+    if (r === 'ok') { kb.played(ev.midi); cheer(); progressed(); }
   });
 
   root.querySelector('#close').addEventListener('click', async () => {
-    if (touched && !(await confirmSheet({ title: 'Quitter la leçon ?', text: 'Tu pourras la reprendre depuis le début.', yes: 'Quitter', no: 'Continuer la leçon' }))) return;
+    if (touched && !(await confirmSheet({ title: 'Quitter la leçon ?', text: 'Tu reprendras à cette partie.', yes: 'Quitter', no: 'Continuer la leçon' }))) return;
     ctx.go('#accueil');
   });
   root.querySelector('#vt').addEventListener('click', (e) => {
@@ -115,13 +140,12 @@ export function render(root, ctx, id) {
     e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.innerHTML = on ? ICON.voiceOn : ICON.voiceOff;
   });
 
-  lastPart = 0;
-  enterPart(runner.state());
+  enterStep();
 
   return function cleanup() {
-    alive = false; listening = false;
+    alive = false;
     off(); timers.forEach(clearTimeout); timers.clear();
-    E.expect = null;
+    stopView(); E.expect = null;
     lights.clear(); ctx.voice.hush(); kb.destroy();
     document.querySelector('.sheet')?.remove();
   };
