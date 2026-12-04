@@ -6,6 +6,7 @@ test('routeur : lecture du hash', () => {
   eq(parse(''), { name: 'accueil', arg: '' });
   eq(parse('#moi'), { name: 'moi', arg: '' });
   eq(parse('#resultat-L1'), { name: 'resultat', arg: 'L1' });
+  eq(parse('#jeu-L2'), { name: 'jeu', arg: 'L2' });
 });
 
 test('routeur : sans profil, toujours le premier lancement', () => {
@@ -22,6 +23,6 @@ test('routeur : route inconnue = accueil, profil présent', () => {
 });
 
 test('routeur : écrans et onglets', () => {
-  eq(Object.keys(ROUTES).sort(), ['accueil', 'bienvenue', 'famille', 'lecon', 'moi', 'morceaux', 'resultat']);
+  eq(Object.keys(ROUTES).sort(), ['accueil', 'bienvenue', 'famille', 'jeu', 'lecon', 'moi', 'morceaux', 'resultat']);
   eq(TABS.map((t) => t.name), ['accueil', 'morceaux', 'famille', 'moi']);
 });

@@ -7,17 +7,18 @@ import * as welcome from './screens/welcome.js';
 import * as home from './screens/home.js';
 import * as lesson from './screens/lesson.js';
 import * as result from './screens/result.js';
+import * as play from './screens/play.js';
 import * as me from './screens/me.js';
 import * as soon from './screens/soon.js';
 
-export const ROUTES = { bienvenue: welcome, accueil: home, lecon: lesson, resultat: result, moi: me, morceaux: soon, famille: soon };
+export const ROUTES = { bienvenue: welcome, accueil: home, lecon: lesson, jeu: play, resultat: result, moi: me, morceaux: soon, famille: soon };
 export const TABS = [
   { name: 'accueil', label: 'Cours', icon: 'cours' },
   { name: 'morceaux', label: 'Morceaux', icon: 'morceaux' },
   { name: 'famille', label: 'Famille', icon: 'famille' },
   { name: 'moi', label: 'Moi', icon: 'moi' }
 ];
-const FULLSCREEN = ['bienvenue', 'lecon', 'resultat'];
+const FULLSCREEN = ['bienvenue', 'lecon', 'jeu', 'resultat'];
 
 export function parse(hash) {
   const s = String(hash || '').replace(/^#/, '');
@@ -63,7 +64,7 @@ export function start() {
     document.documentElement.dataset.kind = p?.kind || 'adulte';
     voice.setEnabled(p ? p.voice !== false : true);
     const full = FULLSCREEN.includes(target);
-    app.className = 'app' + (target === 'lecon' ? ' lesson' : '');
+    app.className = 'app' + (target === 'lecon' || target === 'jeu' ? ' lesson' : '');
     app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + tabbar(target);
     const root = full ? app : app.querySelector('#page');
     cleanup = ROUTES[target].render(root, ctx, arg || target) || null;
