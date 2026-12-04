@@ -1,0 +1,99 @@
+/* Le juge : note chaque note d'un essai, en mode « attente » (l'appli attend la bonne note)
+   ou « en rythme » (le temps avance, on compare l'instant joué à l'instant prévu). Logique pure. */
+
+/**
+ * @typedef {{ i:number, m:number, bar:number, hit:boolean, grade?:string, delta?:number, held?:number|null,
+ *             firstTry?:boolean, wrong:number[] }} NoteResult
+ * @typedef {{ mode:'attente'|'rythme', notes:NoteResult[], extras:number, accuracy:number }} JudgeResult
+ */
+
+/* fenêtres en millisecondes ; au micro, la détection est plus lente : on élargit les deux */
+export const WINDOWS = { good: 150, near: 300, mic: 100 };
+
+/** @returns {'good'|'early'|'late'|'miss'} */
+export function grade(deltaMs, src) {
+  const extra = src === 'micro' ? WINDOWS.mic : 0;
+  const a = Math.abs(deltaMs);
+  if (a <= WINDOWS.good + extra) return 'good';
+  if (a <= WINDOWS.near + extra) return deltaMs < 0 ? 'early' : 'late';
+  return 'miss';
+}
+
+/** 1 = juste et à temps ; 0,5 = juste mais décalée ou écourtée ; 0 = fausse ou ratée */
+export function noteScore(r) {
+  if (!r.hit) return 0;
+  if (r.grade === 'good' && (r.held == null || r.held >= 0.6)) return 1;
+  return 0.5;
+}
+
+const fresh = (n) => ({ i: n.i, m: n.m, bar: n.bar, hit: false, wrong: [] });
+const copy = (rs) => rs.map((r) => ({ ...r, wrong: r.wrong.slice() }));
+
+export function createRhythmJudge(tl, { beatMs, src = 'midi' }) {
+  const near = WINDOWS.near + (src === 'micro' ? WINDOWS.mic : 0);
+  const res = tl.notes.map(fresh);
+  const at = (n) => n.t * beatMs;
+  const hitAt = new Map();
+  const end = Math.max(0, ...tl.notes.map((n) => (n.t + n.d) * beatMs));
+  let extras = 0;
+  const open = (n) => !res[n.i].hit && res[n.i].grade !== 'miss';
+  const nearest = (list, ms) => list.reduce((b, n) => (!b || Math.abs(ms - at(n)) < Math.abs(ms - at(b)) ? n : b), null);
+
+  return {
+    /** @returns {'hit'|'wrong'|'extra'} */
+    press(midi, ms) {
+      const cands = tl.notes.filter((n) => open(n) && Math.abs(ms - at(n)) <= near);
+      const same = nearest(cands.filter((n) => n.m === midi), ms);
+      if (same) {
+        const r = res[same.i], delta = Math.round(ms - at(same));
+        Object.assign(r, { hit: true, delta, grade: grade(delta, src), held: src === 'micro' ? null : undefined });
+        hitAt.set(same.i, ms);
+        return 'hit';
+      }
+      if (cands.length) { res[nearest(cands, ms).i].wrong.push(midi); return 'wrong'; }
+      extras++;
+      return 'extra';
+    },
+    release(midi, ms) {
+      if (src === 'micro') return;
+      const n = tl.notes.filter((x) => x.m === midi && res[x.i].hit && res[x.i].held === undefined).pop();
+      if (n) res[n.i].held = (ms - hitAt.get(n.i)) / (n.d * beatMs);
+    },
+    close(ms) {
+      tl.notes.forEach((n) => { if (open(n) && ms > at(n) + near) Object.assign(res[n.i], { hit: false, grade: 'miss' }); });
+    },
+    done(ms) { return tl.notes.every((n) => !open(n)) && ms >= end; },
+    /** @returns {JudgeResult} */
+    result() {
+      const notes = copy(res);
+      const accuracy = notes.length ? notes.reduce((s, r) => s + noteScore(r), 0) / notes.length : 1;
+      return { mode: 'rythme', notes, extras, accuracy };
+    }
+  };
+}
+
+export function createWaitJudge(tl) {
+  const res = tl.notes.map(fresh);
+  const pending = () => tl.notes.filter((n) => !res[n.i].hit);
+  const group = () => { const p = pending(); return p.length ? tl.notes.filter((n) => Math.abs(n.t - p[0].t) < 1e-6) : []; };
+  return {
+    expected() { return group().filter((n) => !res[n.i].hit); },
+    /** @returns {'ok'|'wrong'|'ignored'} */
+    press(midi) {
+      const g = group();
+      if (!g.length) return 'ignored';
+      const want = g.find((n) => !res[n.i].hit && n.m === midi);
+      if (want) { const r = res[want.i]; r.hit = true; r.firstTry = r.wrong.length === 0; return 'ok'; }
+      if (g.some((n) => n.m === midi)) return 'ignored';
+      res[g.find((n) => !res[n.i].hit).i].wrong.push(midi);
+      return 'wrong';
+    },
+    done() { return pending().length === 0; },
+    /** @returns {JudgeResult} */
+    result() {
+      const notes = copy(res);
+      const ok = notes.filter((r) => r.hit && r.firstTry).length;
+      return { mode: 'attente', notes, extras: 0, accuracy: notes.length ? ok / notes.length : 1 };
+    }
+  };
+}
