@@ -1,0 +1,33 @@
+/* Univers enfant : personnages, tournée, intermèdes, duel, fête.
+   Règle TDAH : rien de tout ça n'apparaît pendant un essai ni au-dessus du clavier. */
+
+/* ——— personnages ——— */
+.char { display: block; width: 120px; height: auto; overflow: visible; }
+.char .corps, .char .tete, .char .queue, .char .echarpe, .char .yeux, .char .etincelle { transform-box: fill-box; }
+
+.boule .corps { transform-origin: 50% 100%; animation: boule-rebond 1.3s ease-in-out infinite; }
+.boule.m-contente .corps { animation: boule-saut 0.9s cubic-bezier(.3, .7, .4, 1) infinite; }
+.boule.m-oups .corps { animation: boule-dandine 0.5s ease-in-out infinite; }
+.boule .yeux { transform-origin: center; animation: cligne 4s infinite; }
+.boule.m-contente .yeux { animation: none; }
+.boule .etincelle { transform-origin: center; animation: etincelle 0.9s ease-out infinite; }
+.boule .etincelle.e2 { animation-delay: 0.3s; }
+
+.kaze .queue { transform-origin: 0% 100%; animation: queue 2.4s ease-in-out infinite; }
+.kaze .echarpe { transform-origin: 30% 20%; animation: echarpe 1.6s ease-in-out infinite; }
+.kaze .yeux { transform-origin: center; animation: cligne 4.6s infinite; }
+.kaze.m-defi .corps { transform-origin: 50% 100%; animation: kaze-garde 1.2s ease-in-out infinite; }
+.kaze.m-salut .yeux { animation: none; }
+
+@keyframes boule-rebond { 0%, 100% { transform: translateY(0) scale(1.07, .93); } 50% { transform: translateY(-14px) scale(.96, 1.04); } }
+@keyframes boule-saut { 0% { transform: translateY(0) scale(1.12, .88); } 35% { transform: translateY(-44px) scale(.92, 1.08); } 70% { transform: translateY(-10px); } 100% { transform: translateY(0) scale(1.12, .88); } }
+@keyframes boule-dandine { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes etincelle { 0% { transform: scale(.2); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes queue { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+@keyframes echarpe { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+@keyframes kaze-garde { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .char *, .tour *, .cheer, .cheer *, .party, .party * { animation: none !important; }
+}
