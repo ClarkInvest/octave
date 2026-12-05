@@ -28,6 +28,22 @@
 @keyframes echarpe { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
 @keyframes kaze-garde { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 
+/* ——— carte de tournée ——— */
+.tour { display: block; width: 100%; height: auto; margin: 6px 0 2px; }
+.tour .road { fill: none; stroke: var(--velvet-2); stroke-width: 14; stroke-linecap: round; }
+.tour .road-line { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 8; }
+.tour .stop circle { fill: var(--velvet); stroke: var(--line); stroke-width: 2.5; }
+.tour .stop .num { fill: var(--mute); font: 600 13px var(--body); text-anchor: middle; }
+.tour .stop.done circle { fill: var(--amber); stroke: var(--amber-deep); }
+.tour .stop.done .num { fill: var(--ink); }
+.tour .stop.now circle:not(.halo) { fill: var(--lilac); stroke: var(--ivory); }
+.tour .stop.now .num { fill: var(--ink); }
+.tour .stop .halo { fill: none; stroke: var(--lilac); stroke-width: 2; opacity: .5; transform-box: fill-box; transform-origin: center; animation: halo 1.8s ease-out infinite; }
+.tour .concert .star { fill: var(--velvet); stroke: var(--amber); stroke-width: 2.5; stroke-linejoin: round; }
+.tour .concert.done .star, .tour .concert.now .star { fill: var(--amber); }
+.tour .concert .cap { fill: var(--amber); font: 600 11px var(--body); text-anchor: middle; }
+@keyframes halo { 0% { transform: scale(.8); opacity: .7; } 100% { transform: scale(1.25); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .char *, .tour *, .cheer, .cheer *, .party, .party * { animation: none !important; }
 }
