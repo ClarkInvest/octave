@@ -7,6 +7,7 @@ import { renderKeyboard } from '../ui/keyboard.js';
 import { createLights } from '../ui/lights.js';
 import { lessonFrame, markParts, renderNote, renderHold, renderQuiz, renderPlay, askContinue, retryBanner, playDemo } from '../ui/step-views.js';
 import { defiBar, streakBadge, coinPop } from '../ui/kid.js';
+import { boule } from '../ui/characters.js';
 
 const range = () => (window.innerWidth >= 700 ? [36, 84] : [48, 72]);
 
@@ -78,7 +79,15 @@ export function render(root, ctx, id) {
 
   function retry(res) {
     const msg = res ? 'Précision ' + Math.round(res.accuracy * 100) + ' %. ' + (kid ? 'Presque !' : 'Il faut 80 %.') : 'Exercice interrompu.';
-    retryBanner(stage, msg, () => view?.start());
+    retryBanner(stage, msg, () => view?.start(), undefined, kid ? boule('oups') : '');
+  }
+
+  /* enfant, entre deux défis : Boule fête le défi réussi (clavier caché, touches ignorées), puis on enchaîne */
+  function cheerThen(next) {
+    stopView(); lights.clear(); E.expect = null; busy = true;
+    kw.style.display = 'none'; stage.classList.remove('has-play');
+    stage.innerHTML = '<div class="cheer" role="status">' + boule('contente') + '<p class="display">Défi réussi !</p></div>';
+    later(() => { busy = false; next(); }, ctx.cheerMs ?? 1500);
   }
 
   function cheer() { if (kid) { streak++; streakBadge(bar, streak); } }
@@ -88,7 +97,7 @@ export function render(root, ctx, id) {
     const s = runner.state();
     if (s.done) return finishAll();
     if (keyOf(s) === pos) return drawStep(false);
-    if (s.part !== +pos.split(':')[0]) partDone(s.part);
+    if (s.part !== +pos.split(':')[0]) { partDone(s.part); if (kid) return cheerThen(enterStep); }
     enterStep();
   }
 

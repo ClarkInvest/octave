@@ -35,6 +35,13 @@
 .scene .boule { width: 112px; }
 .scene .kaze { width: 104px; }
 
+/* ——— leçon enfant : intermède et bandeau « Presque ! » ——— */
+.cheer { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; animation: cheer-in .25s ease-out; }
+.cheer .boule { width: 150px; }
+.cheer p { margin: 0; font-size: 30px; color: var(--amber); }
+.retry .boule { width: 72px; margin: 0 auto -4px; }
+@keyframes cheer-in { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
 /* ——— carte de tournée ——— */
 .tour { display: block; width: 100%; height: auto; margin: 6px 0 2px; }
 .tour .road { fill: none; stroke: var(--velvet-2); stroke-width: 14; stroke-linecap: round; }

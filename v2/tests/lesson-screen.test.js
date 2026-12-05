@@ -20,7 +20,7 @@ const LT = {
   ] }
 };
 
-function setup(kind = 'adulte', part = null) {
+function setup(kind = 'adulte', part = null, extra = {}) {
   const store = createStore(fakeStorage());
   store.addProfile(kind === 'enfant' ? 'Léonard' : 'Axel', kind);
   if (part !== null) store.setProgress('LT', { part });
@@ -30,7 +30,7 @@ function setup(kind = 'adulte', part = null) {
     store, went, skipDemo: true,
     voice: { say() {}, hush: () => hushed++, enabled: () => true, setEnabled() {} },
     kid: () => kind === 'enfant', say() {}, go: (h) => went.push(h),
-    lessonById: (id) => (id === 'LT' ? LT : null), now: () => t, hushed: () => hushed
+    lessonById: (id) => (id === 'LT' ? LT : null), now: () => t, hushed: () => hushed, cheerMs: 0, ...extra
   };
   const root = document.createElement('div');
   root.style.cssText = 'position:absolute;left:-9999px;width:412px;height:915px';
@@ -85,13 +85,54 @@ test('leçon enfant : pastilles des défis + Boss, pas de son d’erreur', () =>
   s.end();
 });
 
-test('leçon enfant : pièce par défi', () => {
+test('leçon enfant : pièce par défi', async () => {
   const s = setup('enfant');
   tap(48); tap(60);
   eq(s.store.current().coins, 1);
+  await tick(10);
   ok(s.root.querySelector('.defis span.now')?.textContent === 'Copie-moi', 'défi suivant');
   tap(62);
   eq(s.store.current().coins, 2); eq(s.ctx.went, ['#jeu-LT']);
+  s.end();
+});
+
+test('leçon enfant : intermède entre deux défis', async () => {
+  const s = setup('enfant');
+  tap(48); tap(60);
+  ok(s.root.querySelector('#stage .cheer .boule.m-contente'), 'Boule contente');
+  ok(/Défi réussi !/.test(s.root.querySelector('#stage').textContent), 'texte');
+  tap(62); eq(s.ctx.went.length, 0, 'pas de touche pendant l’intermède');
+  await tick(10);
+  ok(!s.root.querySelector('.cheer'), 'intermède fini');
+  eq(s.root.querySelector('.defis span.now')?.textContent, 'Copie-moi');
+  s.end();
+});
+
+test('leçon enfant : quitter pendant l’intermède', async () => {
+  const s = setup('enfant', null, { cheerMs: 50 });
+  tap(48); tap(60);
+  s.cleanup();
+  await tick(80);
+  ok(!/Joue Ré/.test(s.root.querySelector('#stage').textContent), 'pas de défi suivant après la sortie');
+  s.root.remove();
+});
+
+test('leçon enfant : Boule « oups » si l’exercice est à refaire', async () => {
+  const LQ = { ...LT, id: 'LQ', enfant: { minutes: 5, mission: 'Test', stages: ['attente'], passes: 1, parts: [
+    { kind: 'defi', label: 'Joue', steps: [{ type: 'play', rh: 'C4 D4', mode: 'attente', tempo: 70 }] }
+  ] } };
+  let view = null;
+  const s = setup('enfant', null, { lessonById: () => LQ, playView: (el, opts) => (view = { opts, start() {}, stop() {} }) });
+  await tick(10);
+  view.opts.onDone({ accuracy: 0.5 });
+  ok(s.root.querySelector('.retry .boule.m-oups'), 'Boule oups');
+  s.end();
+});
+
+test('leçon adulte : pas de personnage', () => {
+  const s = setup();
+  tap(60);
+  ok(!s.root.querySelector('.char'), 'aucun personnage');
   s.end();
 });
 

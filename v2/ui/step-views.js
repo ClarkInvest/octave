@@ -79,9 +79,9 @@ export function askContinue(stage, onNext) {
 }
 
 /** Bandeau au-dessus d'un exercice : avant le départ (en rythme), ou après un essai raté ou interrompu. */
-export function retryBanner(stage, msg, onRetry, label = 'Encore une fois') {
+export function retryBanner(stage, msg, onRetry, label = 'Encore une fois', art = '') {
   stage.querySelector('.retry')?.remove();
-  stage.insertAdjacentHTML('afterbegin', '<div class="retry">' + (msg ? '<p class="say">' + esc(msg) + '</p>' : '') + '<button class="btn" id="retry">' + esc(label) + '</button></div>');
+  stage.insertAdjacentHTML('afterbegin', '<div class="retry">' + art + (msg ? '<p class="say">' + esc(msg) + '</p>' : '') + '<button class="btn" id="retry">' + esc(label) + '</button></div>');
   stage.querySelector('#retry').addEventListener('click', () => { stage.querySelector('.retry')?.remove(); onRetry(); });
 }
 
