@@ -39,6 +39,22 @@ test('accueil : enfant → pièces et durée enfant', () => {
   const { root, text } = show('enfant', (s) => s.addCoins(7));
   ok(/7/.test(root.querySelector('.coins')?.textContent || ''), 'pièces'); ok(/6 minutes/.test(text), 'durée enfant');
 });
+test('accueil enfant : Boule et la tournée', () => {
+  const { root } = show('enfant');
+  ok(root.querySelector('.scene .boule.m-calme'), 'Boule'); ok(root.querySelector('.tour'), 'tournée');
+  ok(!root.querySelector('.steps'), 'pas de pastilles');
+  eq(root.querySelector('.tour .stop.now')?.dataset.id, 'L1');
+});
+test('accueil enfant : Kaze après une leçon réussie', () => {
+  ok(!show('enfant').root.querySelector('.kaze'), 'profil neuf : pas de Kaze');
+  ok(show('enfant', (s) => pass(s, 'L1')).root.querySelector('.scene .kaze'), 'après L1 réussie');
+  ok(!show('enfant', (s) => s.recordLesson('L1', { stars: 1, best: 0.6 })).root.querySelector('.kaze'), '1 étoile ne suffit pas');
+});
+test('accueil adulte : inchangé', () => {
+  const { root } = show('adulte', (s) => pass(s, 'L1'));
+  ok(!root.querySelector('.char'), 'pas de personnage'); ok(!root.querySelector('.tour'), 'pas de tournée');
+  ok(root.querySelector('.steps'), 'pastilles');
+});
 test('accueil : tout réussi → chapitre terminé, rejouer le concert', () => {
   const { root, text } = show('adulte', (s) => pass(s, 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'));
   ok(/Chapitre 1 terminé/.test(text), 'terminé'); ok(root.querySelector('a[href="#jeu-L7"]'), 'concert');

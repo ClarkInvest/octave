@@ -1,6 +1,8 @@
 /* Accueil = le cours. Un seul gros bouton : la leçon à faire (la première pas encore réussie, 2 étoiles ou plus). */
 import { h, esc, ICON, greeting } from '../ui/dom.js';
 import { LESSONS, CHAPTERS, nextLesson } from '../lessons/index.js';
+import { boule, kaze } from '../ui/characters.js';
+import { tourMap } from '../ui/tour.js';
 
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const NAME = ['Do', '', 'Ré', '', 'Mi', 'Fa', '', 'Sol', '', 'La', '', 'Si'];
@@ -43,7 +45,11 @@ export function render(root, ctx) {
   const passed = (l) => ctx.store.lesson(l.id).stars >= 2;
   const todo = LESSONS.find((l) => !passed(l));
   const doneCount = LESSONS.filter(passed).length;
-  const steps = LESSONS.map((l) => '<i class="' + (passed(l) ? 'done' : l === todo ? 'now' : '') + '"></i>').join('');
+  const state = (l) => (passed(l) ? 'done' : l === todo ? 'now' : 'next');
+  const steps = kid ? tourMap(LESSONS, state)
+    : '<div class="steps" aria-hidden="true">' + LESSONS.map((l) => '<i class="' + (passed(l) ? 'done' : l === todo ? 'now' : '') + '"></i>').join('') + '</div>';
+  /* la scène : Boule, et Kaze dès qu'il a été battu une fois (une leçon à 2 étoiles) */
+  const scene = kid ? '<div class="scene">' + boule('calme') + (doneCount ? kaze('calme') : '') + '</div>' : '';
   const next = todo && nextLesson(todo.id);
   const after = !todo ? '' : next ? 'Ensuite : leçon ' + next.n + ', ' + next.title + '.' : 'C’est la dernière leçon du chapitre.';
 
@@ -53,7 +59,7 @@ export function render(root, ctx) {
     (ctx.store.notice === 'corrupt' ? '<div class="banner" role="status"><span>Ta sauvegarde était abîmée, une copie a été gardée.</span><button aria-label="Fermer" id="nb">×</button></div>' : '') +
     '<section class="chapter"><h2>Chapitre ' + ch.n + ', ' + ch.title.toLowerCase() + '</h2>' +
       '<p class="muted">' + (doneCount ? doneCount + ' leçon' + (doneCount > 1 ? 's' : '') + ' réussie' + (doneCount > 1 ? 's' : '') + ' sur ' + ch.size : 'Leçon 1 sur ' + ch.size) + '</p>' +
-      '<div class="steps" aria-hidden="true">' + steps + '</div></section>' +
+      steps + '</section>' + scene +
     (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch)) +
     (after ? '<p class="next muted">' + esc(after) + '</p>' : '') +
     '<div class="status ' + ctx.input.source() + '"><i></i>' + esc(ctx.input.label()) + '</div>');

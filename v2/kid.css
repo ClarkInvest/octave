@@ -28,6 +28,13 @@
 @keyframes echarpe { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
 @keyframes kaze-garde { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 
+/* ——— accueil enfant : la scène ——— */
+.scene { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 4px; margin: 4px 0 -18px; padding-top: 18px; z-index: 1; }
+.scene::before { content: ''; position: absolute; inset: 0 12% 14px; border-radius: 50% 50% 0 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 182, 72, .22), transparent 70%); z-index: -1; }
+.scene .boule { width: 112px; }
+.scene .kaze { width: 104px; }
+
 /* ——— carte de tournée ——— */
 .tour { display: block; width: 100%; height: auto; margin: 6px 0 2px; }
 .tour .road { fill: none; stroke: var(--velvet-2); stroke-width: 14; stroke-linecap: round; }
