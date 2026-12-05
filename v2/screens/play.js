@@ -133,10 +133,13 @@ export function render(root, ctx, id) {
     if (!bonus) weakBars(tl, res).forEach((w) => store.addWeak({ lesson: id, bar: w.bar, misses: w.misses }));
     S.fails = r.validated ? 0 : S.fails + 1;
     const extra = r.slowed && r.stars >= 2 ? '<p class="muted">Réussi à ' + pct(S.factor) + ' du tempo. Prochain essai un peu plus vite.</p>' : '';
-    const boss = !r.again ? '' : kid ? kaze('defi') + '<p class="muted">Pas mal… Encore une fois !</p>' : '<p class="muted">Encore une fois.</p>';
+    const duel = r.again && kid; /* Kaze à côté du bilan : en dessous, la carte déborderait sur le clavier du téléphone */
+    const boss = !r.again ? '' : kid ? '<p class="muted">Pas mal… Encore une fois !</p>' : '<p class="muted">Encore une fois.</p>';
+    const body = '<div class="t-stars">' + starRow(r.stars) + '</div>' +
+      '<b class="t-acc">Précision ' + pct(res.accuracy) + '</b><p class="remark">' + esc(t.text) + '</p>' + extra + boss;
     host.querySelector('.tcard')?.remove();
-    host.insertAdjacentHTML('beforeend', '<div class="tcard" role="status"><div class="t-stars">' + starRow(r.stars) + '</div>' +
-      '<b class="t-acc">Précision ' + pct(res.accuracy) + '</b><p class="remark">' + esc(t.text) + '</p>' + extra + boss + '</div>');
+    host.insertAdjacentHTML('beforeend', duel ? '<div class="tcard duel" role="status">' + kaze('defi') + '<div class="t-body">' + body + '</div></div>'
+      : '<div class="tcard" role="status">' + body + '</div>');
     ctx.say(t.text);
     if (bonus) return bonusEnd(r);
     if (r.validated) store.setProgress(id, { stage: S.idx + 1, passes: r.passes });

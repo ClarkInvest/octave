@@ -51,6 +51,8 @@
 /* ——— jeu enfant : le duel (avant et après un essai, jamais pendant) ——— */
 .tcard.duel { display: flex; flex-direction: row; align-items: center; gap: 12px; text-align: left; }
 .tcard.duel .remark { margin: 0; text-wrap: pretty; }
+.tcard.duel .t-body { flex: 1; min-width: 0; }
+.tcard.duel .t-stars { justify-content: flex-start; }
 .tcard.duel .kaze { width: 92px; flex: none; }
 .tcard .kaze { width: 84px; margin: 4px auto 0; }
 

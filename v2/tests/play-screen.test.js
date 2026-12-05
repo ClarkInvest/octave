@@ -83,6 +83,8 @@ test('jeu : enfant, boss deux fois', async () => {
   s.click('go'); s.last().finish(res('rythme', 0.9));
   eq(s.store.lesson('LT').passes, 1); ok(/Pas mal… Encore une fois !/.test(s.root.textContent), 'encore');
   ok(s.root.querySelector('.tcard .kaze.m-defi'), 'Kaze relance le duel');
+  /* Kaze à côté du bilan, pas en dessous : sinon la carte déborde sur le clavier du téléphone */
+  ok(s.root.querySelector('.tcard.duel > .kaze + .t-body .t-acc'), 'Kaze à gauche, bilan à droite');
   s.click('again'); eq(s.last().started, 1); s.last().finish(res('rythme', 0.95));
   await wait(700);
   ok(s.went.includes('#resultat-LT'), 'résultat'); eq(s.store.current().coins, 10); eq(s.store.lesson('LT').stars, 3); s.end();
