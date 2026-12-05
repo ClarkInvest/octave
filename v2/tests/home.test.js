@@ -45,6 +45,10 @@ test('accueil enfant : Boule et la tournée', () => {
   ok(!root.querySelector('.steps'), 'pas de pastilles');
   eq(root.querySelector('.tour .stop.now')?.dataset.id, 'L1');
 });
+test('accueil enfant : la scène suit la tournée dans le chapitre (tablette : côte à côte)', () => {
+  const { root } = show('enfant');
+  ok(root.querySelector('.chapter.kid > .tour + .scene'), 'scène juste après la tournée');
+});
 test('accueil enfant : Kaze après une leçon réussie', () => {
   ok(!show('enfant').root.querySelector('.kaze'), 'profil neuf : pas de Kaze');
   ok(show('enfant', (s) => pass(s, 'L1')).root.querySelector('.scene .kaze'), 'après L1 réussie');

@@ -36,3 +36,18 @@ Vérifie d'abord, en bas de l'écran « Moi », que la version affichée est bie
 - [ ] **19. La fusée.** Tenir la touche fait monter la jauge. Si on lâche trop tôt, la jauge retombe et la voix dit « Plus longtemps ! ».
 - [ ] **20. Le Boss deux fois.** Le morceau en rythme doit être réussi deux fois. À la fin, le « Défi bonus : à 100 % » est proposé.
 - [ ] **21. Concentration.** Ressenti de Léonard : les défis sont-ils assez courts ? Y a-t-il un moment où il décroche ? Note à quel endroit.
+
+# Univers de Léonard (2.0.0-a3)
+
+Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a3 (ou plus récent). Captures de référence : `v2/qa/captures/univers/`.
+
+- [ ] **22. Accueil.** Sur le profil de Léonard : la carte de tournée (7 dates, le Concert à la fin), Boule qui rebondit sur la scène. Kaze n'arrive qu'après une leçon réussie à 2 étoiles.
+- [ ] **23. Tablette en paysage.** Boule et Kaze sont à droite de la tournée, et le bouton « C'est parti ! » se voit sans faire défiler.
+- [ ] **24. Défi réussi.** Entre deux défis, Boule saute de joie avec « Défi réussi ! » pendant environ une seconde et demie, puis le défi suivant démarre seul. Le clavier reste masqué pendant ce temps, et les lumières du Casio sont éteintes.
+- [ ] **25. Presque !** Un exercice raté affiche Boule « oups » au-dessus de « Encore une fois ».
+- [ ] **26. Le duel.** Avant le boss : « Kaze te défie : joue le morceau deux fois sans faute ! ». La carte disparaît dès « Jouer ». Après un premier passage réussi : « Pas mal… Encore une fois ! ».
+- [ ] **27. Rien pendant le jeu.** Aucun personnage ni aucune animation ne s'affiche pendant un essai.
+- [ ] **28. La fête.** Après le boss : confettis, Boule contente, Kaze qui salue et « Kaze s'incline. », lu aussi à voix haute.
+- [ ] **29. Animations réduites.** Dans les réglages d'Android (Accessibilité, « Supprimer les animations »), tout est immobile, et les confettis restent posés en guirlande.
+- [ ] **30. Adulte inchangé.** Sur le profil d'Axel, aucun personnage ni carte de tournée.
+- [ ] **31. Ressenti de Léonard.** Est-ce qu'il aime Boule et Kaze ? Trouve-t-il ça « bébé » ou « grand garçon » ? Est-ce que l'intermède le motive ou l'agace ?

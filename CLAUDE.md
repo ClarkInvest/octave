@@ -117,7 +117,16 @@ Le détail est dans `docs/superpowers/specs/`.
   - **Écrans.** `screens/lesson.js` (orchestration ; l'affichage des pas est dans `ui/step-views.js`), `screens/play.js` (route `#jeu-ID`), `screens/home.js`.
   - **Sauvegarde.** Schéma 2 : `stage`, `passes` et `part` par leçon ; `coins` et `weak` par profil.
   - **Attention.** Ne jamais monter une vue de jeu pendant la distribution d'un événement de l'Engine (il transmet l'événement aux auditeurs ajoutés en cours de route) : monter au tick suivant.
-- L'univers visuel enfant (mascotte, décor) est prévu pour l'étape 3 ou 4.
+- **Univers de Léonard (fait, 2.0.0-a3, 5 décembre 2026, avant l'étape 3).** Spec `docs/superpowers/specs/2026-12-05-octave2-univers-enfant-design.md`.
+  - **Personnages** (`v2/ui/characters.js`, dessins SVG en couleurs plates, animés en CSS dans `v2/kid.css`) :
+    - Boule, une boule jaune **sans bras** (le choix de Léonard), humeurs calme, contente et oups ;
+    - Kaze, chat sabreur original (mèche argent, cicatrice légère, écharpe rouge, un katana rouge), humeurs calme, defi et salut. C'est le boss ; il arrive à l'accueil après une leçon à 2 étoiles.
+    - **Droit d'auteur.** Léonard est fan de Roronoa Zoro, mais Kaze ne doit jamais lui ressembler : pas de mèche verte, pas de bandeau, pas de trois sabres.
+  - **Où ils apparaissent** : accueil (scène et carte de tournée, `v2/ui/tour.js`), intermède « Défi réussi ! » entre deux défis, Boule « oups » dans le bandeau « Presque ! », carte de duel avant le boss, fête au résultat.
+  - **Règles.**
+    - Rien n'apparaît ni ne bouge pendant un essai, ni au-dessus du clavier (TDAH).
+    - « Animations réduites » arrête tout.
+    - Le mode adulte et le format de sauvegarde ne changent pas.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

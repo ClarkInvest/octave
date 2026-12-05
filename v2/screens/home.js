@@ -57,9 +57,9 @@ export function render(root, ctx) {
     '<div class="top"><div class="hello"><span class="avatar">' + esc(p.name[0].toUpperCase()) + '</span><b>' + greeting() + ' ' + esc(p.name) + '</b></div>' +
       (kid ? '<span class="coins" aria-label="' + (p.coins || 0) + ' pièces"><i></i>' + (p.coins || 0) + '</span>' : '') + '</div>' +
     (ctx.store.notice === 'corrupt' ? '<div class="banner" role="status"><span>Ta sauvegarde était abîmée, une copie a été gardée.</span><button aria-label="Fermer" id="nb">×</button></div>' : '') +
-    '<section class="chapter"><h2>Chapitre ' + ch.n + ', ' + ch.title.toLowerCase() + '</h2>' +
+    '<section class="chapter' + (kid ? ' kid' : '') + '"><h2>Chapitre ' + ch.n + ', ' + ch.title.toLowerCase() + '</h2>' +
       '<p class="muted">' + (doneCount ? doneCount + ' leçon' + (doneCount > 1 ? 's' : '') + ' réussie' + (doneCount > 1 ? 's' : '') + ' sur ' + ch.size : 'Leçon 1 sur ' + ch.size) + '</p>' +
-      steps + '</section>' + scene +
+      steps + scene + '</section>' +
     (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch)) +
     (after ? '<p class="next muted">' + esc(after) + '</p>' : '') +
     '<div class="status ' + ctx.input.source() + '"><i></i>' + esc(ctx.input.label()) + '</div>');

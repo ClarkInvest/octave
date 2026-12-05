@@ -34,6 +34,12 @@
   background: radial-gradient(ellipse at 50% 100%, rgba(255, 182, 72, .22), transparent 70%); z-index: -1; }
 .scene .boule { width: 112px; }
 .scene .kaze { width: 104px; }
+/* tablette en paysage : la scène à droite de la tournée, pour garder « C'est parti ! » visible sans défiler */
+@media (min-width: 900px) and (orientation: landscape) {
+  .chapter.kid { display: grid; grid-template-columns: 1fr 250px; column-gap: 8px; }
+  .chapter.kid > :not(.scene) { grid-column: 1; }
+  .chapter.kid > .scene { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
+}
 
 /* ——— leçon enfant : intermède et bandeau « Presque ! » ——— */
 .cheer { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; animation: cheer-in .25s ease-out; }
@@ -43,7 +49,8 @@
 @keyframes cheer-in { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ——— jeu enfant : le duel (avant et après un essai, jamais pendant) ——— */
-.tcard.duel { display: flex; align-items: center; gap: 12px; text-align: left; }
+.tcard.duel { display: flex; flex-direction: row; align-items: center; gap: 12px; text-align: left; }
+.tcard.duel .remark { margin: 0; text-wrap: pretty; }
 .tcard.duel .kaze { width: 92px; flex: none; }
 .tcard .kaze { width: 84px; margin: 4px auto 0; }
 
@@ -76,4 +83,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .char *, .tour *, .cheer, .cheer *, .party, .party * { animation: none !important; }
+  .confetti { top: 2px; } /* immobiles : une guirlande entière, pas coupée */
 }
