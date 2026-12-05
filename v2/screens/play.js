@@ -10,6 +10,7 @@ import { analyse, weakBars, drillSteps } from '../teacher.js';
 import { STAGES, stagesFor, validates } from '../lessons/stages.js';
 import { starsFor } from '../lessons/score.js';
 import { streakBadge } from '../ui/kid.js';
+import { kaze, KAZE } from '../ui/characters.js';
 
 /** Décision après un essai d'étape (logique pure). */
 export function afterTry({ stage, index, count, kind, passes = 0, need = 2 }, accuracy, factor) {
@@ -78,11 +79,18 @@ export function render(root, ctx, id) {
     list.forEach((b) => foot.querySelector('#' + b.id)?.addEventListener('click', b.on));
   }
 
+  const clearCards = () => host.querySelectorAll('.tcard').forEach((c) => c.remove());
+
   function intro() {
     mountView();
     const st = stage();
+    /* enfant, dernière étape : le boss est un duel contre Kaze (la carte part dès qu'on joue) */
+    const duel = kid && !S.drill && !bonus && S.idx === stages.length - 1;
+    clearCards();
+    if (duel) host.insertAdjacentHTML('beforeend', '<div class="tcard duel" role="status">' + kaze('defi') +
+      '<p class="remark">' + KAZE + ' te défie : joue le morceau deux fois sans faute !</p></div>');
     ctx.say(S.drill ? (kid ? 'Défi : la mesure ' + S.drill.bar + ' !' : 'On travaille la mesure ' + S.drill.bar + ', plus lentement.')
-      : (kid ? (S.idx === stages.length - 1 ? 'Le boss ! ' : '') : 'Étape ' + (S.idx + 1) + ' : ') + st.label + '.');
+      : (kid ? (duel ? KAZE + ' te défie ! ' : '') : 'Étape ' + (S.idx + 1) + ' : ') + st.label + '.');
     const listenFirst = !kid && !S.drill && st.mode === 'attente';
     buttons([
       ...(listenFirst ? [{ id: 'listen', cls: 'btn quiet', html: 'Écouter d’abord', on: listen }] : []),
@@ -92,7 +100,7 @@ export function render(root, ctx, id) {
   }
 
   function play() {
-    host.querySelector('.tcard')?.remove();
+    clearCards();
     S.view.start();
     buttons([{ id: 'slower', cls: 'btn quiet', html: 'Plus lent', off: S.drill || S.view.factor() <= 0.5 + 1e-9, on: slower }]);
   }
@@ -125,7 +133,7 @@ export function render(root, ctx, id) {
     if (!bonus) weakBars(tl, res).forEach((w) => store.addWeak({ lesson: id, bar: w.bar, misses: w.misses }));
     S.fails = r.validated ? 0 : S.fails + 1;
     const extra = r.slowed && r.stars >= 2 ? '<p class="muted">Réussi à ' + pct(S.factor) + ' du tempo. Prochain essai un peu plus vite.</p>' : '';
-    const boss = r.again ? '<p class="muted">' + (kid ? 'Encore une fois pour battre le boss !' : 'Encore une fois.') + '</p>' : '';
+    const boss = !r.again ? '' : kid ? kaze('defi') + '<p class="muted">Pas mal… Encore une fois !</p>' : '<p class="muted">Encore une fois.</p>';
     host.querySelector('.tcard')?.remove();
     host.insertAdjacentHTML('beforeend', '<div class="tcard" role="status"><div class="t-stars">' + starRow(r.stars) + '</div>' +
       '<b class="t-acc">Précision ' + pct(res.accuracy) + '</b><p class="remark">' + esc(t.text) + '</p>' + extra + boss + '</div>');

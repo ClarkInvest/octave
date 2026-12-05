@@ -2,6 +2,16 @@
    La leçon n'est finie qu'avec le morceau réussi : ici, on fête et on enchaîne. */
 import { h, esc, ICON } from '../ui/dom.js';
 import { lessonById, nextLesson } from '../lessons/index.js';
+import { boule, kaze, KAZE } from '../ui/characters.js';
+
+const COLORS = 4;
+/* la fête de l'enfant : confettis, Boule ravie, Kaze qui s'incline */
+function party() {
+  const bits = Array.from({ length: 14 }, (_, i) => '<i class="confetti c' + (i % COLORS) + '" style="left:' + ((i * 37) % 100) +
+    '%;animation-delay:' + ((i % 7) * 0.18).toFixed(2) + 's"></i>').join('');
+  return '<div class="party">' + bits + '<div class="party-cast">' + boule('contente') + kaze('salut') + '</div>' +
+    '<p class="party-line">' + KAZE + ' s’incline.</p></div>';
+}
 
 export function render(root, ctx, id) {
   let last = null;
@@ -15,7 +25,7 @@ export function render(root, ctx, id) {
     : last.stars === 2 ? 'La 3e étoile, c’est à partir de 95 % de précision.' : 'La 2e étoile, c’est à partir de 80 % de précision.';
   const coins = kid ? '<p class="coins-line">' + (p.coins || 0) + ' pièces</p>' : '';
 
-  h(root, '<main class="page result"><div class="res-body">' +
+  h(root, '<main class="page result' + (kid ? ' kid' : '') + '"><div class="res-body">' + (kid ? party() : '') +
     '<div class="big-stars" role="img" aria-label="' + last.stars + ' étoile' + (last.stars > 1 ? 's' : '') + ' sur 3">' + starsHtml + '</div>' +
     '<h1 class="display">' + title + '</h1>' +
     '<p class="score">Précision <b>' + Math.round(last.accuracy * 100) + ' %</b></p>' +
@@ -26,7 +36,7 @@ export function render(root, ctx, id) {
       (kid ? '<button class="link" id="bonus">Défi bonus : à 100 %</button>' : '') +
     '</div></main>');
 
-  ctx.say(title + '.');
+  ctx.say(title + '.' + (kid ? ' ' + KAZE + ' s’incline.' : ''));
   root.querySelector('#bonus')?.addEventListener('click', () => { sessionStorage.setItem('octave2.bonus', '1'); ctx.go('#jeu-' + id); });
   return () => ctx.voice.hush();
 }

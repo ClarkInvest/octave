@@ -42,6 +42,22 @@
 .retry .boule { width: 72px; margin: 0 auto -4px; }
 @keyframes cheer-in { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 
+/* ——— jeu enfant : le duel (avant et après un essai, jamais pendant) ——— */
+.tcard.duel { display: flex; align-items: center; gap: 12px; text-align: left; }
+.tcard.duel .kaze { width: 92px; flex: none; }
+.tcard .kaze { width: 84px; margin: 4px auto 0; }
+
+/* ——— résultat enfant : la fête ——— */
+.party { position: relative; overflow: hidden; padding-top: 8px; }
+.party-cast { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
+.party-cast .boule { width: 118px; }
+.party-cast .kaze { width: 108px; }
+.party-line { margin: 4px 0 10px; color: var(--amber); font-family: var(--display); font-size: 20px; }
+.confetti { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; animation: confetti 2.4s linear infinite; }
+.confetti.c0 { background: var(--amber); } .confetti.c1 { background: var(--lilac); }
+.confetti.c2 { background: var(--coral); } .confetti.c3 { background: #7FE7FF; }
+@keyframes confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(240px) rotate(540deg); opacity: 0; } }
+
 /* ——— carte de tournée ——— */
 .tour { display: block; width: 100%; height: auto; margin: 6px 0 2px; }
 .tour .road { fill: none; stroke: var(--velvet-2); stroke-width: 14; stroke-linecap: round; }

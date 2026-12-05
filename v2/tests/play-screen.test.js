@@ -81,10 +81,27 @@ test('jeu : enfant, boss deux fois', async () => {
   const s = setup('enfant', { stage: 1 });
   ok(!s.root.querySelector('#listen.btn'), 'pas d’écoute imposée');
   s.click('go'); s.last().finish(res('rythme', 0.9));
-  eq(s.store.lesson('LT').passes, 1); ok(/Encore une fois pour battre le boss/.test(s.root.textContent), 'encore');
+  eq(s.store.lesson('LT').passes, 1); ok(/Pas mal… Encore une fois !/.test(s.root.textContent), 'encore');
+  ok(s.root.querySelector('.tcard .kaze.m-defi'), 'Kaze relance le duel');
   s.click('again'); eq(s.last().started, 1); s.last().finish(res('rythme', 0.95));
   await wait(700);
   ok(s.went.includes('#resultat-LT'), 'résultat'); eq(s.store.current().coins, 10); eq(s.store.lesson('LT').stars, 3); s.end();
+});
+test('jeu enfant : Kaze te défie avant le boss', () => {
+  const s = setup('enfant', { stage: 1 });
+  ok(s.root.querySelector('.tcard.duel .kaze.m-defi'), 'carte de duel');
+  ok(/Kaze te défie : joue le morceau deux fois sans faute !/.test(s.root.textContent), 'texte');
+  s.click('go');
+  ok(!s.root.querySelector('.duel') && !s.root.querySelector('.char'), 'rien pendant l’essai'); s.end();
+});
+test('jeu enfant : pas de duel à la première étape', () => {
+  const s = setup('enfant');
+  ok(!s.root.querySelector('.duel'), 'pas de duel'); s.end();
+});
+test('jeu adulte : pas de personnage', () => {
+  const s = setup('adulte', { stage: 2 });
+  ok(!s.root.querySelector('.char'), 'aucun personnage'); s.click('go'); s.last().finish(res('rythme', 0.5));
+  ok(!s.root.querySelector('.char'), 'aucun personnage après l’essai'); s.end();
 });
 test('jeu : quitter éteint tout', () => {
   const s = setup(); s.click('go'); s.cleanup();
@@ -104,4 +121,20 @@ test('résultat : précision, leçon suivante, défi bonus enfant', () => {
   ok(/Précision 87 %/.test(root.textContent), 'précision'); ok(root.querySelector('a[href="#lecon-L3"]'), 'leçon suivante');
   root.querySelector('#bonus').click(); eq(sessionStorage.getItem('octave2.bonus'), '1'); eq(went, ['#jeu-LT']);
   sessionStorage.removeItem('octave2.bonus'); s.end();
+});
+test('résultat enfant : la fête', () => {
+  sessionStorage.setItem('octave2.last', JSON.stringify({ id: 'LT', stars: 3, accuracy: 0.97 }));
+  const s = setup('enfant');
+  const root = document.createElement('div');
+  result.render(root, { ...s.ctx, go() {} }, 'LT');
+  ok(root.querySelectorAll('.party .confetti').length >= 10, 'confettis');
+  ok(root.querySelector('.party .boule.m-contente'), 'Boule'); ok(root.querySelector('.party .kaze.m-salut'), 'Kaze');
+  ok(/Kaze s’incline\./.test(root.textContent), 'texte'); s.end();
+});
+test('résultat adulte : sobre', () => {
+  sessionStorage.setItem('octave2.last', JSON.stringify({ id: 'LT', stars: 2, accuracy: 0.85 }));
+  const s = setup('adulte');
+  const root = document.createElement('div');
+  result.render(root, { ...s.ctx, go() {} }, 'LT');
+  ok(!root.querySelector('.char') && !root.querySelector('.party'), 'pas de fête'); s.end();
 });
