@@ -53,3 +53,14 @@ Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a3.1 (ou plus récent). Ca
 - [ ] **29. Animations réduites.** Dans les réglages d'Android (Accessibilité, « Supprimer les animations »), tout est immobile, et les confettis restent posés en guirlande.
 - [ ] **30. Adulte inchangé.** Sur le profil d'Axel, aucun personnage ni carte de tournée.
 - [ ] **31. Ressenti de Léonard.** Est-ce qu'il aime Boule et Kaze ? Trouve-t-il ça « bébé » ou « grand garçon » ? Est-ce que l'intermède le motive ou l'agace ?
+
+# Câble MIDI (2.0.0-a4)
+
+Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a4 (ou plus récent). Captures de référence : `v2/qa/captures/cable/`. Ouvre le panneau par « Moi › Câble MIDI », ou par « Le câble ne marche pas ? » en bas de l'accueil.
+
+- [ ] **32. Autorisation.** L'étape 1 a sa pastille allumée (ambre). Si elle est rouge, suis les quatre étapes affichées. Note le nom exact du réglage dans Chrome si ce n'est pas « Appareils MIDI ».
+- [ ] **33. Câble vu.** L'étape 2 affiche « Câble vu : » avec le nom du câble (sans doute « C2MIDI Pro »). Sinon : Casio allumé, câble débranché puis rebranché, « Rechercher le câble ». Note ce qui a marché.
+- [ ] **34. Notes.** Joue une touche : l'étape 3 affiche le nom de la note, par exemple « Do3 reçu ». Si rien ne vient, inverse les deux fiches MIDI à l'arrière du Casio.
+- [ ] **35. Lumières, main droite.** « Allumer le Do du milieu : Main droite » allume le Do du milieu pendant une seconde et demie, avec le canal 4. Sinon, essaie d'autres canaux et note celui qui marche.
+- [ ] **36. Lumières, main gauche.** Même chose avec « Main gauche » et le canal 3.
+- [ ] **37. Réglage gardé.** Change un canal, ferme l'appli, rouvre-la : le canal choisi est toujours là, et la leçon 1 allume bien le Casio.

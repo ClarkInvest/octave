@@ -10,8 +10,9 @@ import * as result from './screens/result.js';
 import * as play from './screens/play.js';
 import * as me from './screens/me.js';
 import * as soon from './screens/soon.js';
+import * as cable from './screens/cable.js';
 
-export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, resultat: result, moi: me, morceaux: soon, famille: soon };
+export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, resultat: result, moi: me, morceaux: soon, famille: soon, cable };
 export const TABS = [
   { name: 'accueil', label: 'Cours', icon: 'cours' },
   { name: 'morceaux', label: 'Morceaux', icon: 'morceaux' },
@@ -65,7 +66,7 @@ export function start() {
     voice.setEnabled(p ? p.voice !== false : true);
     const full = FULLSCREEN.includes(target);
     app.className = 'app' + (target === 'lecon' || target === 'jeu' ? ' lesson' : '');
-    app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + tabbar(target);
+    app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + tabbar(target === 'cable' ? 'moi' : target);
     const root = full ? app : app.querySelector('#page');
     cleanup = ROUTES[target].render(root, ctx, arg || target) || null;
     window.scrollTo(0, 0);

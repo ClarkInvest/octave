@@ -13,7 +13,7 @@ export function render(root, ctx) {
     '<div class="row"><div><b>Nouveau profil</b><small>Pour un autre adulte ou un enfant.</small></div><button class="pick" id="add-profile">Ajouter un profil</button></div></div>';
   h(root, '<div class="me"><h1 class="display">' + esc(p.name) + '</h1><p class="muted">Profil ' + p.kind + '</p>' +
     '<div class="rows">' +
-      '<div class="row"><div><b>Mon clavier</b><small>' + esc(inp.label()) + '</small>' + (help ? '<small style="color:var(--coral)">' + esc(help) + '</small>' : '') + '</div></div>' +
+      '<div class="row"><div><b>Mon clavier</b><small>' + esc(inp.label()) + '</small>' + (help ? '<small style="color:var(--coral)">' + esc(help) + '</small>' : '') + '</div><button class="pick" id="cable-open">Câble MIDI</button></div>' +
       '<div class="row"><div><b>Micro</b><small>Si le câble n’est pas branché, le téléphone écoute le piano.</small></div>' + sw('mic', !!ctx.store.data.input.mic, 'Micro') + '</div>' +
       '<div class="row"><div><b>Voix</b><small>Lit les consignes à voix haute.</small></div>' + sw('voice', p.voice !== false, 'Voix') + '</div>' +
       '<div class="row"><div><b>Remettre à zéro</b><small>Efface les leçons et les étoiles de ' + esc(p.name) + '.</small></div><button class="danger" id="reset">Effacer</button></div>' +
@@ -26,6 +26,7 @@ export function render(root, ctx) {
     ctx.go('#accueil');
   }));
   root.querySelector('#add-profile').addEventListener('click', () => ctx.go('#nouveau'));
+  root.querySelector('#cable-open').addEventListener('click', () => ctx.go('#cable'));
 
   root.querySelector('#mic').addEventListener('click', async (e) => {
     const on = e.currentTarget.getAttribute('aria-checked') !== 'true';

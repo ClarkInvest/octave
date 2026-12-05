@@ -4,7 +4,7 @@
 export const KEY = 'octave2';
 export const SCHEMA = 2;
 
-const defaultInput = () => ({ source: 'auto', channel: 4, leftChannel: 3, lights: true, volume: 0.6, mic: false });
+const defaultInput = () => ({ source: 'auto', channel: 4, leftChannel: 3, lights: true, volume: 0.6, mic: false, out: '' });
 const fresh = () => ({ schema: SCHEMA, current: null, profiles: {}, input: defaultInput() });
 const LESSON = { stars: 0, best: 0, at: 0, stage: 0, passes: 0, part: 0 };
 const WEAK_MAX = 50;

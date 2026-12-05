@@ -62,7 +62,8 @@ export function render(root, ctx) {
       steps + scene + '</section>' +
     (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch)) +
     (after ? '<p class="next muted">' + esc(after) + '</p>' : '') +
-    '<div class="status ' + ctx.input.source() + '"><i></i>' + esc(ctx.input.label()) + '</div>');
+    '<div class="status ' + ctx.input.source() + '"><i></i>' + esc(ctx.input.label()) +
+      (ctx.input.source() === 'midi' ? '' : '<a href="#cable">Le câble ne marche pas ?</a>') + '</div>');
 
   root.querySelector('#nb')?.addEventListener('click', () => { ctx.store.clearNotice(); ctx.refresh(); });
   /* première visite d'un enfant : la voix lit la mission du jour */

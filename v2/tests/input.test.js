@@ -1,22 +1,24 @@
-import { test, eq } from './harness.js';
+import { test, eq, ok } from './harness.js';
 import { initInput, LABELS } from '../input.js';
 
-function fakeEngine(initStatus = 'nodevice') {
+function fakeEngine(initStatus = 'nodevice', outputs = [{ id: 'o1', name: 'C2MIDI' }]) {
   const listeners = new Set();
   const midi = {
-    supported: true, status: 'off', hooks: new Set(), outputs: [{ id: 'o1', name: 'C2MIDI' }], outId: null, channel: 1, lchannel: 0,
-    async init() { midi.status = initStatus; return initStatus; },
-    allOff() {}
+    supported: true, status: 'off', hooks: new Set(), inputs: [], outputs, outId: null, channel: 1, lchannel: 0,
+    next: null, sent: [], offs: 0,
+    async init() { midi.status = midi.next || initStatus; if (midi.status === 'ready') midi.inputs = [{ id: 'i1', name: 'C2MIDI Pro' }]; return midi.status; },
+    lightOn(ch, note, on) { if (!midi.outputs.length) return false; midi.sent.push([ch, note, on]); return true; },
+    allOff() { midi.offs++; }
   };
   return {
-    midi, accept: null,
+    midi, accept: null, name: (m) => ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'][m % 12] + (Math.floor(m / 12) - 2),
     mic: { running: false, async start() { this.running = true; return 'ready'; }, stop() { this.running = false; } },
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     emit(ev) { listeners.forEach((f) => f(ev)); },
     fire() { midi.hooks.forEach((f) => f()); }
   };
 }
-const fakeStore = () => ({ data: { input: { source: 'auto', channel: 4, leftChannel: 3, lights: true, volume: 0.6, mic: false } }, setInput(p) { Object.assign(this.data.input, p); } });
+const fakeStore = (patch = {}) => ({ data: { input: { source: 'auto', channel: 4, leftChannel: 3, lights: true, volume: 0.6, mic: false, out: '', ...patch } }, setInput(p) { Object.assign(this.data.input, p); } });
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 test('entrée : sans câble = clavier à l’écran', async () => {
@@ -57,7 +59,67 @@ test('entrée : accès MIDI refusé, aide affichée', async () => {
   const E = fakeEngine('denied'); const inp = initInput({ engine: E, store: fakeStore(), askNow: true });
   await tick();
   eq(inp.deniedHelp(), LABELS.denied);
-  eq(LABELS.denied, 'Chrome bloque le câble MIDI. Touche le cadenas à côté de l\'adresse, puis autorise « Appareils MIDI ».');
+  /* l'appli installée n'a pas de barre d'adresse : on renvoie vers l'écran Câble MIDI */
+  eq(LABELS.denied, 'Chrome bloque le câble MIDI. Ouvre « Câble MIDI » pour le débloquer.');
+});
+
+test('entrée : rechercher le câble après un refus', async () => {
+  const E = fakeEngine('denied'); const inp = initInput({ engine: E, store: fakeStore(), askNow: true });
+  await tick();
+  E.midi.next = 'ready';
+  eq(await inp.retry(), 'ready');
+  eq(inp.source(), 'midi'); eq(inp.deniedHelp(), null);
+  eq(inp.diag().inputs, ['C2MIDI Pro']);
+});
+test('entrée : la sortie choisie est retenue par son nom', async () => {
+  const outs = [{ id: 'o1', name: 'Synthé' }, { id: 'o2', name: 'C2MIDI Pro' }];
+  const E = fakeEngine('ready', outs), st = fakeStore({ out: 'C2MIDI Pro' });
+  const inp = initInput({ engine: E, store: st, askNow: true });
+  await tick();
+  eq(E.midi.outId, 'o2');
+  inp.setOut('o1');
+  eq(E.midi.outId, 'o1'); eq(st.data.input.out, 'Synthé');
+  eq(inp.diag().outId, 'o1');
+});
+test('entrée : canaux des lumières', async () => {
+  const E = fakeEngine('ready'), st = fakeStore(); const inp = initInput({ engine: E, store: st, askNow: true });
+  await tick();
+  inp.setChannels(2, 1);
+  eq([E.midi.channel, E.midi.lchannel], [2, 1]);
+  eq([st.data.input.channel, st.data.input.leftChannel], [2, 1]);
+  eq(E.midi.offs, 1); /* les anciennes lumières sont éteintes */
+  eq([inp.diag().channel, inp.diag().lchannel], [2, 1]);
+});
+test('entrée : test des lumières sur le Do du milieu', async () => {
+  const E = fakeEngine('ready'); const inp = initInput({ engine: E, store: fakeStore(), askNow: true });
+  await tick();
+  eq(inp.testLight(5, 0), true);
+  await tick();
+  eq(E.midi.sent, [[5, 60, true], [5, 60, false]]);
+  E.midi.outputs = [];
+  eq(inp.testLight(5, 0), false);
+});
+test('entrée : dernière note reçue, et suivi des changements', async () => {
+  const E = fakeEngine(); const inp = initInput({ engine: E, store: fakeStore(), askNow: true });
+  await tick();
+  let n = 0; const stop = inp.watch(() => n++);
+  eq(inp.lastNote(), null);
+  E.emit({ type: 'on', midi: 60, src: 'midi' });
+  eq(inp.lastNote().midi, 60); eq(inp.lastNote().name, 'Do3'); ok(n >= 1, 'prévenu');
+  E.emit({ type: 'on', midi: 62, src: 'ecran' });
+  eq(inp.lastNote().midi, 60); /* seul le câble compte */
+  stop(); const before = n;
+  E.emit({ type: 'on', midi: 64, src: 'midi' });
+  eq(n, before);
+});
+test('entrée : état de l’autorisation de Chrome', async () => {
+  const E = fakeEngine();
+  const a = initInput({ engine: E, store: fakeStore(), askNow: true, permissions: { query: async () => ({ state: 'denied' }) } });
+  eq(await a.permission(), 'denied');
+  const b = initInput({ engine: fakeEngine(), store: fakeStore(), askNow: true, permissions: { query: async () => { throw new Error('x'); } } });
+  eq(await b.permission(), 'inconnu');
+  const c = initInput({ engine: fakeEngine(), store: fakeStore(), askNow: true, permissions: null });
+  eq(await c.permission(), 'inconnu');
 });
 
 test('entrée : micro ignoré quand le câble est là', async () => {

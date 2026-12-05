@@ -1,7 +1,7 @@
 import { test, eq, ok, fakeStorage } from './harness.js';
 import { createStore, migrate, KEY, SCHEMA } from '../store.js';
 
-const DEF_INPUT = { source: 'auto', channel: 4, leftChannel: 3, lights: true, volume: 0.6, mic: false };
+const DEF_INPUT = { source: 'auto', channel: 4, leftChannel: 3, lights: true, volume: 0.6, mic: false, out: '' };
 
 test('sauvegarde : neuve', () => {
   const st = createStore(fakeStorage());

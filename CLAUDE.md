@@ -128,6 +128,11 @@ Le détail est dans `docs/superpowers/specs/`.
     - « Animations réduites » arrête tout.
     - Le mode adulte et le format de sauvegarde ne changent pas.
 - **Profils (2.0.0-a3.1).** « Moi » liste les autres profils (« Passer à … ») et propose « Ajouter un profil », qui ouvre l'écran d'accueil sur la route `#nouveau` (avec « Annuler »). `store.switchProfile(id)` change `current`, sans changer le format. Pas encore de protection du profil adulte (à prévoir dans Famille).
+- **Câble MIDI (2.0.0-a4).** Spec `docs/superpowers/specs/2026-12-05-octave2-cable-midi-design.md`.
+  - Écran `#cable` (`v2/screens/cable.js`), ouvert depuis « Moi » et depuis le lien « Le câble ne marche pas ? » de l'accueil (quand le câble n'est pas capté). Quatre étapes : autorisation de Chrome, câble vu, notes reçues, lumières (sortie, canaux droite et gauche, test sur le Do du milieu).
+  - `input.js` fournit `retry`, `permission`, `diag`, `setOut`, `setChannels`, `testLight`, `lastNote` et `watch`. engine.js n'a pas changé.
+  - **Canaux.** À la réception, le canal ne compte pas (engine.js masque le canal). Pour les lumières, le Casio allume les touches reçues sur ses canaux de guidage : 4 (main droite) et 3 (main gauche) par défaut. Ce n'est pas encore vérifié sur le LK-110.
+  - La sortie choisie est retenue par son nom dans `input.out` (ajouté aux valeurs par défaut, sans migration).
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.
