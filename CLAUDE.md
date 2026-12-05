@@ -127,6 +127,7 @@ Le détail est dans `docs/superpowers/specs/`.
     - Rien n'apparaît ni ne bouge pendant un essai, ni au-dessus du clavier (TDAH).
     - « Animations réduites » arrête tout.
     - Le mode adulte et le format de sauvegarde ne changent pas.
+- **Profils (2.0.0-a3.1).** « Moi » liste les autres profils (« Passer à … ») et propose « Ajouter un profil », qui ouvre l'écran d'accueil sur la route `#nouveau` (avec « Annuler »). `store.switchProfile(id)` change `current`, sans changer le format. Pas encore de protection du profil adulte (à prévoir dans Famille).
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

@@ -22,7 +22,13 @@ test('routeur : route inconnue = accueil, profil présent', () => {
   eq(resolve('moi', me), 'moi');
 });
 
+test('routeur : ajouter un profil quand il y en a déjà un', () => {
+  eq(resolve('nouveau', { current: () => ({ id: 'p1' }) }), 'nouveau');
+  eq(resolve('nouveau', { current: () => null }), 'bienvenue');
+  eq(ROUTES.nouveau, ROUTES.bienvenue);
+});
+
 test('routeur : écrans et onglets', () => {
-  eq(Object.keys(ROUTES).sort(), ['accueil', 'bienvenue', 'famille', 'jeu', 'lecon', 'moi', 'morceaux', 'resultat']);
+  eq(Object.keys(ROUTES).sort(), ['accueil', 'bienvenue', 'famille', 'jeu', 'lecon', 'moi', 'morceaux', 'nouveau', 'resultat']);
   eq(TABS.map((t) => t.name), ['accueil', 'morceaux', 'famille', 'moi']);
 });

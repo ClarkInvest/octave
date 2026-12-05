@@ -39,7 +39,9 @@ Vérifie d'abord, en bas de l'écran « Moi », que la version affichée est bie
 
 # Univers de Léonard (2.0.0-a3)
 
-Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a3 (ou plus récent). Captures de référence : `v2/qa/captures/univers/`.
+Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a3.1 (ou plus récent). Captures de référence : `v2/qa/captures/univers/`.
+
+- [ ] **Profils (2.0.0-a3.1).** Dans « Moi », section Profils : « Ajouter un profil », écris « Léonard », choisis Enfant. L'accueil passe dans son univers. Retour dans « Moi », « Passer à Axel » : tes étoiles sont toujours là.
 
 - [ ] **22. Accueil.** Sur le profil de Léonard : la carte de tournée (7 dates, le Concert à la fin), Boule qui rebondit sur la scène. Kaze n'arrive qu'après une leçon réussie à 2 étoiles.
 - [ ] **23. Tablette en paysage.** Boule et Kaze sont à droite de la tournée, et le bouton « C'est parti ! » se voit sans faire défiler.

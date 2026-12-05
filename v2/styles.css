@@ -312,6 +312,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .switch[aria-checked="true"] { background: var(--amber); }
 .switch[aria-checked="true"]::after { transform: translateX(22px); background: var(--ink); }
 .danger { color: var(--coral); background: none; border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 8px 12px; font-size: 15px; }
+.pick { color: var(--ivory); background: none; border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 8px 12px; font-size: 15px; flex: none; }
+.me h2 { font-size: 15px; font-weight: 500; color: var(--mute); margin: 26px 0 -12px; }
+.welcome { position: relative; }
+.welcome .cancel { position: absolute; top: 12px; left: 10px; }
 .version { margin-top: 24px; color: var(--mute); font-size: 13px; text-align: center; }
 .soon .display.art { font-size: 120px; color: var(--velvet-2); margin: 40px 0 10px; }
 

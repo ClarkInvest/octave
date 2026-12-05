@@ -68,6 +68,13 @@ export function createStore(storage = localStorage) {
       store.save();
       return p;
     },
+    /** change de profil ; un id inconnu ne change rien. @returns {boolean} */
+    switchProfile(id) {
+      if (!data.profiles[id]) return false;
+      data.current = id;
+      store.save();
+      return true;
+    },
     /** @returns {LessonProgress} */
     lesson(id) { return { ...LESSON, ...(store.current()?.lessons[id] || {}) }; },
     recordLesson(lessonId, { stars, best }) {

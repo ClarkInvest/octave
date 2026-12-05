@@ -11,14 +11,14 @@ import * as play from './screens/play.js';
 import * as me from './screens/me.js';
 import * as soon from './screens/soon.js';
 
-export const ROUTES = { bienvenue: welcome, accueil: home, lecon: lesson, jeu: play, resultat: result, moi: me, morceaux: soon, famille: soon };
+export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, resultat: result, moi: me, morceaux: soon, famille: soon };
 export const TABS = [
   { name: 'accueil', label: 'Cours', icon: 'cours' },
   { name: 'morceaux', label: 'Morceaux', icon: 'morceaux' },
   { name: 'famille', label: 'Famille', icon: 'famille' },
   { name: 'moi', label: 'Moi', icon: 'moi' }
 ];
-const FULLSCREEN = ['bienvenue', 'lecon', 'jeu', 'resultat'];
+const FULLSCREEN = ['bienvenue', 'nouveau', 'lecon', 'jeu', 'resultat'];
 
 export function parse(hash) {
   const s = String(hash || '').replace(/^#/, '');

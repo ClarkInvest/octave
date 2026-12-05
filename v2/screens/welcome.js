@@ -1,8 +1,11 @@
-/* Premier lancement : prénom, puis adulte ou enfant. Un appui sur la carte crée le profil. */
+/* Premier lancement, ou ajout d'un profil depuis Moi (#nouveau) : prénom, puis adulte ou enfant.
+   Un appui sur la carte crée le profil et le rend actif. */
 import { h } from '../ui/dom.js';
 
 export function render(root, ctx) {
+  const adding = !!ctx.store.current();
   h(root, '<main class="page welcome">' +
+    (adding ? '<button class="link cancel" id="cancel">Annuler</button>' : '') +
     '<div class="mark"><span class="display">Octave</span><span class="mark-keys" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><b style="left:10.5px"></b><b style="left:26.5px"></b></span></div>' +
     '<h2 class="display">Qui va jouer ?</h2>' +
     '<div class="field"><label for="nm">Ton prénom</label><input id="nm" autocomplete="given-name" maxlength="20" enterkeyhint="done"></div>' +
@@ -14,6 +17,7 @@ export function render(root, ctx) {
   '</main>');
   const nm = root.querySelector('#nm'), err = root.querySelector('#err');
   nm.addEventListener('input', () => { err.textContent = ''; });
+  root.querySelector('#cancel')?.addEventListener('click', () => ctx.go('#moi'));
   root.querySelector('.kinds').addEventListener('click', (e) => {
     const b = e.target.closest('[data-kind]'); if (!b) return;
     const name = nm.value.trim();

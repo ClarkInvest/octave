@@ -115,3 +115,14 @@ test('pièces', () => {
   st.addCoins(5); st.addCoins(1); eq(st.current().coins, 6);
   st.resetProfile(); eq(st.current().coins, 0);
 });
+test('profils : passer de l’un à l’autre sans rien perdre', () => {
+  const s = fakeStorage(), st = createStore(s);
+  const axel = st.addProfile('Axel', 'adulte'); st.recordLesson('L1', { stars: 3, best: 1 });
+  const leo = st.addProfile('Léonard', 'enfant');
+  eq(st.current().id, leo.id); eq(st.lesson('L1').stars, 0);
+  eq(st.switchProfile(axel.id), true);
+  eq(st.current().name, 'Axel'); eq(st.lesson('L1').stars, 3);
+  eq(createStore(s).current().id, axel.id); /* gardé après rechargement */
+  eq(st.switchProfile('inconnu'), false); eq(st.current().id, axel.id);
+  eq(st.data.schema, 2);
+});
