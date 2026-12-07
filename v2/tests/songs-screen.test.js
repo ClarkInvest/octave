@@ -24,24 +24,54 @@ function setup(kind = 'adulte', date = new Date(2026, 11, 7), prep = () => {}, f
   return { root, card, store, library, refreshed, end: () => root.remove() };
 }
 
-test('mes morceaux : titre, bouton Catalogue, Noël en tête en décembre', () => {
+const groups = (root) => [...root.querySelectorAll('h2.group')].map((x) => x.querySelector('span').textContent);
+test('mes morceaux : titre, bouton Catalogue, par genre avec Noël en tête en décembre', () => {
   const s = setup();
   eq(s.root.querySelector('h1').textContent, 'Mes morceaux');
   eq(s.root.querySelector('a#catalog').getAttribute('href'), '#catalogue');
-  eq([...s.root.querySelectorAll('h2')].map((x) => x.textContent), ['Noël', 'Tous les morceaux']);
+  eq(groups(s.root), ['Noël', 'Classique', 'Traditionnel', 'Électro', 'Groove pop', 'Exercices']);
+  eq([...s.root.querySelectorAll('h2.group small')].map((x) => x.textContent), ['4', '3', '3', '1', '2', '2'], 'nombre par groupe');
   eq(s.root.querySelectorAll('a.song').length, 15, 'les 12 de l’appli et les 3 chants rangés');
-  ok(s.card('sapin'), 'lien vers le morceau'); s.end();
+  ok(s.card('sapin'), 'lien vers le morceau'); ok(s.card('sapin').querySelector('svg.cov'), 'pochette'); s.end();
 });
 test('mes morceaux : en mars, Noël à la fin', () => {
   const s = setup('adulte', new Date(2027, 2, 1));
-  eq([...s.root.querySelectorAll('h2')].map((x) => x.textContent), ['Tous les morceaux', 'Noël']); s.end();
+  eq(groups(s.root).at(-1), 'Noël'); s.end();
+});
+test('mes morceaux : trier, avec libellé, et le choix est gardé', () => {
+  const s = setup();
+  ok(/Trier/.test(s.root.querySelector('.sortbar').textContent), 'libellé');
+  eq([...s.root.querySelectorAll('.sortbar button')].map((b) => b.textContent), ['par genre', 'par difficulté', 'par auteur', 'de A à Z', 'par progression']);
+  s.root.querySelector('button[data-sort="level"]').click();
+  eq(groups(s.root), ['Débutant', 'Intermédiaire', 'Avancé']);
+  eq(s.root.querySelector('button[data-sort="level"]').getAttribute('aria-pressed'), 'true');
+  eq(s.store.listPrefs('mine').sort, 'level', 'gardé');
+  s.root.querySelector('button[data-sort="az"]').click(); eq(groups(s.root), ['De A à Z']); s.end();
+});
+test('mes morceaux : par progression', () => {
+  const s = setup('adulte', undefined, (st) => { st.setSongProgress('sapin', { stage: 1 }); st.setSongProgress('wish', { stage: 4 }); st.setListPrefs('mine', { sort: 'prog' }); });
+  eq(groups(s.root), ['En cours', 'Pas encore commencés', 'Finis']);
+  ok(s.root.querySelector('.cards').contains(s.card('sapin')), 'sapin en cours'); s.end();
+});
+test('mes morceaux : vues cartes et compacte', () => {
+  const s = setup();
+  ok(s.root.querySelector('.cards') && !s.root.querySelector('.compact'), 'cartes par défaut');
+  s.root.querySelector('button[data-view="compact"]').click();
+  ok(s.root.querySelector('.compact') && !s.root.querySelector('.cards'), 'compacte');
+  eq(s.root.querySelector('button[data-view="compact"]').getAttribute('aria-pressed'), 'true');
+  eq(s.store.listPrefs('mine').view, 'compact'); ok(s.card('sapin').querySelector('svg.cov'), 'petite pochette'); s.end();
+});
+test('mes morceaux : enfant, par genre et par progression seulement', () => {
+  const s = setup('enfant', undefined, (st) => st.setListPrefs('mine', { sort: 'author' }));
+  eq([...s.root.querySelectorAll('.sortbar button')].map((b) => b.dataset.sort), ['genre', 'prog']);
+  eq(groups(s.root)[0], 'Noël', 'un tri non permis revient à par genre'); s.end();
 });
 test('mes morceaux : seulement la liste du profil', () => {
   const s = setup('adulte', undefined, (st) => { st.removeMine('lune'); st.removeMine('sapin'); });
   ok(!s.card('lune') && !s.card('sapin'), 'retirés'); ok(s.card('wish'), 'gardé'); s.end();
 });
 test('mes morceaux : carte commencée, conseil', () => {
-  const s = setup('adulte', undefined, (st) => st.setSongProgress('sapin', { stage: 1 }));
+  const s = setup('adulte', undefined, (st) => { st.setSongProgress('sapin', { stage: 1 }); st.setListPrefs('mine', { view: 'compact' }); });
   ok(/Étape 2 sur 4/.test(s.card('sapin').textContent), 'étape');
   ok(/Conseillé après le chapitre 2/.test(s.card('doucenuit').textContent), 'conseil');
   ok(!/Étape/.test(s.card('wish').textContent), 'pas commencé = pas d’étape'); s.end();

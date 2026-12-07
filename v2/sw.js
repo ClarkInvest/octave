@@ -13,7 +13,8 @@ const FILES = ['./', './index.html', './version.js', './engine.js', './music.js'
   './screens/welcome.js', './screens/home.js', './screens/lesson.js', './screens/play.js',
   './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', './screens/song-play.js', './screens/songs.js', './screens/loop.js', './screens/song-tools.js', './screens/song-page.js', './screens/free.js', './songs/index.js', './songs/simplify.js', './songs/parts.js',
   './songs/library.js', './songs/catalog.js', './screens/catalogue.js', './catalogue/index.json',
-  './signal/journal.js', './signal/snapshot.js', './signal/reports.js', './ui/report.js', './screens/parcours.js','../icons/icon.svg', '../icons/icon-192.png', '../icons/icon-512.png'];
+  './signal/journal.js', './signal/snapshot.js', './signal/reports.js', './ui/report.js', './screens/parcours.js',
+  './theme.css', './ui/cover.js', './songs/sort.js', '../icons/icon.svg', '../icons/icon-192.png', '../icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

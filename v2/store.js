@@ -16,6 +16,8 @@ const PARTS_SKIPPED = 99;
 const WEAK_MAX = 50, TRIES_MAX = 30;
 /* les choix du jeu libre (#jouer-ID), par profil ; lus avec ces valeurs par défaut, sans migration */
 const FREE = { lvl: 0, hands: 'both', mode: 'attente', factor: 0.85, lights: 'all', names: true };
+/* tri et vue de « Mes morceaux » (mine) et du catalogue (cat), par profil (2.15) ; sans migration */
+const LIST = { sort: 'genre', view: 'cards' }, LIST_SORTS = ['genre', 'level', 'author', 'az', 'prog'], LIST_VIEWS = ['cards', 'compact'];
 
 /* schéma 1 → 2 : pièces, mesures ratées, et l'avancement dans chaque leçon (étape du morceau, réussites, partie) */
 function to2(data) {
@@ -190,6 +192,14 @@ export function createStore(storage = localStorage) {
     removeMine(id) { const p = store.current(); if (!p) return; p.mine = (p.mine || []).filter((x) => x !== id); store.save(); },
     freePrefs() { return { ...FREE, ...(store.current()?.free || {}) }; },
     setFreePrefs(patch) { const p = store.current(); if (p) { p.free = { ...store.freePrefs(), ...patch }; store.save(); } },
+    listPrefs(where) { return { ...LIST, ...(store.current()?.lists?.[where] || {}) }; },
+    setListPrefs(where, { sort, view } = {}) {
+      const p = store.current(); if (!p) return;
+      const next = store.listPrefs(where);
+      if (LIST_SORTS.includes(sort)) next.sort = sort;
+      if (LIST_VIEWS.includes(view)) next.view = view;
+      p.lists = { ...(p.lists || {}), [where]: next }; store.save();
+    },
     addCoins(n) { const p = store.current(); if (p) { p.coins = (p.coins || 0) + n; store.save(); } },
     setVoice(on) { const p = store.current(); if (p) { p.voice = !!on; store.save(); } },
     resetProfile() {

@@ -25,7 +25,7 @@ const starsRow = (n) => '<div class="stars-mini" aria-label="' + n + ' étoiles 
 function card(L, prog, kid) {
   const started = prog.part > 0 || prog.stage > 0;
   const label = kid ? 'C’est parti !' : started ? 'Reprendre la leçon' : 'Commencer la leçon';
-  return '<article class="lesson-card">' +
+  return '<article class="lesson-card glass">' +
     '<div class="kicker">Leçon ' + L.n + (started ? ' <span class="resume">Reprendre</span>' : '') + '</div>' +
     '<h1 class="display">' + esc(L.title) + '</h1>' +
     '<p class="notion">' + esc(kid ? L.enfant.mission : L.notion) + '</p>' +
@@ -36,7 +36,7 @@ function card(L, prog, kid) {
 
 function doneCard(ch, lessons) {
   const last = lessons[lessons.length - 1];
-  return '<article class="lesson-card"><div class="kicker">Chapitre ' + ch.n + '</div>' +
+  return '<article class="lesson-card glass"><div class="kicker">Chapitre ' + ch.n + '</div>' +
     '<h1 class="display">Chapitre ' + ch.n + ' terminé</h1><p>Tu as réussi les ' + lessons.length + ' leçons. Le chapitre ' + (ch.n + 1) + ' arrive bientôt.</p>' +
     miniKeyboard(last.keys) + '<a class="btn" href="#jeu-' + last.id + '">' + ICON.play + 'Rejouer le concert</a></article>';
 }
@@ -65,7 +65,8 @@ export function render(root, ctx) {
     '<div class="top"><div class="hello"><span class="avatar">' + esc(p.name[0].toUpperCase()) + '</span><b>' + greeting() + ' ' + esc(p.name) + '</b></div>' +
       (kid ? '<span class="coins" aria-label="' + (p.coins || 0) + ' pièces"><i></i>' + (p.coins || 0) + '</span>' : '') + '</div>' +
     (ctx.store.notice === 'corrupt' ? '<div class="banner" role="status"><span>Ta sauvegarde était abîmée, une copie a été gardée.</span><button aria-label="Fermer" id="nb">×</button></div>' : '') +
-    '<section class="chapter' + (kid ? ' kid' : '') + '"><h2>' + esc(chapterName(ch, kid)) + '</h2>' +
+    '<section class="chapter' + (kid ? ' kid' : '') + '"><h2 aria-label="' + esc(chapterName(ch, kid)) + '"><small class="ch-n">Chapitre ' + ch.n + '</small>' +
+      '<span class="ch-name">' + esc(kid ? ch.kid : ch.title) + '</span></h2>' +
       '<p class="muted">' + (doneCount ? doneCount + ' leçon' + (doneCount > 1 ? 's' : '') + ' réussie' + (doneCount > 1 ? 's' : '') + ' sur ' + ch.size : 'Leçon 1 sur ' + ch.size) + '</p>' +
       steps + scene + '<a class="to-path" href="#parcours">Tout le parcours</a></section>' +
     (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch, mine)) +

@@ -140,7 +140,8 @@ Le détail est dans `docs/superpowers/specs/`.
     - Les réglages des lumières (canaux, sortie) sont toujours visibles. Une sortie sans entrée suffit pour tester les lumières. « Trouver le canal » fait clignoter Do-Mi-Sol (`input.chord`) canal par canal, dans l'ordre 1, 4, 3, 2, 5…16.
     - Un « Relevé » en bas de l'écran montre l'autorisation, l'état, les entrées, les sorties, les canaux, la dernière note et la dernière recherche.
     - Sauvegarde, schéma 4 : `to4` passe les anciens défauts (4 et 3) au canal 1 ; un autre réglage est gardé.
-    - **Cause trouvée (2.0.0-a6.1)** grâce au Relevé d'Axel : « Autorisation : pas encore demandée », « aucun appareil ». La demande d'autorisation partait au pointerdown : la fenêtre de Chrome s'ouvrait sous le doigt et se fermait quand on le levait. Elle part maintenant au click. Sans autorisation, etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la question, et l'écran le dit (« La fenêtre d'autorisation de Chrome s'est fermée avant ta réponse »). À confirmer sur le téléphone (points 45 à 50 de CASIO.md).
+    - **Cause trouvée (2.0.0-a6.1)** grâce au Relevé d'Axel : « Autorisation : pas encore demandée », « aucun appareil ». La demande d'autorisation partait au pointerdown : la fenêtre de Chrome s'ouvrait sous le doigt et se fermait quand on le levait. Elle part maintenant au click. Sans autorisation, 
+etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la question, et l'écran le dit (« La fenêtre d'autorisation de Chrome s'est fermée avant ta réponse »). À confirmer sur le téléphone (points 45 à 50 de CASIO.md).
 - **Morceaux, étape 3a (2.0.0-a5).** Spec `docs/superpowers/specs/2026-12-07-octave2-morceaux-design.md`, plan `docs/superpowers/plans/2026-12-07-octave2-morceaux.md`.
   - **Catalogue.** `v2/songs/index.js` (`allSongs`, `songById`, `advice`, `listSections`) réunit `Music.SONGS` (intact) et `v2/songs/noel.js` (6 chants du domaine public, arrangements de Claude, main droite entre 55 et 76). Noël en tête du 1er novembre au 6 janvier.
   - **Étapes** (`lessons/stages.js`, `songStagesFor`) : adulte attente, 85 %, `first85` (une lumière par mesure, `firstOfBars`), `lecture` (« en rythme, sans lumières » ; les noms restent depuis 2.13.1 ; sans chute jusqu'à 2.0.0-a8, avec chute depuis) ; enfant attente puis boss 85 % deux fois, défi bonus `first85` (+5 pièces, étoiles inchangées).
@@ -236,6 +237,17 @@ Le détail est dans `docs/superpowers/specs/`.
     - chaque leçon avec ses étoiles. « Refaire » remet `part` à 0 (les étoiles et l'étape restent, `redo`) ; ▶ ouvre `#jeu-ID` ; les leçons à venir n'ont pas de bouton ;
     - enfant : « Ta tournée », une carte par chapitre dont les arrêts se touchent (`tourClicks`, aussi sur l'accueil).
   - L'accueil a un lien « Tout le parcours ».
+
+- **Nouveau design, tris et vues (2.15).** Spec `docs/superpowers/specs/2026-12-08-octave2-design-tris-design.md`. Maquette validée : `v2/qa/maquette.html`.
+  - **`v2/theme.css`**, chargé en dernier, redéfinit la palette (nuit #05040A, ultraviolet #7B5CFF ou magenta #FF3DCB pour l'enfant, ambre, cyan glacier #62E6E8, ivoire, brume) ; styles.css n'a pas changé de structure.
+  - **Aurore** : `.aurora` dans index.html, hors de `#app` ; cachée pendant un essai par `body:has(.app.lesson)` ; immobile avec les animations réduites.
+  - **Verre** : `.glass` (bord lumineux par un `::before` masqué), seulement pour la carte de la leçon et « À découvrir ». Clavier de verre noir (mini-clavier et jeu). Onglets flottants. Titre de l'accueil : `.ch-n` (« Chapitre 2 ») puis `.ch-name` en très grand ; le h2 garde « Chapitre 2, lire et compter » en aria-label.
+  - **Notes qui tombent** (`play/fall.js`) : faisceaux en dégradé avec halo, ambre (main droite) et cyan (main gauche).
+  - **`ui/cover.js`** : `cover(song)` (pochette SVG par genre, tirée de l'id ; ids de dégradé `cvN` uniques), `glowOf`.
+  - **`songs/sort.js`** : `SORTS`, `sortsFor(where, kid)`, `groupList(list, sort, { date, progress })` (Noël en tête du 1er novembre au 6 janvier), `searchEntries` (sans accents), `featured` (un morceau hors de la liste, stable dans la journée), `withMeta`.
+  - **Écrans.** `screens/songs.js` exporte `sortBar`, `viewBar`, `groupHead`, `levelDots`, réutilisés par `screens/catalogue.js`. Les filtres du catalogue ont été remplacés par la recherche et les tris. Vues : `.cards` (grille) ou `.compact` dans Mes morceaux ; `.rail` (rangée par groupe) ou `.compact` dans le catalogue.
+  - **Sauvegarde** : `profile.lists = { mine, cat }` (`sort`, `view`), lus avec des valeurs par défaut, sans migration (`store.listPrefs`, `setListPrefs` refuse une valeur inconnue). Un tri non permis à l'enfant revient à « par genre ».
+  - **Suite** : 2.16 le mode Partition et le métronome réglable, puis la version Complète, l'import MIDI, le chapitre 3.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

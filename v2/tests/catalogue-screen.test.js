@@ -22,11 +22,13 @@ function setup(kind = 'adulte', fetchFn = net(), prep = () => {}) {
   const library = createLibrary(fakeStorage());
   const root = document.createElement('div');
   document.body.appendChild(root);
-  const cleanup = cat.render(root, { store, library, fetch: fetchFn, kid: () => kind === 'enfant', go() {}, say() {} });
+  const cleanup = cat.render(root, { store, library, fetch: fetchFn, kid: () => kind === 'enfant', now: () => new Date(2026, 11, 7), go() {}, say() {} });
   const card = (id) => root.querySelector('.cat-card[data-id="' + id + '"]');
   const ids = () => [...root.querySelectorAll('.cat-card')].map((c) => c.dataset.id);
-  const pick = (f, v) => root.querySelector('.chips[data-f="' + f + '"] button[data-v="' + v + '"]').click();
-  return { store, library, root, card, ids, pick, end: () => { cleanup?.(); root.remove(); } };
+  const sort = (k) => root.querySelector('.sortbar button[data-sort="' + k + '"]').click();
+  const search = (q) => { const i = root.querySelector('input.cat-search'); i.value = q; i.dispatchEvent(new Event('input')); };
+  const groups = () => [...root.querySelectorAll('h2.group span')].map((x) => x.textContent);
+  return { store, library, root, card, ids, sort, search, groups, end: () => { cleanup?.(); root.remove(); } };
 }
 
 test('catalogue (écran) : les morceaux de l’appli tout de suite, ceux en ligne ensuite', async () => {
@@ -36,25 +38,43 @@ test('catalogue (écran) : les morceaux de l’appli tout de suite, ceux en lign
   ok(s.card('lune'), 'morceau de l’appli');
   await wait(() => s.card('gnoss'));
   ok(s.card('gnoss'), 'morceau en ligne');
+  ok(s.root.querySelector('.rail .cat-card'), 'cartes en rangées par défaut');
+  s.root.querySelector('button[data-view="compact"]').click();
   const t = s.card('gnoss').textContent;
   ok(/Gnossienne/.test(t) && /Erik Satie/.test(t) && /Classique/.test(t) && /Avancé/.test(t) && /Domaine public/.test(t), t);
-  eq(s.root.querySelectorAll('.chips').length, 3, 'genre, difficulté, auteur'); s.end();
+  ok(s.card('gnoss').querySelector('svg.cov'), 'pochette'); eq(s.store.listPrefs('cat').view, 'compact', 'vue gardée'); s.end();
 });
-test('catalogue (écran) : filtres', async () => {
+test('catalogue (écran) : trier, avec libellé', async () => {
   const s = setup();
   await wait(() => s.card('gnoss'));
-  s.pick('genre', 'Classique');
-  eq(s.ids().sort(), ['elise', 'gnoss', 'joie', 'joie2']);
-  eq(s.root.querySelector('.chips[data-f="genre"] button[aria-pressed="true"]').dataset.v, 'Classique');
-  s.pick('level', '3');
-  eq(s.ids().sort(), ['elise', 'gnoss', 'joie2']);
-  s.pick('author', 'Satie'); eq(s.ids(), ['gnoss']);
-  s.pick('genre', ''); s.pick('level', ''); s.pick('author', '');
-  ok(s.ids().length >= 13, 'Tous'); s.end();
+  ok(/Trier/.test(s.root.querySelector('.sortbar').textContent), 'libellé');
+  eq([...s.root.querySelectorAll('.sortbar button')].map((b) => b.textContent), ['par genre', 'par difficulté', 'par auteur', 'de A à Z']);
+  eq(s.groups()[0], 'Noël', 'décembre : Noël en tête');
+  s.sort('level'); eq(s.groups().slice(0, 3), ['Débutant', 'Intermédiaire', 'Avancé']);
+  s.sort('author'); ok(s.groups().includes('Satie') && s.groups().includes('Beethoven'), 'auteurs');
+  eq(s.store.listPrefs('cat').sort, 'author', 'gardé'); s.end();
 });
-test('catalogue (écran) : enfant, le filtre Genre seulement', () => {
+test('catalogue (écran) : rechercher sans accents', async () => {
+  const s = setup();
+  await wait(() => s.card('gnoss'));
+  s.search('satie'); eq(s.ids(), ['gnoss']);
+  s.search('lettre a elise'); eq(s.ids(), ['elise']);
+  s.search('zzz'); ok(/Aucun morceau/.test(s.root.textContent), 'rien trouvé');
+  ok(!s.root.querySelector('.cat-feature'), 'À découvrir caché pendant la recherche');
+  s.search(''); ok(s.ids().length >= 13, 'tous'); s.end();
+});
+test('catalogue (écran) : À découvrir, un morceau pas encore dans la liste', async () => {
+  const s = setup();
+  await wait(() => s.root.querySelector('.cat-feature'));
+  const f = s.root.querySelector('.cat-feature');
+  eq(f.dataset.id, 'gnoss', 'le seul hors de la liste'); ok(/À découvrir/.test(f.textContent), 'titre');
+  f.querySelector('button.add').click();
+  await wait(() => s.library.has('gnoss'));
+  ok(s.store.mine().includes('gnoss'), 'ajouté'); s.end();
+});
+test('catalogue (écran) : enfant, par genre et par difficulté', () => {
   const s = setup('enfant');
-  eq([...s.root.querySelectorAll('.chips')].map((c) => c.dataset.f), ['genre']);
+  eq([...s.root.querySelectorAll('.sortbar button')].map((b) => b.dataset.sort), ['genre', 'level']);
   ok(s.root.querySelector('.catalogue.kid'), 'cartes plus grandes'); s.end();
 });
 test('catalogue (écran) : ajouter un morceau de l’appli', () => {

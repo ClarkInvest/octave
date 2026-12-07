@@ -207,3 +207,14 @@ Vérifie que « Moi » affiche 2.14 (ou plus récent).
 - [ ] **108. Le parcours.** « Tout le parcours », sous le chapitre de l'accueil, montre les deux chapitres, les étoiles, la leçon à faire et les leçons à venir grisées.
 - [ ] **109. Refaire.** « Refaire » sur une leçon réussie la reprend au début, et ses étoiles restent. Le bouton ▶ joue son morceau.
 - [ ] **110. Léonard.** Dans sa tournée, toucher une date jouée la refait ; toucher la date du jour la commence ; les dates à venir ne font rien.
+
+## 2.15 : le nouveau design, les tris et les vues
+Vérifie que « Moi » affiche 2.15 (ou plus récent). Le service worker peut garder l'ancien design une ouverture de plus : ferme et rouvre l'appli.
+
+- [ ] **111. L'aurore.** Sur l'accueil, Morceaux et Moi, une lueur violette (magenta pour Léonard) respire doucement derrière l'écran. Elle disparaît pendant une leçon ou un morceau. Avec « Animations réduites », elle ne bouge plus.
+- [ ] **112. Le clavier de verre noir.** Le clavier de la carte de leçon et celui du jeu sont noirs ; seules les touches à jouer s'allument en ambre, avec un halo.
+- [ ] **113. Les faisceaux.** Les notes qui tombent sont des faisceaux lumineux : ambre pour la main droite, cyan pour la main gauche (essaie un morceau à deux mains). Rien ne saccade sur le Pixel ni sur la tablette.
+- [ ] **114. Trier.** Dans Mes morceaux : « Trier » par genre, par difficulté, par auteur, de A à Z, par progression. Le choix reste quand tu reviens. Léonard n'a que par genre et par progression.
+- [ ] **115. Cartes ou liste.** Les deux boutons à droite passent des pochettes en grille à la liste compacte, et le choix reste.
+- [ ] **116. Le catalogue.** La recherche trouve « elise » sans accent. « À découvrir » propose un morceau que tu n'as pas encore, et « Ajouter » le range. Les rangées de pochettes défilent au doigt.
+- [ ] **117. Les pochettes.** Chaque morceau garde toujours la même pochette ; les genres se reconnaissent (anneaux et grilles pour l'Électro, vagues pour le Classique, étoiles pour Noël…).
