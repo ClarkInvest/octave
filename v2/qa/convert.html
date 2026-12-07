@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Octave 2 · convertir un fichier MIDI</title>
+<style>
+  body { font: 15px system-ui, sans-serif; background: #1C1830; color: #F5EFE3; max-width: 760px; margin: 0 auto; padding: 20px; }
+  label { display: block; margin: 8px 0; } input, select { font: inherit; }
+  input[type=text], input[type=number] { background: #2A2444; color: inherit; border: 1px solid #3E3660; border-radius: 6px; padding: 4px 8px; }
+  textarea { width: 100%; height: 340px; background: #2A2444; color: inherit; border: 1px solid #3E3660; border-radius: 8px; font: 13px ui-monospace, monospace; }
+  .ok { color: #8FE3B0; } .ko { color: #FF8F7A; } small { color: #A79FBF; }
+</style>
+</head>
+<body>
+<h1>Convertir un fichier MIDI</h1>
+<p><small>Outil de préparation du catalogue (2.13). Choisis un fichier MIDI libre de droits, règle la conversion, puis copie le JSON dans <code>v2/catalogue/</code> et ajoute l’entrée dans <code>index.json</code>. Rien n’est envoyé sur Internet.</small></p>
+<label>Fichier MIDI <input type="file" id="file" accept=".mid,.midi,audio/midi"></label>
+<label>Grille <select id="grid"><option value="0.25">double croche</option><option value="0.5">croche</option><option value="1">noire</option></select></label>
+<label>Coupure des mains (une seule piste) <input type="number" id="split" value="60" min="21" max="108"> <small>60 = Do du milieu</small></label>
+<label><input type="checkbox" id="top"> Main droite : la note du haut seulement</label>
+<label>Transposer (demi-tons) <input type="number" id="transpose" value="0" min="-24" max="24"></label>
+<label>Identifiant <input type="text" id="id" value="nouveau"></label>
+<label>Titre <input type="text" id="title" value="Nouveau morceau"></label>
+<label>Auteur <input type="text" id="author" value="Traditionnel"></label>
+<label>Genre <select id="genre"></select></label>
+<label>Difficulté <select id="level"><option value="1">Débutant</option><option value="2" selected>Intermédiaire</option><option value="3">Avancé</option><option value="4">Expert</option></select></label>
+<label>Source (lien ou œuvre) <input type="text" id="source" value=""></label>
+<label>Licence <input type="text" id="licence" value="Domaine public"></label>
+<p id="state"></p>
+<textarea id="out" readonly></textarea>
+<script src="../music.js"></script>
+<script type="module">
+import { parseMidi, toOctave } from '../songs/midi.js';
+import { checkSong, GENRES } from '../songs/catalog.js';
+const $ = (id) => document.getElementById(id);
+$('genre').innerHTML = GENRES.map((g) => '<option>' + g + '</option>').join('');
+let midi = null;
+function run() {
+  if (!midi) return;
+  try {
+    const r = toOctave(midi, { grid: +$('grid').value, split: +$('split').value, top: $('top').checked, transpose: +$('transpose').value });
+    const song = { id: $('id').value, title: $('title').value, by: $('author').value, author: $('author').value, genre: $('genre').value,
+      level: +$('level').value, ...r, source: $('source').value, licence: $('licence').value, arrangement: 'Octave (converti d’un fichier MIDI)' };
+    const c = checkSong(song);
+    $('state').innerHTML = c.ok ? '<span class="ok">Morceau valable.</span>' : '<span class="ko">À corriger : ' + c.error + '</span>';
+    $('out').value = JSON.stringify(c.ok ? c.song : song, null, 2);
+  } catch (e) { $('state').innerHTML = '<span class="ko">' + (e.message === 'vide' ? 'Aucune note dans ce fichier.' : 'Fichier MIDI illisible.') + '</span>'; }
+}
+$('file').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { midi = parseMidi(new Uint8Array(await f.arrayBuffer())); $('title').value = f.name.replace(/\.midi?$/i, ''); run(); }
+  catch (err) { midi = null; $('state').innerHTML = '<span class="ko">Fichier MIDI illisible.</span>'; }
+});
+document.querySelectorAll('input, select').forEach((el) => el.addEventListener('input', run));
+</script>
+</body>
+</html>

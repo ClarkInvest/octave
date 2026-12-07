@@ -3,6 +3,7 @@ import { GENRES, LEVELS, levelName, checkSong, checkEntry, builtinEntries, fetch
 import { createLibrary, LIB_KEY } from '../songs/library.js';
 import { allSongs, songById, listSections } from '../songs/index.js';
 import { STARTER } from '../store.js';
+import { versions } from '../songs/simplify.js';
 
 const M = window.Music;
 const EPS = 1e-6;
@@ -144,6 +145,26 @@ test('vrai catalogue : l’index et chaque fichier se lisent', async () => {
   const ids = [...idx.songs.map((e) => e.id), ...M.SONGS.map((s) => s.id)];
   eq(new Set(ids).size, ids.length, 'ids uniques');
   STARTER.forEach((id) => ok(ids.includes(id), 'morceau de départ ' + id));
+});
+test('vrai catalogue (2.13) : 32 morceaux, mesures pleines, tessitures, versions, licences', async () => {
+  const idx = await real('index.json');
+  eq(idx.songs.length + M.SONGS.length, 32);
+  for (const e of idx.songs) {
+    const s = checkSong(await real(e.file)).song;
+    const r = M.parse(s.rh), l = s.lh ? M.parse(s.lh) : null;
+    const len = Math.max(r.length, l ? l.length : 0), bar = s.bar || 4, pick = s.pickup || 0;
+    ok(Math.abs((len - pick) % bar) < EPS || Math.abs(len % bar) < EPS, s.id + ' : ' + len + ' temps pour des mesures de ' + bar);
+    if (l) ok(Math.abs(l.length - r.length) < EPS, s.id + ' : les deux mains finissent ensemble (' + r.length + ' / ' + l.length + ')');
+    const rm = r.notes.map((n) => n.m), lm = l ? l.notes.map((n) => n.m) : [];
+    ok(Math.min(...rm) >= 48 && Math.max(...rm) <= 81, s.id + ' : main droite ' + Math.min(...rm) + '–' + Math.max(...rm));
+    if (lm.length) ok(Math.min(...lm) >= 36 && Math.max(...lm) <= 62, s.id + ' : main gauche ' + Math.min(...lm) + '–' + Math.max(...lm));
+    ok(versions(s).length >= 2, s.id + ' : au moins une version simplifiée');
+    if (s.author === 'Création Octave') eq([s.licence, s.source], ['Création Octave', 'Écrit pour Octave'], s.id);
+    else eq(s.licence, 'Domaine public', s.id);
+  }
+  const genres = new Set(idx.songs.map((e) => e.genre));
+  ['Classique', 'Traditionnel', 'Électro', 'Groove pop'].forEach((g) => ok(genres.has(g), 'genre ' + g));
+  ok(idx.songs.some((e) => e.level === 4), 'au moins un morceau Expert');
 });
 test('vrai catalogue : les chants de Noël, domaine public, mesures pleines, main droite 55–76', async () => {
   const idx = await real('index.json');

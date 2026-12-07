@@ -1,0 +1,16 @@
+{
+  "id": "prelude",
+  "title": "Prélude en do",
+  "by": "Jean-Sébastien Bach (1722)",
+  "author": "Bach",
+  "genre": "Classique",
+  "level": 4,
+  "tempo": 66,
+  "kind": "classique",
+  "desc": "Le premier prélude du Clavier bien tempéré : un accord brisé par mesure, la main gauche pose les deux notes graves, la droite déroule les trois autres.",
+  "rh": "r G3:0.5 C4:0.5 E4:0.5 G3:0.5 C4:0.5 E4:0.5 r A3:0.5 D4:0.5 F4:0.5 A3:0.5 D4:0.5 F4:0.5 r G3:0.5 D4:0.5 F4:0.5 G3:0.5 D4:0.5 F4:0.5 r G3:0.5 C4:0.5 E4:0.5 G3:0.5 C4:0.5 E4:0.5 r A3:0.5 E4:0.5 A4:0.5 A3:0.5 E4:0.5 A4:0.5 r F#3:0.5 A3:0.5 D4:0.5 F#3:0.5 A3:0.5 D4:0.5 r G3:0.5 D4:0.5 G4:0.5 G3:0.5 D4:0.5 G4:0.5 r E3:0.5 G3:0.5 C4:0.5 E3:0.5 G3:0.5 C4:0.5 r E3:0.5 G3:0.5 C4:0.5 E3:0.5 G3:0.5 C4:0.5 r D3:0.5 F#3:0.5 C4:0.5 D3:0.5 F#3:0.5 C4:0.5 r D3:0.5 G3:0.5 B3:0.5 D3:0.5 G3:0.5 B3:0.5 r G3:0.5 C4:0.5 E4:2",
+  "lh": "C3:0.5 E3:3.5 C3:0.5 D3:3.5 B2:0.5 D3:3.5 C3:0.5 E3:3.5 C3:0.5 E3:3.5 C3:0.5 D3:3.5 B2:0.5 D3:3.5 B2:0.5 C3:3.5 A2:0.5 C3:3.5 D2:0.5 A2:3.5 G2:0.5 B2:3.5 C3:0.5 E3:3.5",
+  "source": "Le Clavier bien tempéré, livre I, BWV 846 (1722)",
+  "licence": "Domaine public",
+  "arrangement": "Octave (une octave plus bas, un motif par mesure, onze mesures et une fin)"
+}

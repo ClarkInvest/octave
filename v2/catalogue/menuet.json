@@ -1,0 +1,17 @@
+{
+  "id": "menuet",
+  "title": "Menuet en sol",
+  "by": "Christian Petzold (vers 1725)",
+  "author": "Petzold",
+  "genre": "Classique",
+  "level": 2,
+  "tempo": 100,
+  "bar": 3,
+  "key": { "tonic": 7, "mode": "maj" },
+  "kind": "classique",
+  "desc": "Le menuet du petit livre d’Anna Magdalena Bach : une danse à trois temps, avec un Fa♯.",
+  "rh": "D4 G3:0.5 A3:0.5 B3:0.5 C4:0.5 D4 G3 G3 E4 C4:0.5 D4:0.5 E4:0.5 F#4:0.5 G4 G3 G3 C4 D4:0.5 C4:0.5 B3:0.5 A3:0.5 B3 C4:0.5 B3:0.5 A3:0.5 G3:0.5 F#3 G3:0.5 A3:0.5 B3:0.5 G3:0.5 A3:3 D4 G3:0.5 A3:0.5 B3:0.5 C4:0.5 D4 G3 G3 E4 C4:0.5 D4:0.5 E4:0.5 F#4:0.5 G4 G3 G3 C4 D4:0.5 C4:0.5 B3:0.5 A3:0.5 B3 C4:0.5 B3:0.5 A3:0.5 G3:0.5 A3 B3:0.5 A3:0.5 G3:0.5 F#3:0.5 G3:3",
+  "source": "Menuet BWV Anh. 114, Petit livre d’Anna Magdalena Bach (1725)",
+  "licence": "Domaine public",
+  "arrangement": "Octave (la mélodie, une octave plus bas)"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "korobeiniki",
+  "title": "Korobeïniki",
+  "by": "Chanson populaire russe",
+  "author": "Traditionnel",
+  "genre": "Traditionnel",
+  "level": 2,
+  "tempo": 112,
+  "key": { "tonic": 9, "mode": "min" },
+  "kind": "chanson",
+  "desc": "La chanson des colporteurs, qui file en croches. Deux phrases, chacune finit sur la.",
+  "rh": "E4 B3:0.5 C4:0.5 D4 C4:0.5 B3:0.5 A3 A3:0.5 C4:0.5 E4 D4:0.5 C4:0.5 B3:1.5 C4:0.5 D4 E4 C4 A3 A3:2 r:0.5 D4 F4:0.5 A4 G4:0.5 F4:0.5 E4:1.5 C4:0.5 E4 D4:0.5 C4:0.5 B3 B3:0.5 C4:0.5 D4 E4 C4 A3 A3:2",
+  "source": "Korobeïniki, chanson populaire russe (poème de Nikolaï Nekrassov, 1861)",
+  "licence": "Domaine public",
+  "arrangement": "Octave (la mélodie, une octave plus bas)"
+}

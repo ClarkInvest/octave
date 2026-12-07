@@ -1,0 +1,18 @@
+{
+  "id": "gymno",
+  "title": "Gymnopédie n° 1",
+  "by": "Erik Satie (1888)",
+  "author": "Satie",
+  "genre": "Classique",
+  "level": 3,
+  "tempo": 72,
+  "bar": 3,
+  "key": { "tonic": 2, "mode": "maj" },
+  "kind": "classique",
+  "desc": "Lent et rêveur : la main gauche balance entre deux accords, la droite chante par-dessus. Les deux premières phrases, avec une fin sur ré.",
+  "rh": "r:6 r F#4 A4 G4 F#4 C#4 B3 C#4 D4 A3:3 F#3:6 r F#4 A4 G4 F#4 C#4 B3 C#4 D4 A3:3 C#4:3 F#4:3 E4:6 D4:6",
+  "lh": "G2 B2+D3+F#3:2 D2 A2+C#3+F#3:2 G2 B2+D3+F#3:2 D2 A2+C#3+F#3:2 G2 B2+D3+F#3:2 D2 A2+C#3+F#3:2 G2 B2+D3+F#3:2 D2 A2+C#3+F#3:2 G2 B2+D3+F#3:2 D2 A2+C#3+F#3:2 G2 B2+D3+F#3:2 D2 A2+C#3+F#3:2 G2 B2+D3+F#3:2 D2 A2+C#3+F#3:2 G2 B2+D3+F#3:2 D2 A2+C#3+F#3:2 G2 B2+D3+F#3:2 D2 A2+C#3+F#3:2",
+  "source": "Trois Gymnopédies, Erik Satie (1888)",
+  "licence": "Domaine public",
+  "arrangement": "Octave (une octave plus bas, accords simplifiés)"
+}

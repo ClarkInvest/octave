@@ -183,7 +183,7 @@ Le détail est dans `docs/superpowers/specs/`.
   - `lessons/index.js` : `CHAPTERS` a `kid` et `ids`, plus `chapterOf(id)` et `chapterLessons(ch)`. L'accueil montre le chapitre de la leçon à faire ; la dernière leçon d'un chapitre annonce le suivant.
   - Les chapitres 1 et 2 ont un nom enfant (« Le garage », « La salle des fêtes »), affiché dans le titre de l'accueil enfant.
 
-- **Livraison 4, découpée en quatre (validé le 7 décembre 2026)** : 2.11 apprendre par parties (fait), 2.12 catalogue à télécharger (fait ; fichier par morceau avec genre, difficulté, auteur, versions ; filtres ; « Ajouter » télécharge pour le hors ligne, liste « Mes morceaux » par profil, migration), 2.13 nouveaux morceaux (domaine public et Créations Octave, électro pour Axel, groove pop pour Léonard), 2.14 version Complète (deux mains, forme longue).
+- **Livraison 4, découpée en quatre (validé le 7 décembre 2026)** : 2.11 apprendre par parties (fait), 2.13 nouveaux morceaux (fait), 2.12 catalogue à télécharger (fait ; fichier par morceau avec genre, difficulté, auteur, versions ; filtres ; « Ajouter » télécharge pour le hors ligne, liste « Mes morceaux » par profil, migration), 2.13 nouveaux morceaux (domaine public et Créations Octave, électro pour Axel, groove pop pour Léonard), 2.14 version Complète (deux mains, forme longue).
 - **Apprendre par parties (2.11).** Spec `docs/superpowers/specs/2026-12-07-octave2-parties-design.md`.
   - `songs/parts.js` : `partsOf` coupe toutes les 4 mesures (la levée va avec la partie 1, une mesure seule rejoint la précédente, rien sous 7 mesures ; `song.parts` = coupures à la main), `learnPlan(song, kind)`, `planIndex` / `planProgress`.
   - Adulte : chaque partie lente puis 85 %, enchaînements 1 à N, puis le morceau entier sans l'attente (85 %, une lumière par mesure, sans aides). Enfant : chaque partie lente, puis attente et Kaze. Lien « Passer les parties ».
@@ -195,7 +195,16 @@ Le détail est dans `docs/superpowers/specs/`.
   - **Tiroir.** `songs/library.js` range les morceaux téléchargés dans localStorage, clé `octave2.songs`, commune aux profils et indépendante du service worker. Un tiroir abîmé repart à vide. `songs/index.js` : `allSongs(lib)` = music.js + le tiroir ; `listSections(date, ids, lib)`.
   - **Sauvegarde, schéma 7.** `profile.mine` (« Mes morceaux ») ; `to7` y met `STARTER` (les 18 morceaux de départ) plus les morceaux commencés. `store.mine()`, `addMine`, `removeMine` ; retirer garde la progression.
   - **Écrans.** `#morceaux` = « Mes morceaux », avec le bandeau des morceaux à télécharger. `#catalogue` (`screens/catalogue.js`) : filtres Genre / Difficulté / Auteur, Genre seul en enfant ; « Ajouter ». Page du morceau : « Retirer de mes morceaux » ou « Ajouter à mes morceaux ». Au démarrage, `main.js` télécharge sans bruit ce qui manque.
-  - **Suite décidée** : 2.13 remplit le catalogue (sources libres : Mutopia, OpenScore, The Session, avec un outil de conversion), puis l'import MIDI dans l'appli, qui se branchera sur la même liste.
+  - **Suite décidée** : 2.13 remplit le catalogue, puis l'import MIDI dans l'appli, qui se branchera sur la même liste.
+- **Nouveaux morceaux (2.13).** Spec `docs/superpowers/specs/2026-12-07-octave2-nouveaux-morceaux-design.md`.
+  - **Catalogue : 32 morceaux.**
+    - Classique : antre, menuet, gymno, canon, prelude (Expert).
+    - Traditionnel : greensleeves, amazing, korobeiniki.
+    - Électro, Créations Octave pour Axel : neon, brume, pulsar.
+    - Groove pop, Créations Octave pour Léonard : claque, basse, boulevard. Aucune mélodie de Michael Jackson.
+  - **Arrangements.** Ils ont été écrits par Claude à partir des œuvres, pas téléchargés : télécharger un fichier sur un site extérieur demande l'accord d'Axel, fichier par fichier.
+  - **Règles testées sur tout le catalogue** : mesures pleines, mains qui finissent ensemble, main droite entre 48 et 81, main gauche entre 36 et 62, au moins une version simplifiée, licence (« Création Octave » + « Écrit pour Octave », sinon « Domaine public »).
+  - **Convertisseur** `songs/midi.js` : `parseMidi` (formats 0 et 1, running status) et `toOctave` (grille, mains par piste ou coupure à 60, accords, silences, `top`, `transpose`). Page outil `v2/qa/convert.html` (hors appli, hors service worker), qui sort le JSON d'un fichier du catalogue. L'import MIDI dans l'appli le réutilisera.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

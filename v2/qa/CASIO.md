@@ -187,3 +187,11 @@ Vérifie que « Moi » affiche 2.12 (ou plus récent).
 - [ ] **96. Retirer puis ajouter.** Sur la page d'un morceau, « Retirer de mes morceaux » le fait disparaître de la liste. Dans le catalogue, « Ajouter » le remet, avec ses étoiles.
 - [ ] **97. Hors ligne.** En mode avion, les chants de Noël s'ouvrent et se jouent. Le catalogue garde la dernière liste vue ou dit « Connecte-toi pour voir tout le catalogue ».
 - [ ] **98. Chacun sa liste.** Un morceau retiré chez Axel reste dans la liste de Léonard. En enfant, le catalogue n'a que le filtre Genre.
+
+## 2.13 : les nouveaux morceaux (à l'oreille, sur le Casio)
+Vérifie que « Moi » affiche 2.13 (ou plus récent).
+
+- [ ] **99. Le catalogue.** Il compte 32 morceaux. Le filtre Électro montre Néon, Nuit électrique, Brume et Pulsar, et le filtre Groove pop montre Claque des doigts, Basse funky et Boulevard de nuit.
+- [ ] **100. Les mélodies connues.** Avec « Écouter d’abord », la Gymnopédie, le Canon, le Prélude, le Menuet, l'Antre du roi de la montagne, Greensleeves, Amazing Grace et Korobeïniki sonnent comme on les connaît. Note ici toute fausse note entendue.
+- [ ] **101. Les deux mains.** Dans Canon, Gymnopédie et Prélude, la main gauche s'allume sur le Casio, et le clavier de l'écran s'étend vers les graves.
+- [ ] **102. Les Créations.** Néon, Brume, Pulsar, Claque des doigts, Basse funky et Boulevard de nuit : demande à Léonard et note ce qu'il en pense.

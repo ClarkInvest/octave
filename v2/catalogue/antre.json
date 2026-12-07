@@ -1,0 +1,16 @@
+{
+  "id": "antre",
+  "title": "Dans l'antre du roi de la montagne",
+  "by": "Edvard Grieg (1875)",
+  "author": "Grieg",
+  "genre": "Classique",
+  "level": 2,
+  "tempo": 104,
+  "key": { "tonic": 9, "mode": "min" },
+  "kind": "classique",
+  "desc": "Le thème qui monte sur la pointe des pieds, en croches. Attention au Ré♯ et au Si♭ de la deuxième mesure.",
+  "rh": "A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4 D#4:0.5 B3:0.5 D#4 D4:0.5 Bb3:0.5 D4 A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4:0.5 A4:0.5 G4:0.5 E4:0.5 C4:0.5 E4:0.5 G4:2 A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4 D#4:0.5 B3:0.5 D#4 D4:0.5 Bb3:0.5 D4 A3:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 E4:0.5 A4:0.5 G4:0.5 E4:0.5 C4:0.5 E4:0.5 G4:2 A3:4",
+  "source": "Peer Gynt, Edvard Grieg (1875)",
+  "licence": "Domaine public",
+  "arrangement": "Octave (le thème, transposé en la mineur)"
+}

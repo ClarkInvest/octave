@@ -1,0 +1,17 @@
+{
+  "id": "boulevard",
+  "title": "Boulevard de nuit",
+  "by": "Création Octave",
+  "author": "Création Octave",
+  "genre": "Groove pop",
+  "level": 2,
+  "tempo": 104,
+  "key": { "tonic": 9, "mode": "min" },
+  "kind": "groove",
+  "desc": "Un refrain pop qui descend d’un cran à chaque mesure, sur une basse en deux notes : la fondamentale et la quinte.",
+  "rh": "E4:0.5 E4:0.5 r:0.5 A4:0.5 G4 E4 D4:0.5 D4:0.5 r:0.5 G4:0.5 E4 D4 C4:0.5 C4:0.5 r:0.5 F4:0.5 E4 C4 D4:1.5 E4:0.5 D4:2 E4:0.5 E4:0.5 r:0.5 A4:0.5 G4 E4 D4:0.5 D4:0.5 r:0.5 G4:0.5 E4 D4 C4:0.5 C4:0.5 r:0.5 F4:0.5 E4 C4 D4 C4:0.5 B3:0.5 A3:2 A3:4",
+  "lh": "A2:2 E3:2 G2:2 D3:2 F2:2 C3:2 G2:2 D3:2 A2:2 E3:2 G2:2 D3:2 F2:2 C3:2 G2:2 D3:2 A2+E3:4",
+  "source": "Écrit pour Octave",
+  "licence": "Création Octave",
+  "arrangement": "Octave"
+}

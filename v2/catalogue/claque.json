@@ -1,0 +1,15 @@
+{
+  "id": "claque",
+  "title": "Claque des doigts",
+  "by": "Création Octave",
+  "author": "Création Octave",
+  "genre": "Groove pop",
+  "level": 1,
+  "tempo": 96,
+  "kind": "groove",
+  "desc": "Un groove sur les cinq notes de la main droite, de Do à Sol. Les silences comptent autant que les notes : claque des doigts dedans !",
+  "rh": "C4:0.5 r:0.5 C4:0.5 E4:0.5 r:0.5 G4 r:0.5 F4:0.5 E4:0.5 D4 C4 r C4:0.5 r:0.5 C4:0.5 E4:0.5 r:0.5 G4 r:0.5 F4:0.5 E4:0.5 D4:0.5 E4:0.5 C4:2 G4 r:0.5 G4:0.5 F4 E4 D4:0.5 E4:0.5 F4:0.5 E4:0.5 D4:2 C4:0.5 r:0.5 C4:0.5 E4:0.5 r:0.5 G4 r:0.5 F4:0.5 E4:0.5 D4:0.5 E4:0.5 C4:2",
+  "source": "Écrit pour Octave",
+  "licence": "Création Octave",
+  "arrangement": "Octave"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "basse",
+  "title": "Basse funky",
+  "by": "Création Octave",
+  "author": "Création Octave",
+  "genre": "Groove pop",
+  "level": 2,
+  "tempo": 100,
+  "key": { "tonic": 4, "mode": "min" },
+  "kind": "groove",
+  "desc": "La main gauche tient le riff de basse ; la droite place des petits accords entre les temps, puis chante le refrain.",
+  "rh": "r E4+G4:0.5 r E4+G4:0.5 r r E4+G4:0.5 r E4+G4:0.5 r r E4+A4:0.5 r E4+A4:0.5 r r E4+A4:0.5 r E4+A4:0.5 r B4:0.5 A4:0.5 G4 E4 r G4:0.5 A4:0.5 B4 r:2 C5:0.5 B4:0.5 A4 E4 r G4:0.5 A4:0.5 E4:2 r E4+G4+B4:4",
+  "lh": "E3:0.5 r:0.5 E3:0.5 G3:0.5 r:0.5 A3:0.5 B3:0.5 A3:0.5 E3:0.5 r:0.5 E3:0.5 G3:0.5 r:0.5 A3:0.5 B3:0.5 A3:0.5 A2:0.5 r:0.5 A2:0.5 C3:0.5 r:0.5 D3:0.5 E3:0.5 D3:0.5 A2:0.5 r:0.5 A2:0.5 C3:0.5 r:0.5 D3:0.5 E3:0.5 D3:0.5 E3:0.5 r:0.5 E3:0.5 G3:0.5 r:0.5 A3:0.5 B3:0.5 A3:0.5 E3:0.5 r:0.5 E3:0.5 G3:0.5 r:0.5 A3:0.5 B3:0.5 A3:0.5 A2:0.5 r:0.5 A2:0.5 C3:0.5 r:0.5 D3:0.5 E3:0.5 D3:0.5 A2:0.5 r:0.5 A2:0.5 C3:0.5 r:0.5 D3:0.5 E3:0.5 D3:0.5 E3:4",
+  "source": "Écrit pour Octave",
+  "licence": "Création Octave",
+  "arrangement": "Octave"
+}

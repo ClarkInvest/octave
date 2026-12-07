@@ -1,0 +1,17 @@
+{
+  "id": "canon",
+  "title": "Canon en ré",
+  "by": "Johann Pachelbel (vers 1690)",
+  "author": "Pachelbel",
+  "genre": "Classique",
+  "level": 3,
+  "tempo": 66,
+  "key": { "tonic": 2, "mode": "maj" },
+  "kind": "classique",
+  "desc": "La basse fait toujours le même chemin de huit notes ; la main droite ajoute trois variations par-dessus.",
+  "rh": "r:8 F#4 E4 D4 C#4 B3 A3 B3 C#4 D4 C#4 B3 A3 G3 F#3 G3 E3 D4:0.5 F#4:0.5 A4:0.5 G4:0.5 F#4:0.5 D4:0.5 F#4:0.5 E4:0.5 D4:0.5 B3:0.5 D4:0.5 A3:0.5 G3:0.5 B3:0.5 A3:0.5 G3:0.5 D4:4",
+  "lh": "D3 A2 B2 F#2 G2 D2 G2 A2 D3 A2 B2 F#2 G2 D2 G2 A2 D3 A2 B2 F#2 G2 D2 G2 A2 D3 A2 B2 F#2 G2 D2 G2 A2 D3:4",
+  "source": "Canon et gigue en ré majeur, Johann Pachelbel",
+  "licence": "Domaine public",
+  "arrangement": "Octave (la basse et trois variations)"
+}
