@@ -12,18 +12,20 @@ import * as me from './screens/me.js';
 import * as soon from './screens/soon.js';
 import * as cable from './screens/cable.js';
 import * as songPlay from './screens/song-play.js';
+import * as songPage from './screens/song-page.js';
+import * as free from './screens/free.js';
 import * as songs from './screens/songs.js';
 import * as loop from './screens/loop.js';
 import { ecoute, progres } from './screens/song-tools.js';
 
-export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPlay, resultat: result, moi: me, morceaux: songs, famille: soon, cable, boucle: loop, ecoute, progres };
+export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, famille: soon, cable, boucle: loop, ecoute, progres };
 export const TABS = [
   { name: 'accueil', label: 'Cours', icon: 'cours' },
   { name: 'morceaux', label: 'Morceaux', icon: 'morceaux' },
   { name: 'famille', label: 'Famille', icon: 'famille' },
   { name: 'moi', label: 'Moi', icon: 'moi' }
 ];
-const FULLSCREEN = ['bienvenue', 'nouveau', 'lecon', 'jeu', 'morceau', 'resultat', 'boucle', 'ecoute', 'progres'];
+const FULLSCREEN = ['bienvenue', 'nouveau', 'lecon', 'jeu', 'morceau', 'apprendre', 'jouer', 'resultat', 'boucle', 'ecoute', 'progres'];
 
 export function parse(hash) {
   const s = String(hash || '').replace(/^#/, '');
@@ -69,7 +71,7 @@ export function start() {
     document.documentElement.dataset.kind = p?.kind || 'adulte';
     voice.setEnabled(p ? p.voice !== false : true);
     const full = FULLSCREEN.includes(target);
-    app.className = 'app' + (target === 'lecon' || target === 'jeu' || target === 'morceau' || target === 'boucle' ? ' lesson' : '');
+    app.className = 'app' + (target === 'lecon' || target === 'jeu' || target === 'apprendre' || target === 'jouer' || target === 'boucle' ? ' lesson' : '');
     app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + tabbar(target === 'cable' ? 'moi' : target);
     const root = full ? app : app.querySelector('#page');
     cleanup = ROUTES[target].render(root, ctx, arg || target) || null;

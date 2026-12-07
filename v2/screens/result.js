@@ -24,7 +24,7 @@ export function render(root, ctx, id) {
   const kid = ctx.kid(), next = isSong ? null : (ctx.nextLesson || nextLesson)(id), p = ctx.store.current();
   const starsHtml = [1, 2, 3].map((n) => ICON.star.replace('<svg', '<svg class="' + (n <= last.stars ? 'on' : '') + '"')).join('');
   const title = last.stars === 3 ? 'Parfait' : isSong ? 'Morceau réussi' : last.stars >= 2 ? 'Leçon réussie' : 'Leçon finie';
-  const replay = isSong ? '#morceau-' + id : '#jeu-' + id;
+  const replay = isSong ? '#apprendre-' + id : '#jeu-' + id;
   const hint = last.stars === 3 ? (kid ? 'Bravo, tu as les trois étoiles !' : 'Les trois étoiles. Bravo.')
     : last.stars === 2 ? 'La 3e étoile, c’est à partir de 95 % de précision.' : 'La 2e étoile, c’est à partir de 80 % de précision.';
   const coins = kid ? '<p class="coins-line">' + (p.coins || 0) + ' pièces</p>' : '';

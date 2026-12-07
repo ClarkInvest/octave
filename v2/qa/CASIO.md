@@ -134,3 +134,19 @@ Vérifie que « Moi » affiche 2.0.0-a8 (ou plus récent).
 
 **En enfant (Léonard)**
 - [ ] **73. Feuille courte.** La pause de Léonard ne montre que Reprendre, Recommencer, Plus lent / Plus vite, Lumières du Casio et Quitter.
+
+# Apprendre ou Jouer un morceau (2.0.0-a9)
+
+Vérifie que « Moi » affiche 2.0.0-a9 (ou plus récent).
+
+**En adulte (Axel)**
+- [ ] **74. La page du morceau.** Toucher un morceau ouvre sa page : étoiles, « Apprendre » (avec l'étape en cours), « Jouer » et « Travailler ».
+- [ ] **75. Apprendre.** « Apprendre » ouvre les étapes comme avant ; la croix ramène à la page du morceau.
+- [ ] **76. Jouer.** « Jouer » propose Version, Mode, Vitesse, Lumières et Noms (et Mains pour un morceau à deux mains). L'essai suit ces réglages, sur le Casio aussi.
+- [ ] **77. Très facile et Facile.** Sur « Mon beau sapin », « Facile » et « Très facile » jouent bien moins de notes et restent justes.
+- [ ] **78. Les choix sont gardés.** Quitte puis reviens dans « Jouer » : tes derniers choix sont toujours là.
+- [ ] **79. Rien ne change dans Apprendre.** Un essai en jeu libre ne change ni l'étape ni les étoiles du morceau. Un record en version simplifiée apparaît sur la page (« Facile : 92 % »).
+- [ ] **80. La courbe.** Un essai en rythme sur l'original, les deux mains, apparaît dans « Ma progression ».
+
+**En enfant (Léonard)**
+- [ ] **81. Peu de choix.** « Jouer » ne propose que la version (Normal, Facile, Très facile) et le mode. Pas de pièces en jeu libre.

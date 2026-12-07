@@ -1,0 +1,45 @@
+/* Page d'un morceau (#morceau-ID) : « Apprendre » (les étapes, #apprendre-ID) ou « Jouer » (tout au choix, #jouer-ID).
+   Apprendre donne les étapes et les étoiles ; Jouer garde un record par version simplifiée. */
+import { h, esc, ICON } from '../ui/dom.js';
+import { songById as lookup } from '../songs/index.js';
+import { songStagesFor } from '../lessons/stages.js';
+import { versions, versionLabel } from '../songs/simplify.js';
+import { openTools } from './song-tools.js';
+
+const pct = (x) => Math.round(x * 100) + ' %';
+
+/** l'état d'Apprendre : nombre d'étapes, étape en cours, Terminé ou Maîtrisé */
+export function learnState(prog, kind) {
+  const n = songStagesFor(kind).length;
+  if (prog.stage >= n) return kind === 'adulte' && prog.best >= 0.95 ? 'Maîtrisé' : 'Terminé';
+  if (prog.stage > 0 || prog.tries.length) return 'Étape ' + (prog.stage + 1) + ' sur ' + n;
+  return n + ' étapes';
+}
+
+export function render(root, ctx, id) {
+  const song = (ctx.songById || lookup)(id);
+  if (!song) { ctx.go('#morceaux'); return null; }
+  const kid = ctx.kid(), kind = kid ? 'enfant' : 'adulte', prog = ctx.store.song(id);
+  const stars = [1, 2, 3].map((k) => ICON.star.replace('<svg', '<svg class="' + (k <= prog.stars ? 'on' : '') + '"')).join('');
+  const records = versions(song).filter((v) => v.lvl > 0)
+    .map((v) => ({ label: versionLabel(v.lvl, kid), best: ctx.store.song(v.song.id).best }))
+    .filter((r) => r.best > 0);
+
+  h(root, '<header class="lbar play-head"><button class="icon-btn" id="close" aria-label="Retour aux morceaux">' + ICON.close + '</button>' +
+    '<div class="ph-text"><b class="display">' + esc(song.title) + '</b><span>' + esc(song.by || '') + '</span></div></header>' +
+    '<main class="song-page">' +
+      '<div class="page-stars" role="img" aria-label="' + prog.stars + ' étoile' + (prog.stars > 1 ? 's' : '') + ' sur 3">' + stars + '</div>' +
+      '<button class="btn choice-btn" id="learn"><b>Apprendre</b><small>' + esc(learnState(prog, kind)) + '</small></button>' +
+      '<button class="btn quiet choice-btn" id="play"><b>Jouer</b><small>' +
+        (kid ? 'Pour le plaisir, en version facile ou normale' : 'Tu choisis la version, la vitesse et les aides') + '</small></button>' +
+      '<button class="link" id="tools">Travailler</button>' +
+      (records.length ? '<div class="free-records"><p class="muted">Jeu libre</p>' +
+        records.map((r) => '<p>' + esc(r.label) + ' : ' + pct(r.best) + '</p>').join('') + '</div>' : '') +
+    '</main>');
+
+  root.querySelector('#learn').addEventListener('click', () => ctx.go('#apprendre-' + id));
+  root.querySelector('#play').addEventListener('click', () => ctx.go('#jouer-' + id));
+  root.querySelector('#tools').addEventListener('click', () => openTools(ctx, id));
+  root.querySelector('#close').addEventListener('click', () => ctx.go('#morceaux'));
+  return () => document.querySelector('.sheet')?.remove();
+}

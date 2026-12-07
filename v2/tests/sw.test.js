@@ -7,7 +7,7 @@ const EXPECTED = ['./', './index.html', './version.js', './engine.js', './music.
   './play/timeline.js', './play/judge.js', './play/metronome.js', './play/fall.js', './play/score-view.js', './play/view.js', './play/loop.js', './play/recorder.js',
   './ui/keyboard.js', './ui/lights.js', './ui/dom.js', './ui/step-views.js', './ui/kid.js', './ui/characters.js', './ui/tour.js', './ui/boss.js', './ui/progress-chart.js', './ui/pause.js',
   './screens/welcome.js', './screens/home.js', './screens/lesson.js', './screens/play.js',
-  './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', './screens/song-play.js', './screens/songs.js', './screens/loop.js', './screens/song-tools.js', './songs/index.js', './songs/noel.js'];
+  './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', './screens/song-play.js', './screens/songs.js', './screens/loop.js', './screens/song-tools.js', './screens/song-page.js', './screens/free.js', './songs/index.js', './songs/noel.js', './songs/simplify.js'];
 
 const swText = async () => (await fetch('sw.js', { cache: 'no-store' })).text();
 

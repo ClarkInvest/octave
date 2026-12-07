@@ -1,5 +1,5 @@
 /* Onglet Morceaux : le catalogue par sections (Noël en tête pendant les fêtes), chaque morceau avec son état.
-   Une carte ouvre le morceau (#morceau-ID) à l'étape où on s'est arrêté. */
+   Une carte ouvre la page du morceau (#morceau-ID) : Apprendre ou Jouer. */
 import { h, esc, ICON } from '../ui/dom.js';
 import { listSections, advice } from '../songs/index.js';
 import { songStagesFor } from '../lessons/stages.js';

@@ -64,8 +64,8 @@ test('morceau : « partition seule » est un réglage, à toutes les étapes', (
   const a = setup('adulte', { stage: 0 }, { prep: (store) => store.setInput({ fall: false }) });
   eq(a.last().opts.fall, false); a.end();
 });
-test('morceau : la croix ramène aux morceaux', () => {
-  const s = setup(); s.click('close'); eq(s.went, ['#morceaux']); s.end();
+test('morceau : la croix ramène à la page du morceau', () => {
+  const s = setup(); s.click('close'); eq(s.went, ['#morceau-ST']); s.end();
 });
 test('morceau : inconnu = retour aux morceaux', () => {
   const s = setup('adulte', null, { id: 'zzz' }); eq(s.went, ['#morceaux']); s.end();
@@ -121,8 +121,8 @@ test('morceau enfant : défi bonus, une lumière par mesure, étoiles inchangée
   s.click('go'); s.last().finish(res('rythme', 0.97));
   eq(s.store.current().coins, 5); eq(s.store.song('ST').stars, 2); eq(s.store.song('ST').stage, 2);
   eq(s.store.song('ST').tries.length, 0);
-  ok(/Bravo, retour aux morceaux/.test(s.root.querySelector('#home').textContent), 'retour');
-  s.click('home'); eq(s.went, ['#morceaux']); s.end();
+  ok(/Bravo, retour au morceau/.test(s.root.querySelector('#home').textContent), 'retour');
+  s.click('home'); eq(s.went, ['#morceau-ST']); s.end();
 });
 test('résultat d’un morceau : adulte', () => {
   sessionStorage.setItem('octave2.last', JSON.stringify({ id: 'ST', song: true, stars: 2, accuracy: 0.88 }));
@@ -130,7 +130,7 @@ test('résultat d’un morceau : adulte', () => {
   const root = document.createElement('div');
   result.render(root, { ...s.ctx, lessonById: () => null }, 'ST');
   ok(/Morceau réussi/.test(root.querySelector('h1').textContent), 'titre');
-  ok(root.querySelector('a.btn[href="#morceaux"]'), 'retour aux morceaux'); ok(root.querySelector('a[href="#morceau-ST"]'), 'rejouer');
+  ok(root.querySelector('a.btn[href="#morceaux"]'), 'retour aux morceaux'); ok(root.querySelector('a[href="#apprendre-ST"]'), 'rejouer');
   ok(!root.querySelector('#bonus'), 'pas de bonus pour l’adulte'); s.end();
 });
 test('résultat d’un morceau : enfant, défi bonus', () => {
@@ -140,7 +140,7 @@ test('résultat d’un morceau : enfant, défi bonus', () => {
   result.render(root, { ...s.ctx, lessonById: () => null, go: (h) => went.push(h) }, 'ST');
   ok(/Parfait/.test(root.querySelector('h1').textContent), 'titre'); ok(root.querySelector('.party'), 'la fête');
   ok(/lumières éteintes/.test(root.querySelector('#bonus').textContent), 'défi bonus');
-  root.querySelector('#bonus').click(); eq(sessionStorage.getItem('octave2.bonus'), '1'); eq(went, ['#morceau-ST']);
+  root.querySelector('#bonus').click(); eq(sessionStorage.getItem('octave2.bonus'), '1'); eq(went, ['#apprendre-ST']);
   sessionStorage.removeItem('octave2.bonus'); s.end();
 });
 test('résultat : un résultat de leçon ne s’affiche pas comme un morceau', () => {

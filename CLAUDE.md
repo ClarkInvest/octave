@@ -154,7 +154,7 @@ Le détail est dans `docs/superpowers/specs/`.
   - **Boss en direct** (`ui/boss.js`) : pendant le duel, dans l'en-tête, Kaze immobile, sa vie (corail) qui baisse à chaque bonne note et les manches gagnées. Rien d'autre ne bouge pendant l'essai.
 - **Demande d'Axel du 7 décembre 2026, en quatre livraisons** (plan validé) :
   1. pause partout et étape 4 avec les notes qui tombent (fait, 2.0.0-a8) ;
-  2. « Apprendre » ou « Jouer » un morceau, avec le choix de la version Très facile ou Facile (porter simplify.js) ;
+  2. « Apprendre » ou « Jouer » un morceau, avec le choix de la version Très facile ou Facile (fait, 2.0.0-a9) ;
   3. les chapitres de leçons suivants (étape 5) ;
   4. apprendre un morceau par parties (migration), des versions plus riches (Complète, deux mains, plus longues), de nouveaux morceaux du domaine public et des Créations Octave. Axel a aussi proposé un catalogue à télécharger depuis l'appli, propre à chaque profil, classé par genre, difficulté et auteur.
   - L'import MIDI reste pour plus tard. Les cours passent avant.
@@ -165,6 +165,15 @@ Le détail est dans `docs/superpowers/specs/`.
   - **Où** : morceaux et leçons (`screens/play.js`), exercices joués des leçons (`screens/lesson.js`, bouton dans `lessonFrame`), boucle (`screens/loop.js`, `pace.set`, vitesse jusqu'à 120 %).
   - **Étape 4** (`lecture`) : « en rythme, sans aides », garde les notes qui tombent ; la partition seule devient un réglage.
   - **CSS.** `v2/practice.css` réunit les feuilles qui montent du bas, les outils d'un morceau et la feuille de pause (styles.css restait sous 400 lignes).
+- **Apprendre ou Jouer (2.0.0-a9).** Spec `docs/superpowers/specs/2026-12-07-octave2-apprendre-jouer-design.md`.
+  - **Routes.** `#morceau-ID` est la page du morceau (`screens/song-page.js` : Apprendre, Jouer, Travailler, records du jeu libre). Les étapes passent sur `#apprendre-ID` (`screens/song-play.js` ; le résultat et le défi bonus y mènent). Le jeu libre est sur `#jouer-ID` (`screens/free.js`).
+  - **Versions** (`songs/simplify.js`, port de l'ancien simplify.js) :
+    - `simplify(song, lvl)` donne Facile (`ID~f1`) ou Très facile (`ID~f2`), au format texte, calé sur les mesures et la levée ;
+    - `versions(song)` ne garde une version que si elle a au plus 85 % des notes de la précédente ;
+    - `versionLabel(lvl, kid)` donne Original (Normal pour l'enfant), Facile ou Très facile.
+    - Tous les morceaux actuels ont au moins Très facile.
+  - **Jeu libre.** Version, mains, mode, vitesse, lumières et noms, gardés par profil dans `profile.free` (`store.freePrefs()` / `setFreePrefs()`, sans migration). Enfant : version et mode seulement, 70 % en attente et 85 % en rythme, pas de pièces.
+  - **Ce qui est enregistré.** Une version simplifiée a son record sous `songs['ID~fN']`. L'original, les deux mains, en rythme, entre dans la courbe (`stage: 'libre'`), les mesures ratées et la réécoute. Les étapes et les étoiles du morceau ne changent jamais.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

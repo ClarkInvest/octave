@@ -9,6 +9,8 @@ const fresh = () => ({ schema: SCHEMA, current: null, profiles: {}, input: defau
 const LESSON = { stars: 0, best: 0, at: 0, stage: 0, passes: 0, part: 0 };
 const SONG = { stage: 0, passes: 0, stars: 0, best: 0, at: 0 };
 const WEAK_MAX = 50, TRIES_MAX = 30;
+/* les choix du jeu libre (#jouer-ID), par profil ; lus avec ces valeurs par défaut, sans migration */
+const FREE = { lvl: 0, hands: 'both', mode: 'attente', factor: 0.85, lights: 'all', names: true };
 
 /* schéma 1 → 2 : pièces, mesures ratées, et l'avancement dans chaque leçon (étape du morceau, réussites, partie) */
 function to2(data) {
@@ -150,6 +152,8 @@ export function createStore(storage = localStorage) {
       p.weak = [{ lesson, bar, misses, at: Date.now() }, ...p.weak.filter((w) => !(w.lesson === lesson && w.bar === bar))].slice(0, WEAK_MAX);
       store.save();
     },
+    freePrefs() { return { ...FREE, ...(store.current()?.free || {}) }; },
+    setFreePrefs(patch) { const p = store.current(); if (p) { p.free = { ...store.freePrefs(), ...patch }; store.save(); } },
     addCoins(n) { const p = store.current(); if (p) { p.coins = (p.coins || 0) + n; store.save(); } },
     setVoice(on) { const p = store.current(); if (p) { p.voice = !!on; store.save(); } },
     resetProfile() {

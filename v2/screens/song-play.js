@@ -1,4 +1,4 @@
-/* Écran de jeu d'un morceau de l'onglet Morceaux (#morceau-ID).
+/* « Apprendre » un morceau de l'onglet Morceaux (#apprendre-ID), ouvert depuis sa page (#morceau-ID).
    Adulte : lent en attente, en rythme à 85 %, une lumière par mesure, puis la partition seule.
    Enfant : lent en attente, puis le boss en rythme (deux fois) ; défi bonus : une lumière par mesure.
    « Travailler » : boucle sur un passage, réécoute, progression (screens/song-tools.js, screens/loop.js). */
@@ -14,7 +14,7 @@ export function render(root, ctx, id) {
   return renderPiece(root, ctx, {
     id, song, bonus, stages: bonus ? [STAGES.first85] : songStagesFor(kind), need: 2,
     progress: () => store.song(id), setProgress: (p) => store.setSongProgress(id, p), weakKey: 'morceau:' + id,
-    onTry: (acc, stage, f) => store.addTry(id, { acc, stage, f }), exit: '#morceaux', backTo: 'aux morceaux',
+    onTry: (acc, stage, f) => store.addTry(id, { acc, stage, f }), exit: '#morceau-' + id, backTo: 'au morceau',
     finish(stars, accuracy) {
       store.recordSong(id, { stars, best: accuracy });
       sessionStorage.setItem('octave2.last', JSON.stringify({ id, song: true, stars, accuracy }));
