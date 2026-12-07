@@ -23,6 +23,19 @@ test('clavier : allumer, doigts, clignoter', () => {
   kb.destroy(); d.remove();
 });
 
+test('clavier : la note suivante clignote, à part de la note à jouer', () => {
+  const d = mount(); const kb = renderKeyboard(d, { from: 48, to: 72 });
+  const k = (m) => d.querySelector('[data-midi="' + m + '"]').classList;
+  kb.setLit([60], [62]);
+  ok(k(60).contains('lit') && !k(60).contains('soon'), '60 allumé');
+  ok(k(62).contains('soon') && !k(62).contains('lit'), '62 clignote');
+  kb.setLit([62], [64]);
+  ok(!k(60).contains('lit'), '60 éteint'); ok(k(62).contains('lit') && !k(62).contains('soon'), '62 allumé');
+  kb.setLit([]);
+  ok(!d.querySelector('.key.lit, .key.soon'), 'tout éteint');
+  kb.destroy(); d.remove();
+});
+
 test('clavier : appui et relâchement', () => {
   const d = mount(); const got = [];
   const kb = renderKeyboard(d, { from: 48, to: 72, onDown: (m) => got.push('d' + m), onUp: (m) => got.push('u' + m) });

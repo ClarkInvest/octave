@@ -51,7 +51,44 @@ test('vue : la partition et les notes qui tombent sont dessinées', () => {
   const r = rig('rythme', { lights: undefined, lightsOn: () => false }); r.v.start(); r.at(3000);
   ok(r.el.querySelector('.score-box svg'), 'partition'); ok(r.el.querySelector('.score-cursor'), 'curseur');
   eq(r.el.querySelectorAll('.beats i').length, 4); ok(r.el.querySelector('canvas'), 'canvas');
-  ok(r.el.querySelector('.key.lit'), 'la première note s’allume un temps avant'); r.end();
+  ok(r.el.querySelector('.key.soon'), 'un temps avant, la première note clignote');
+  ok(!r.el.querySelector('.key.lit'), 'pas encore allumée'); r.end();
+});
+/* lumières factices : ce qu'on demande d'allumer (now), de faire clignoter (soon), et la phase */
+const spy = (log) => ({ show(now, hand, soon = [], blink = true) { log.push({ now: now.slice(), soon: soon.slice(), blink }); }, clear() {} });
+const lastLit = (log) => log.at(-1) || { now: [], soon: [] };
+
+test('vue : en rythme, la touche s’allume au moment de la note, pas un temps avant', () => {
+  const log = [];
+  const r = rig('rythme', { lights: spy(log) }); r.v.start();
+  r.at(2500); /* 1,5 temps avant la première note (t0 = 4000) */
+  eq(lastLit(log).now, [], 'rien d’allumé'); eq(lastLit(log).soon, [60], 'Do clignote');
+  r.at(3800); /* un quart de temps avant */
+  eq(lastLit(log).now, [60], 'Do allumé'); eq(lastLit(log).soon, [62], 'Ré clignote');
+  r.end();
+});
+test('vue : en rythme, la touche reste allumée tant que la note dure', () => {
+  const log = [];
+  const r = rig('rythme', { lights: spy(log) }); r.v.start();
+  r.setT(4000); tap(60); r.setT(5000); tap(62);
+  r.setT(6000); E.screen.down(64); r.at(7500); /* Mi dure 2 temps : de 6000 à 8000 */
+  eq(lastLit(log).now, [64], 'Mi encore allumé');
+  E.screen.up(64); r.end();
+});
+test('vue : en attente, la note clignote en tombant, puis s’allume sur la ligne', () => {
+  const log = [];
+  const r = rig('attente', { lights: spy(log) }); r.v.start();
+  r.at(100);
+  eq(lastLit(log).now, [], 'pas encore sur la ligne'); eq(lastLit(log).soon, [60], 'Do clignote');
+  r.at(2100); /* la note a atteint la ligne et attend */
+  eq(lastLit(log).now, [60], 'Do allumé'); eq(lastLit(log).soon, [62], 'puis Ré clignote');
+  r.end();
+});
+test('vue : le clignotement alterne sur le Casio', () => {
+  const log = [];
+  const r = rig('attente', { lights: spy(log) }); r.v.start();
+  r.at(100); const a = lastLit(log).blink; r.at(400); const b = lastLit(log).blink;
+  ok(a !== b, 'allumé puis éteint'); r.end();
 });
 test('vue : plus lent jusqu’au plancher', () => {
   const r = rig('rythme', { factor: 0.7 });
@@ -67,7 +104,7 @@ test('vue : appli en arrière-plan = essai annulé', () => {
   eq(r.out.aborted, 'hidden'); r.at(9000); eq(r.out.done, null); eq(r.v.running(), false); r.end();
 });
 /* lumières factices qui retiennent ce qui a été allumé */
-const spyLights = (log) => ({ show(notes) { log.push(notes.slice()); }, clear() {} });
+const spyLights = (log) => ({ show(notes, hand, soon = []) { log.push([...notes, ...soon]); }, clear() {} });
 
 test('vue : une lumière par mesure (première note seulement)', () => {
   const log = [];

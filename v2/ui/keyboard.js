@@ -50,13 +50,16 @@ export function renderKeyboard(el, { from = 48, to = 72, onDown = () => {}, onUp
   root.addEventListener('pointercancel', release);
   root.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  let lit = [], fingers = {};
+  let lit = [], soon = [], fingers = {};
   return {
     el: root,
-    setLit(notes) {
+    /** notes : touches allumées (à jouer) ; next : la note suivante, qui clignote */
+    setLit(notes, next = []) {
       lit.forEach((m) => key(m)?.classList.remove('lit'));
-      lit = notes.slice();
+      soon.forEach((m) => key(m)?.classList.remove('soon'));
+      lit = notes.slice(); soon = next.filter((m) => !lit.includes(m));
       lit.forEach((m) => key(m)?.classList.add('lit'));
+      soon.forEach((m) => key(m)?.classList.add('soon'));
     },
     setFingers(map) {
       Object.keys(fingers).forEach((m) => { const f = key(m)?.querySelector('.finger'); if (f) f.textContent = ''; });

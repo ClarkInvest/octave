@@ -12,6 +12,16 @@ import { firstOfBars } from '../lessons/stages.js';
 
 const LEAD = 2;      /* en attente, les notes partent 2 temps au-dessus de la ligne */
 const FLOOR = 0.5;   /* « Plus lent » ne descend pas sous 50 % */
+const EARLY = 0.25;  /* en rythme, la touche s'allume un quart de temps avant la note, le temps de réagir */
+const SOON = 2;      /* en rythme, la note suivante clignote au plus 2 temps avant */
+const BLINK = 300;   /* demi-période du clignotement sur le Casio (ms) */
+
+/* le premier accord (notes qui partent ensemble) d'une liste */
+function firstGroup(list) {
+  if (!list.length) return [];
+  const t = Math.min(...list.map((n) => n.t));
+  return list.filter((n) => Math.abs(n.t - t) < 1e-6);
+}
 
 function rangeFor(tl) {
   let [from, to] = window.innerWidth >= 700 ? [36, 84] : [48, 72];
@@ -76,21 +86,32 @@ export function mountPlayView(el, opts) {
     onDone(res);
   }
 
-  /* lumières (écran et Casio) : en rythme, un temps avant la note ; en attente, les notes attendues */
-  function lightUp(states) {
-    let group = [];
+  /* lumières (écran et Casio), comme les leçons du Casio : [à jouer maintenant (allumées), la suivante (clignote)].
+     En rythme, une touche s'allume au moment de sa note et le reste tant que la note dure.
+     En attente, la note clignote en tombant et s'allume quand elle atteint la ligne. */
+  function guide(states) {
     if (mode === 'rythme') {
-      const open = tl.notes.filter((n) => !states[n.i].hit && states[n.i].grade !== 'miss' && n.t - 1 <= tBeats);
-      if (open.length) group = open.filter((n) => Math.abs(n.t - open[0].t) < 1e-6);
-    } else group = judge.expected();
+      const live = tl.notes.filter((n) => states[n.i].grade !== 'miss');
+      const cur = live.filter((n) => n.t - EARLY <= tBeats && tBeats < n.t + n.d);
+      return [cur, firstGroup(live.filter((n) => !states[n.i].hit && n.t - EARLY > tBeats && n.t - tBeats <= SOON))];
+    }
+    const exp = judge.expected();
+    if (!exp.length) return [[], []];
+    if (tBeats < exp[0].t - 1e-6) return [[], exp];
+    return [exp, firstGroup(tl.notes.filter((n) => n.t > exp[0].t + 1e-6))];
+  }
+  function lightUp(states) {
+    let [cur, next] = guide(states);
     /* les lumières s'éteignent petit à petit : la première note de chaque mesure, puis plus rien */
-    if (lightsMode === 'none') group = [];
-    else if (firsts) group = group.filter((n) => firsts.has(n.i));
-    const key = group.map((n) => n.i).join(',');
+    if (lightsMode === 'none') cur = next = [];
+    else if (firsts) { cur = cur.filter((n) => firsts.has(n.i)); next = next.filter((n) => firsts.has(n.i)); }
+    const blink = Math.floor(now() / BLINK) % 2 === 0;
+    const key = cur.map((n) => n.i).join(',') + '|' + next.map((n) => n.i).join(',') + (next.length && blink ? '*' : '');
     if (key === litKey) return;
     litKey = key;
-    lights.show(group.map((n) => n.m), group[0]?.h === 'g' ? 'g' : 'd');
-    kb.setFingers(fingers ? Object.fromEntries(group.filter((n) => n.f).map((n) => [n.m, n.f])) : {});
+    const shown = cur.length ? cur : next;
+    lights.show(cur.map((n) => n.m), shown[0]?.h === 'g' ? 'g' : 'd', next.map((n) => n.m), blink);
+    kb.setFingers(fingers ? Object.fromEntries(shown.filter((n) => n.f).map((n) => [n.m, n.f])) : {});
   }
 
   function paint(res) {

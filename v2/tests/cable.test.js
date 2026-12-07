@@ -20,6 +20,7 @@ function fakeInput(d = {}, perm = 'granted') {
     chord(ch, on) { inp.calls.push(['chord', ch, on]); return inp.light; },
     setOut(id) { inp.calls.push(['out', id]); inp.d.outId = id; },
     setChannels(r, l) { inp.calls.push(['ch', r, l]); inp.d.channel = r; inp.d.lchannel = l; },
+    setLightSound(on) { inp.calls.push(['son', on]); inp.d.lightSound = on; },
     testLight(ch) { inp.calls.push(['light', ch]); return inp.light; },
     watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
     fire() { watchers.forEach((f) => f()); },
@@ -124,6 +125,15 @@ test('câble : le relevé, pour comprendre ce qui coince', async () => {
   const r = root.querySelector('.releve').textContent;
   ok(/Autorisation\s*:?\s*accordée/.test(r), 'autorisation'); ok(/aucun appareil/.test(r), 'état');
   ok(/Entrées\s*:?\s*aucune/.test(r), 'entrées'); ok(/C2MIDI Pro/.test(r), 'sorties');
+});
+test('câble : son des lumières, muettes par défaut', async () => {
+  const { input, root, text } = await show({ status: 'ready', inputs: ['C2MIDI Pro'], outputs: [{ id: 'o1', name: 'C2MIDI Pro' }], outId: 'o1', lightSound: false });
+  const s = root.querySelector('#lsound');
+  ok(s, 'réglage visible'); eq(s.value, 'muet');
+  ok(/joue aussi les notes/.test(text()), 'explication');
+  s.value = 'son'; s.dispatchEvent(new Event('change'));
+  eq(input.calls.at(-1), ['son', true]);
+  eq(root.querySelector('#lsound').value, 'son');
 });
 test('câble : trouver le canal, Do-Mi-Sol canal par canal', async () => {
   const { input, root, text, cleanup } = await show({ status: 'ready', inputs: ['C2MIDI Pro'], outputs: [{ id: 'o1', name: 'C2MIDI Pro' }], outId: 'o1' });

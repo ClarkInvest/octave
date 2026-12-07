@@ -66,7 +66,11 @@ export function render(root, ctx) {
       ? '<label class="field wide"><span>Sortie</span><select id="out">' + d.outputs.map((o) =>
         '<option value="' + esc(o.id) + '"' + (o.id === d.outId ? ' selected' : '') + '>' + esc(o.name) + '</option>').join('') + '</select></label>'
       : '';
-    const fields = '<div class="fields">' + out + chanSelect('chr', d.channel, 'Main droite') + chanSelect('chl', d.lchannel, 'Main gauche') + '</div>';
+    const sound = '<label class="field wide"><span>Son des lumières</span><select id="lsound">' +
+      '<option value="muet"' + (d.lightSound ? '' : ' selected') + '>Muettes (presque sans bruit)</option>' +
+      '<option value="son"' + (d.lightSound ? ' selected' : '') + '>Avec le son</option></select></label>';
+    const fields = '<div class="fields">' + out + chanSelect('chr', d.channel, 'Main droite') + chanSelect('chl', d.lchannel, 'Main gauche') + sound + '</div>' +
+      '<p class="muted">Le Casio joue aussi les notes qui allument ses touches. Si plus rien ne s’allume en muet, choisis « Avec le son ».</p>';
     if (!d.outputs.length) return ['wait', p(CHANNEL_HINT) + fields + p('Aucune sortie MIDI vue pour l’instant : les lumières se testeront quand Chrome verra le câble.')];
     const tools = find ? finder()
       : '<p>Allumer le Do du milieu :</p><div class="tests"><button class="pick" id="light">Main droite</button><button class="pick" id="light-l">Main gauche</button></div>' +
@@ -81,7 +85,7 @@ export function render(root, ctx) {
     return '<section class="releve"><h2>Relevé</h2><p class="muted">Si ça coince encore, fais une capture de cet écran.</p><dl>' +
       line('Autorisation', PERM[perm] || perm) + line('État', STATUS[d.status] || d.status) +
       line('Entrées', d.inputs.join(', ') || 'aucune') + line('Sorties', d.outputs.map((o) => o.name).join(', ') || 'aucune') +
-      line('Canaux', 'droite ' + d.channel + ', gauche ' + d.lchannel) + line('Dernière note', n ? n.name : 'aucune') +
+      line('Canaux', 'droite ' + d.channel + ', gauche ' + d.lchannel) + line('Lumières', d.lightSound ? 'avec le son' : 'muettes') + line('Dernière note', n ? n.name : 'aucune') +
       line('Dernière recherche', s.at ? (STATUS[s.result] || (s.result === 'timeout' ? 'sans réponse' : s.result)) + ' à ' + hour(s.at) : 'pas encore') +
       '</dl></section>';
   }
@@ -103,6 +107,7 @@ export function render(root, ctx) {
     const chans = () => [+root.querySelector('#chr').value, +root.querySelector('#chl').value];
     root.querySelector('#chr').addEventListener('change', () => { lightMsg = ''; found = false; inp.setChannels(...chans()); paint(); });
     root.querySelector('#chl').addEventListener('change', () => { lightMsg = ''; found = false; inp.setChannels(...chans()); paint(); });
+    root.querySelector('#lsound').addEventListener('change', (e) => { inp.setLightSound(e.target.value === 'son'); paint(); });
     root.querySelector('#light')?.addEventListener('click', () => test(d.channel, 'main droite'));
     root.querySelector('#light-l')?.addEventListener('click', () => test(d.lchannel, 'main gauche'));
     root.querySelector('#find')?.addEventListener('click', () => { lightMsg = ''; find = { i: 0, timer: null, on: false }; blink(); paint(); });

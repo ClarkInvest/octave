@@ -24,6 +24,27 @@ test('lumières : tout éteindre', () => {
   eq(lit.at(-1), []);
 });
 
+test('lumières : la note suivante clignote sur le Casio, la note à jouer reste allumée', () => {
+  const midi = { ...fakeMidi(), lightVel: 1 }; const scr = [];
+  midi.light = (n, on) => midi.calls.push([n, on]);
+  const L = createLights({ midi, kb: { setLit: (n, s) => scr.push([n, s]) } });
+  L.show([60], 'd', [62], true);
+  eq(midi.calls, [[60, true], [62, true]]);
+  L.show([60], 'd', [62], false);
+  eq(midi.calls.slice(2), [[62, false]], 'seule la note suivante s’éteint');
+  L.show([60], 'd', [62], true);
+  eq(midi.calls.slice(3), [[62, true]]);
+  eq(scr, [[[60], [62]]], 'l’écran clignote tout seul : un seul envoi');
+});
+test('lumières : avec le son, la note suivante ne clignote pas sur le Casio', () => {
+  /* chaque clignotement rejouerait la note */
+  const midi = { ...fakeMidi(), lightVel: 40 }; const scr = [];
+  midi.light = (n, on) => midi.calls.push([n, on]);
+  const L = createLights({ midi, kb: { setLit: (n, s) => scr.push([n, s]) } });
+  L.show([60], 'd', [62], true);
+  eq(midi.calls, [[60, true]]);
+  eq(scr, [[[60], [62]]], 'à l’écran, elle clignote');
+});
 test('lumières : désactivées, le Casio reste éteint', () => {
   const midi = fakeMidi();
   const L = createLights({ midi, kb: null, enabled: () => false });

@@ -90,3 +90,11 @@ Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a6 (ou plus récent). Capt
 - [ ] **48. Trouver le canal.** « Rien ne s'allume ? Trouver le canal » fait clignoter Do, Mi, Sol canal par canal (1, puis 4, puis les autres). « Ça s'allume ! » garde ce canal pour les deux mains.
 - [ ] **49. Une leçon.** Leçon 1 : les touches du Casio s'allument, et les notes jouées sur le Casio sont bien comptées.
 - [ ] **50. La fenêtre d'autorisation reste ouverte (2.0.0-a6.1).** Touche « Rechercher le câble » : la fenêtre de Chrome reste affichée jusqu'à ta réponse. Réponds Autoriser. Le Relevé indique alors « Autorisation : accordée ».
+
+# Lumières à la façon du Casio (2.0.0-a6.2)
+
+Vérifie que « Moi » affiche 2.0.0-a6.2 (ou plus récent).
+
+- [ ] **51. Muettes.** En jouant un morceau, les touches du Casio s'allument presque sans son. Si plus rien ne s'allume, « Moi › Câble MIDI › Son des lumières › Avec le son », et note-le.
+- [ ] **52. La note suivante clignote.** En mode « en attente », la touche clignote pendant que la note tombe, puis reste allumée quand la note touche la ligne.
+- [ ] **53. À l'heure.** En rythme, la touche s'allume au moment où la note touche la ligne (un tout petit peu avant), pas un temps avant, et reste allumée tant que la note dure.

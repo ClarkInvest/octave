@@ -19,6 +19,8 @@ export function initInput({ engine = window.Engine, store, onChange = () => {}, 
   /* le LK-110 allume ses touches sur le canal 1 (réglage qui marchait dans l'ancienne appli) */
   E.midi.channel = cfg.channel || 1;
   E.midi.lchannel = cfg.leftChannel || 1;
+  /* le Casio joue les notes qui allument ses touches : force 1 (presque muettes) par défaut, 40 « avec le son » */
+  E.midi.lightVel = cfg.lightSound ? 40 : 1;
 
   const compute = () => (E.midi.status === 'ready' ? 'midi' : E.mic.running ? 'micro' : 'ecran');
   function update() {
@@ -90,7 +92,8 @@ export function initInput({ engine = window.Engine, store, onChange = () => {}, 
     diag: () => ({
       supported: !!E.midi.supported, status: E.midi.status,
       inputs: E.midi.inputs.map((i) => i.name), outputs: E.midi.outputs.map((o) => ({ id: o.id, name: o.name })),
-      outId: E.midi.outId, channel: E.midi.channel, lchannel: E.midi.lchannel, lastNote: last, search: { ...search }
+      outId: E.midi.outId, channel: E.midi.channel, lchannel: E.midi.lchannel, lastNote: last, search: { ...search },
+      lightSound: E.midi.lightVel > 1
     }),
     lastNote: () => last,
     setOut(id) {
@@ -104,6 +107,12 @@ export function initInput({ engine = window.Engine, store, onChange = () => {}, 
       E.midi.allOff();
       E.midi.channel = r; E.midi.lchannel = l;
       store.setInput({ channel: r, leftChannel: l });
+      notify();
+    },
+    setLightSound(on) {
+      E.midi.allOff();
+      E.midi.lightVel = on ? 40 : 1;
+      store.setInput({ lightSound: !!on });
       notify();
     },
     /* allume le Do du milieu sur un canal, puis l'éteint */

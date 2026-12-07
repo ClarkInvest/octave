@@ -175,6 +175,17 @@ test('entrée : canal 1 par défaut, comme l’ancienne appli', async () => {
   const E = fakeEngine(); initInput({ engine: E, store: fakeStore({ channel: undefined, leftChannel: undefined }), askNow: true });
   eq([E.midi.channel, E.midi.lchannel], [1, 1]);
 });
+test('entrée : lumières muettes par défaut, avec le son au choix', async () => {
+  /* le Casio joue les notes qui allument ses touches : force 1, presque sans bruit */
+  const E = fakeEngine('ready'), st = fakeStore(); const inp = initInput({ engine: E, store: st, askNow: true });
+  await tick();
+  eq(E.midi.lightVel, 1); eq(inp.diag().lightSound, false);
+  inp.setLightSound(true);
+  eq(E.midi.lightVel, 40); eq(st.data.input.lightSound, true); eq(inp.diag().lightSound, true);
+  eq(E.midi.offs, 1, 'les lumières allumées sont éteintes');
+  const E2 = fakeEngine(); initInput({ engine: E2, store: fakeStore({ lightSound: true }), askNow: true });
+  eq(E2.midi.lightVel, 40, 'le choix est gardé');
+});
 test('entrée : accord Do-Mi-Sol pour chercher le canal', async () => {
   const E = fakeEngine('ready'); const inp = initInput({ engine: E, store: fakeStore(), askNow: true });
   await tick();
