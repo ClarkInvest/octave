@@ -3,16 +3,22 @@
 import { h, esc, ICON } from '../ui/dom.js';
 import { songById as lookup } from '../songs/index.js';
 import { songStagesFor } from '../lessons/stages.js';
+import { learnPlan } from '../songs/parts.js';
 import { versions, versionLabel } from '../songs/simplify.js';
 import { openTools } from './song-tools.js';
 
 const pct = (x) => Math.round(x * 100) + ' %';
 
-/** l'état d'Apprendre : nombre d'étapes, étape en cours, Terminé ou Maîtrisé */
-export function learnState(prog, kind) {
-  const n = songStagesFor(kind).length;
+/** l'état d'Apprendre : parties, étapes, étape en cours, Terminé ou Maîtrisé (plan : songs/parts.js) */
+export function learnState(prog, kind, plan = null) {
+  const steps = plan?.steps || [], skip = plan?.skip || 0;
+  const n = (plan?.whole || songStagesFor(kind)).length;
   if (prog.stage >= n) return kind === 'adulte' && prog.best >= 0.95 ? 'Maîtrisé' : 'Terminé';
-  if (prog.stage > 0 || prog.tries.length) return 'Étape ' + (prog.stage + 1) + ' sur ' + n;
+  if (steps.length && (prog.part || 0) < steps.length) {
+    if (!prog.part && !prog.stage && !prog.tries.length) return plan.count + ' parties, puis ' + (n - skip) + ' étapes';
+    return 'Partie ' + steps[prog.part].group.slice(1) + ' sur ' + plan.count;
+  }
+  if (prog.stage > skip || prog.tries.length || steps.length) return 'Étape ' + (Math.max(prog.stage, skip) - skip + 1) + ' sur ' + (n - skip);
   return n + ' étapes';
 }
 
@@ -29,7 +35,7 @@ export function render(root, ctx, id) {
     '<div class="ph-text"><b class="display">' + esc(song.title) + '</b><span>' + esc(song.by || '') + '</span></div></header>' +
     '<main class="song-page">' +
       '<div class="page-stars" role="img" aria-label="' + prog.stars + ' étoile' + (prog.stars > 1 ? 's' : '') + ' sur 3">' + stars + '</div>' +
-      '<button class="btn choice-btn" id="learn"><b>Apprendre</b><small>' + esc(learnState(prog, kind)) + '</small></button>' +
+      '<button class="btn choice-btn" id="learn"><b>Apprendre</b><small>' + esc(learnState(prog, kind, learnPlan(song, kind))) + '</small></button>' +
       '<button class="btn quiet choice-btn" id="play"><b>Jouer</b><small>' +
         (kid ? 'Pour le plaisir, en version facile ou normale' : 'Tu choisis la version, la vitesse et les aides') + '</small></button>' +
       '<button class="link" id="tools">Travailler</button>' +

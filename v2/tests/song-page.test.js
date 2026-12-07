@@ -1,5 +1,6 @@
 import { test, eq, ok, fakeStorage } from './harness.js';
 import * as page from '../screens/song-page.js';
+import { learnState } from '../screens/song-page.js';
 import { createStore } from '../store.js';
 
 const ST = { id: 'ST', title: 'Petit chant', by: 'Traditionnel', rh: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 D4 E4 F4', tempo: 80, level: 2 };
@@ -30,6 +31,14 @@ test('page du morceau : l’état d’Apprendre', () => {
   ok(/Maîtrisé/.test(b.root.querySelector('#learn').textContent)); eq(b.root.querySelectorAll('.page-stars svg.on').length, 3); b.end();
   const c = setup('enfant', (st) => st.setSongProgress('ST', { stage: 2, passes: 2 }));
   ok(/Terminé/.test(c.root.querySelector('#learn').textContent), 'enfant : terminé'); c.end();
+});
+test('page du morceau : l’état d’Apprendre avec des parties', () => {
+  const plan = { count: 4, skip: 1, steps: [{ group: 'p1' }, { group: 'p1' }, { group: 'p2' }, { group: 'p2' }, { group: 'p2' }], whole: [{}, {}, {}, {}] };
+  const P = (patch) => ({ stage: 0, passes: 0, stars: 0, best: 0, part: 0, tries: [], ...patch });
+  eq(learnState(P({}), 'adulte', plan), '4 parties, puis 3 étapes');
+  eq(learnState(P({ part: 2 }), 'adulte', plan), 'Partie 2 sur 4');
+  eq(learnState(P({ part: 5, stage: 1 }), 'adulte', plan), 'Étape 1 sur 3');
+  eq(learnState(P({ part: 99, stage: 4 }), 'adulte', plan), 'Terminé');
 });
 test('page du morceau : les records du jeu libre par version', () => {
   const s = setup('adulte', (st) => st.recordSong('ST~f2', { stars: 3, best: 0.96 }));

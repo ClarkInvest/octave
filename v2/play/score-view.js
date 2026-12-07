@@ -27,7 +27,7 @@ export function createScoreView(el, tl, { names = true, fingers = true, slide = 
     /* chaque barre de mesure dans la fenêtre, avec le numéro de la mesure qui commence */
     const bars = [];
     for (let k = Math.ceil((s0 - tl.pickup) / tl.bar + 1e-6); tl.pickup + k * tl.bar < s1 - 1e-6; k++) {
-      bars.push({ x: xOf(tl.pickup + k * tl.bar, w), n: k + 1 });
+      bars.push({ x: xOf(tl.pickup + k * tl.bar, w), n: k + 1 + (tl.barBase || 0) });
     }
     const opts = tl.hasLeft
       ? { notes, grand: true, width: W, gap: 7, top: 22, sep: 30, height: 22 + 28 + 30 + 28 + 26, bars, label: 'Partition' }

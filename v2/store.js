@@ -2,12 +2,14 @@
    Une sauvegarde illisible (ou venue d'une version plus récente) n'est jamais écrasée en silence :
    son texte brut est copié sous « octave2.corrupt » et l'appli repart à neuf en le signalant. */
 export const KEY = 'octave2';
-export const SCHEMA = 5;
+export const SCHEMA = 6;
 
 const defaultInput = () => ({ source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true });
 const fresh = () => ({ schema: SCHEMA, current: null, profiles: {}, input: defaultInput() });
 const LESSON = { stars: 0, best: 0, at: 0, stage: 0, passes: 0, part: 0 };
-const SONG = { stage: 0, passes: 0, stars: 0, best: 0, at: 0 };
+const SONG = { stage: 0, passes: 0, stars: 0, best: 0, at: 0, part: 0 };
+/* un morceau commencé avant les parties (schéma < 6) : ses parties sont considérées comme faites */
+const PARTS_SKIPPED = 99;
 const WEAK_MAX = 50, TRIES_MAX = 30;
 /* les choix du jeu libre (#jouer-ID), par profil ; lus avec ces valeurs par défaut, sans migration */
 const FREE = { lvl: 0, hands: 'both', mode: 'attente', factor: 0.85, lights: 'all', names: true };
@@ -46,6 +48,16 @@ function to5(data) {
   return data;
 }
 
+/* schéma 5 → 6 : apprendre un morceau par parties (part = pas de parties réussis) ;
+   un morceau déjà commencé (étape ou étoiles) n'a pas à refaire ses parties */
+function to6(data) {
+  Object.values(data.profiles || {}).forEach((p) => Object.values(p.songs || {}).forEach((s) => {
+    if (s && typeof s === 'object') s.part = (s.stage > 0 || s.stars > 0) ? PARTS_SKIPPED : 0;
+  }));
+  data.schema = 6;
+  return data;
+}
+
 /** Passe une sauvegarde d'un schéma au suivant, jusqu'au schéma actuel. */
 export function migrate(data) {
   if (!data || typeof data !== 'object' || typeof data.schema !== 'number') throw new Error('schema-inconnu');
@@ -54,12 +66,13 @@ export function migrate(data) {
   if (data.schema < 3) data = to3(data);
   if (data.schema < 4) data = to4(data);
   if (data.schema < 5) data = to5(data);
+  if (data.schema < 6) data = to6(data);
   return data;
 }
 
 /**
  * @typedef {{stars:number, best:number, at:number, stage:number, passes:number, part:number}} LessonProgress
- * @typedef {{stage:number, passes:number, stars:number, best:number, at:number, tries:{at:number, acc:number, stage:number, f?:number}[]}} SongProgress
+ * @typedef {{stage:number, passes:number, stars:number, best:number, at:number, part:number, tries:{at:number, acc:number, stage:number, f?:number}[]}} SongProgress
  * @typedef {{ id:string, name:string, kind:'adulte'|'enfant', createdAt:number, voice:boolean, coins:number,
  *             weak:{lesson:string, bar:number, misses:number, at:number}[], lessons: Object<string, LessonProgress>,
  *             songs: Object<string, SongProgress> }} Profile
@@ -130,10 +143,11 @@ export function createStore(storage = localStorage) {
     },
     /* écrit la progression d'un morceau (le profil a toujours songs depuis le schéma 3) */
     putSong(id, s) { const p = store.current(); if (!p) return; p.songs = p.songs || {}; p.songs[id] = s; store.save(); },
-    /** stage garde le maximum ; passes est remplacé */
-    setSongProgress(id, { stage, passes }) {
+    /** stage et part gardent le maximum ; passes est remplacé */
+    setSongProgress(id, { stage, passes, part }) {
       const s = store.song(id);
       if (typeof stage === 'number') s.stage = Math.max(s.stage, stage);
+      if (typeof part === 'number') s.part = Math.max(s.part, part);
       if (typeof passes === 'number') s.passes = passes;
       store.putSong(id, s);
     },

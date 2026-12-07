@@ -34,11 +34,15 @@ export function buildTimeline(song, { hands = 'both' } = {}) {
   };
 }
 
-/** Garde les mesures fromBar..toBar, décalées pour que fromBar commence à t = 0. */
-export function slice(tl, fromBar, toBar) {
-  const start = tl.pickup + (Math.max(1, fromBar) - 1) * tl.bar;
+/** Garde les mesures fromBar..toBar, décalées pour que fromBar commence à t = 0.
+ *  keep : les notes gardent leur vrai numéro de mesure (barBase = mesures d'avant, pour la partition),
+ *  et fromBar = 0 garde la levée. */
+export function slice(tl, fromBar, toBar, { keep = false } = {}) {
+  const lead = keep && fromBar <= 0 ? tl.pickup : 0;
+  const first = Math.max(1, fromBar), start = lead ? 0 : tl.pickup + (first - 1) * tl.bar;
   const notes = tl.notes.filter((n) => n.bar >= fromBar && n.bar <= toBar)
-    .map((n, i) => ({ ...n, i, t: n.t - start, bar: n.bar - fromBar + 1, orig: n.i }));
-  const bars = toBar - fromBar + 1;
-  return { ...tl, notes, pickup: 0, bars, beats: bars * tl.bar, hasLeft: notes.some((n) => n.h === 'g') };
+    .map((n, i) => ({ ...n, i, t: n.t - start, bar: keep ? n.bar : n.bar - fromBar + 1, orig: n.i }));
+  const bars = toBar - first + 1;
+  return { ...tl, notes, pickup: lead, bars, beats: lead + bars * tl.bar, hasLeft: notes.some((n) => n.h === 'g'),
+    ...(keep ? { barBase: first - 1 } : {}) };
 }

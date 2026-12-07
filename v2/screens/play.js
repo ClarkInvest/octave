@@ -74,6 +74,10 @@ export function renderPiece(root, ctx, piece) {
     '<section class="play-host" id="host"></section><footer class="play-foot" id="foot"></footer>');
   const host = root.querySelector('#host'), foot = root.querySelector('#foot'), pauseBtn = root.querySelector('#pause');
   const stage = () => stages[S.idx];
+  /* apprendre par parties : une étape peut porter une partie (ses mesures, avec leurs vrais numéros) */
+  const cur = () => (stage().part ? slice(tl, stage().from, stage().to, { keep: true }) : tl);
+  const wholeStart = stages.filter((s) => s.part).length;
+  const groups = [...new Set(stages.map((s) => s.group || s.id))];
   S.factor = stage().factor; /* tempo de l'étape ; « Plus lent » le baisse */
   /* aides de l'essai : celles de l'étape, sauf si on en a choisi d'autres (feuille de pause) */
   const aids = () => ({ lights: S.over?.lights ?? stage().lights ?? 'all', names: S.over?.names ?? !!stage().names });
@@ -85,14 +89,17 @@ export function renderPiece(root, ctx, piece) {
     const st = stage();
     root.querySelector('#sub').textContent = S.drill
       ? 'Mesure ' + S.drill.bar + ' · ' + S.drill.streak + ' réussite' + (S.drill.streak > 1 ? 's' : '') + ' sur ' + S.drill.step.goal
-      : bonus ? 'Défi bonus · ' + st.label : 'Étape ' + (S.idx + 1) + ' sur ' + stages.length + ' · ' + st.label;
-    root.querySelector('#dots').innerHTML = stages.map((_, i) => '<i class="' + (i < S.idx ? 'done' : i === S.idx ? 'now' : '') + '"></i>').join('');
+      : bonus ? 'Défi bonus · ' + st.label : st.part ? st.label
+        : 'Étape ' + (S.idx - wholeStart + 1) + ' sur ' + (stages.length - wholeStart) + ' · ' + st.label;
+    /* une pastille par partie, puis une par étape */
+    const g = groups.indexOf(st.group || st.id);
+    root.querySelector('#dots').innerHTML = groups.map((_, i) => '<i class="' + (i < g ? 'done' : i === g ? 'now' : '') + '"></i>').join('');
   }
 
   function mountView() {
     S.view?.stop();
     const st = stage(), d = S.drill, a = aids();
-    const seg = d ? slice(tl, d.step.from, d.step.to) : tl;
+    const seg = d ? slice(tl, d.step.from, d.step.to) : cur();
     S.view = mount(host, {
       tl: seg, mode: st.mode, tempo: tl.tempo, factor: d ? d.step.factor : S.factor, names: a.names, fingers: st.fingers, kid,
       lightsMode: a.lights, fall: st.fall !== false && input().fall !== false, metroOn: () => input().metro !== false,
@@ -162,14 +169,15 @@ export function renderPiece(root, ctx, piece) {
       ...(listenFirst ? [{ id: 'listen', cls: 'btn quiet', html: 'Écouter d’abord', on: listen }] : []),
       { id: 'go', html: ICON.play + 'Jouer', on: play },
       ...(!listenFirst && !S.drill ? [{ id: 'listen', cls: 'link', html: 'Écouter', on: listen }] : []),
-      ...(piece.tools && !S.drill && !bonus ? [{ id: 'tools', cls: 'link', html: 'Travailler', on: piece.tools.open }] : [])
+      ...(piece.tools && !S.drill && !bonus ? [{ id: 'tools', cls: 'link', html: 'Travailler', on: piece.tools.open }] : []),
+      ...(piece.skipParts && st.part && !S.drill ? [{ id: 'skip-parts', cls: 'link', html: 'Passer les parties', on: piece.skipParts }] : [])
     ]);
   }
 
   /* enregistre l'essai en rythme du morceau entier (onglet Morceaux), depuis le premier temps */
   function record() {
     S.rec?.stop(); S.rec = null;
-    if (!piece.tools || S.drill || stage().mode !== 'rythme' || !S.view.t0) return;
+    if (!piece.tools || S.drill || stage().part || stage().mode !== 'rythme' || !S.view.t0) return;
     S.rec = createRecorder({ engine: window.Engine });
     S.rec.start(S.view.t0());
   }
@@ -192,11 +200,11 @@ export function renderPiece(root, ctx, piece) {
 
   /* écoute : le morceau joué au tempo de l'étape, touches allumées (écran et Casio) */
   function listen() {
-    const E = window.Engine, beat = beatMs(tl.tempo, stage().mode === 'attente' ? 0.85 : S.factor);
+    const E = window.Engine, beat = beatMs(tl.tempo, stage().mode === 'attente' ? 0.85 : S.factor), seg = cur();
     const lights = createLights({ midi: E.midi, kb: S.view.kb, enabled: () => store.data.input.lights !== false });
     buttons([{ id: 'skip', cls: 'btn quiet', html: 'Passer', on: () => { S.timers.forEach(clearTimeout); S.timers.clear(); lights.clear(); intro(); } }]);
-    tl.notes.forEach((n) => later(() => { E.sound.play(n.m, 80); lights.show([n.m], n.h); later(() => E.sound.stop(n.m), n.d * beat * 0.9); }, 400 + n.t * beat));
-    later(() => { lights.clear(); intro(); }, 400 + tl.beats * beat + 300);
+    seg.notes.forEach((n) => later(() => { E.sound.play(n.m, 80); lights.show([n.m], n.h); later(() => E.sound.stop(n.m), n.d * beat * 0.9); }, 400 + n.t * beat));
+    later(() => { lights.clear(); intro(); }, 400 + seg.beats * beat + 300);
   }
 
   function card(res) {
@@ -204,13 +212,13 @@ export function renderPiece(root, ctx, piece) {
     const st = stage(), prog = piece.progress();
     const help = !bonus && moreHelp(st, aids());
     const r = afterTry({ stage: st, index: S.idx, count: stages.length, kind, passes: prog.passes, need: piece.need, helped: help }, res.accuracy, S.factor);
-    const t = analyse(tl, res, S.prev, { kid });
+    const seg = cur(), t = analyse(seg, res, S.prev, { kid });
     S.prev = res;
     const notes = S.rec ? S.rec.stop() : null; S.rec = null;
     const recorded = !!(notes?.length && res.mode === 'rythme');
     if (recorded) piece.tools.record({ acc: res.accuracy, at: Date.now(), f: S.factor, tempo: tl.tempo, notes });
     if (!bonus) {
-      weakBars(tl, res).forEach((w) => store.addWeak({ lesson: piece.weakKey, bar: w.bar, misses: w.misses }));
+      weakBars(seg, res).forEach((w) => store.addWeak({ lesson: piece.weakKey, bar: w.bar, misses: w.misses }));
       piece.onTry(res.accuracy, S.idx, S.factor);
     }
     S.fails = r.validated ? 0 : S.fails + 1;

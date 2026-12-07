@@ -32,14 +32,68 @@ function setup(kind = 'adulte', progress = null, { bonus = false, id = 'ST', pre
     views.push(v); return v;
   };
   const ctx = { store, kid: () => kind === 'enfant', say() {}, voice: { hush() {} }, go: (h) => went.push(h),
-    input: { source: () => 'ecran' }, songById: (x) => (x === 'ST' ? ST : null), playView };
+    input: { source: () => 'ecran' }, songById: (x) => (x === 'ST' ? ST : x === 'LG' ? LG : null), playView, refresh: () => refreshed.push(1) };
+  const refreshed = [];
   const root = document.createElement('div');
   document.body.appendChild(root);
   const cleanup = songPlay.render(root, ctx, id);
   const click = (x) => root.querySelector('#' + x).click();
   const last = () => views[views.length - 1];
-  return { store, views, went, root, click, last, ctx, end: () => { cleanup?.(); root.remove(); } };
+  return { store, views, went, root, click, last, ctx, refreshed, end: () => { cleanup?.(); root.remove(); } };
 }
+
+/* un morceau de 16 mesures : 4 parties */
+const LG = { id: 'LG', title: 'Long chant', by: 'Traditionnel', tempo: 80, level: 2,
+  rh: Array.from({ length: 64 }, (_, i) => ['C4', 'D4', 'E4', 'F4', 'G4'][i % 5]).join(' ') };
+/* résultat d'un essai sur la timeline donnée à la vue (toutes justes, ou une mesure ratée) */
+function resOf(v, mode, accuracy, missBar) {
+  const notes = v.opts.tl.notes.map((n) => {
+    const miss = n.bar === missBar;
+    return mode === 'rythme' ? { i: n.i, m: n.m, bar: n.bar, hit: !miss, wrong: miss ? [61] : [], delta: 0, grade: miss ? 'miss' : 'good', held: null }
+      : { i: n.i, m: n.m, bar: n.bar, hit: true, wrong: miss ? [61] : [], firstTry: !miss };
+  });
+  return { mode, notes, extras: 0, accuracy };
+}
+const sub = (s) => s.root.querySelector('#sub').textContent;
+
+test('parties : un morceau long commence par la partie 1, 4 mesures', () => {
+  const s = setup('adulte', null, { id: 'LG' });
+  ok(/Partie 1 sur 4 · lent, en attente/.test(sub(s)), sub(s));
+  eq(s.last().opts.tl.bars, 4); eq(s.last().opts.mode, 'attente');
+  eq(s.root.querySelectorAll('#dots i').length, 7, '4 parties + 3 étapes');
+  ok(s.root.querySelector('#skip-parts'), 'passer les parties');
+  s.click('go'); s.last().finish(resOf(s.last(), 'attente', 0.95));
+  eq(s.store.song('LG').part, 1); eq(s.store.song('LG').stage, 0);
+  s.click('next'); ok(/Partie 1 sur 4 · en rythme, 85 %/.test(sub(s)), sub(s)); s.end();
+});
+test('parties : enchaînement, puis le morceau entier (adulte : sans l’attente)', () => {
+  const s = setup('adulte', null, { id: 'LG', prep: (st) => st.setSongProgress('LG', { part: 4 }) });
+  ok(/Parties 1 à 2 · en rythme, 85 %/.test(sub(s)), sub(s)); eq(s.last().opts.tl.bars, 8);
+  s.end();
+  const t = setup('adulte', null, { id: 'LG', prep: (st) => st.setSongProgress('LG', { part: 9 }) });
+  ok(/Partie 4 sur 4 · en rythme, 85 %/.test(sub(t)), sub(t));
+  t.click('go'); t.last().finish(resOf(t.last(), 'rythme', 0.95));
+  eq(t.store.song('LG').part, 10); eq(t.store.song('LG').stage, 1);
+  t.click('next'); ok(/Étape 1 sur 3 · en rythme, 85 %/.test(sub(t)), sub(t)); eq(t.last().opts.tl.bars, 16);
+  ok(!t.root.querySelector('#skip-parts'), 'plus de lien'); t.end();
+});
+test('parties : un morceau déjà commencé ne refait pas ses parties', () => {
+  const s = setup('adulte', null, { id: 'LG', prep: (st) => st.setSongProgress('LG', { part: 99, stage: 2 }) });
+  ok(/Étape 2 sur 3 · en rythme, une lumière par mesure/.test(sub(s)), sub(s)); s.end();
+});
+test('parties : « Passer les parties » va au morceau entier', () => {
+  const s = setup('enfant', null, { id: 'LG' });
+  ok(/Partie 1 sur 4/.test(sub(s)), 'enfant aussi');
+  s.click('skip-parts');
+  eq(s.store.song('LG').part, 4); eq(s.store.song('LG').stage, 0); eq(s.refreshed.length, 1); s.end();
+});
+test('parties : la mesure ratée garde son vrai numéro', () => {
+  const s = setup('adulte', null, { id: 'LG', prep: (st) => st.setSongProgress('LG', { part: 2 }) });
+  eq(s.last().opts.tl.barBase, 4);
+  s.click('go'); s.last().finish(resOf(s.last(), 'attente', 0.6, 6));
+  eq(s.store.current().weak[0].bar, 6); eq(s.store.current().weak[0].lesson, 'morceau:LG');
+  ok(/mesure 6/i.test(s.root.querySelector('#drill')?.textContent || ''), 'Travailler la mesure 6'); s.end();
+});
 
 test('morceau : étape validée dans songs, pas dans lessons, essai noté', () => {
   const s = setup();

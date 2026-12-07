@@ -183,6 +183,13 @@ Le détail est dans `docs/superpowers/specs/`.
   - `lessons/index.js` : `CHAPTERS` a `kid` et `ids`, plus `chapterOf(id)` et `chapterLessons(ch)`. L'accueil montre le chapitre de la leçon à faire ; la dernière leçon d'un chapitre annonce le suivant.
   - Les chapitres 1 et 2 ont un nom enfant (« Le garage », « La salle des fêtes »), affiché dans le titre de l'accueil enfant.
 
+- **Livraison 4, découpée en quatre (validé le 7 décembre 2026)** : 2.11 apprendre par parties (fait), 2.12 catalogue à télécharger (fichier par morceau avec genre, difficulté, auteur, versions ; filtres ; « Ajouter » télécharge pour le hors ligne, liste « Mes morceaux » par profil, migration), 2.13 nouveaux morceaux (domaine public et Créations Octave, électro pour Axel, groove pop pour Léonard), 2.14 version Complète (deux mains, forme longue).
+- **Apprendre par parties (2.11).** Spec `docs/superpowers/specs/2026-12-07-octave2-parties-design.md`.
+  - `songs/parts.js` : `partsOf` coupe toutes les 4 mesures (la levée va avec la partie 1, une mesure seule rejoint la précédente, rien sous 7 mesures ; `song.parts` = coupures à la main), `learnPlan(song, kind)`, `planIndex` / `planProgress`.
+  - Adulte : chaque partie lente puis 85 %, enchaînements 1 à N, puis le morceau entier sans l'attente (85 %, une lumière par mesure, sans aides). Enfant : chaque partie lente, puis attente et Kaze. Lien « Passer les parties ».
+  - `renderPiece` : une étape peut porter `part`, `from`, `to`, `group` ; pastilles par groupe. `slice(tl, from, to, { keep: true })` garde les vrais numéros de mesure (`barBase` pour la partition) et la levée.
+  - Sauvegarde, schéma 6 : `songs[id].part` (pas de parties réussis, garde le maximum) ; `to6` met 99 aux morceaux déjà commencés (étape ou étoiles). `stage` garde son sens. Les essais des parties n'entrent pas dans la courbe.
+
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.
 - **Git et publication.** Le dépôt est cloné dans `Desktop\Cowork IA\Octave`. Git vient de GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`) .

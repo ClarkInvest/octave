@@ -164,3 +164,17 @@ Vérifie que « Moi » affiche 2.10 (ou plus récent). La numérotation est simp
 
 **En enfant (Léonard)**
 - [ ] **87. La salle des fêtes.** L'accueil affiche « Chapitre 2, la salle des fêtes » et une nouvelle tournée de 6 dates. Le chapitre 1 s'appelle « le garage ».
+
+# Apprendre un morceau par parties (2.11)
+
+Vérifie que « Moi » affiche 2.11 (ou plus récent).
+
+**En adulte (Axel)**
+- [ ] **88. Rien n'est perdu.** Un morceau que tu avais déjà commencé garde ses étoiles et reprend au morceau entier, sans les parties.
+- [ ] **89. Les parties.** Sur « Douce nuit », la page dit « 6 parties, puis 3 étapes ». « Apprendre » commence par « Partie 1 sur 6 · lent, en attente » ; seules les lumières de la partie s'allument sur le Casio.
+- [ ] **90. Enchaîner.** Après la partie 2 : « Parties 1 à 2 · en rythme, 85 % ». Le métronome compte bien avant le départ.
+- [ ] **91. Les vrais numéros.** Dans la partie 2, la partition numérote les mesures 5, 6… et « Travailler la mesure » donne le vrai numéro.
+- [ ] **92. Passer les parties.** Le lien mène directement à « Étape 1 sur 3 · en rythme, 85 % ».
+
+**En enfant (Léonard)**
+- [ ] **93. Des défis courts.** Chaque partie, lente, se joue comme un petit défi ; Kaze arrive au morceau entier, comme avant.
