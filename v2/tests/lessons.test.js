@@ -1,15 +1,42 @@
 import { test, eq, ok } from './harness.js';
-import { LESSONS, CHAPTERS, nextLesson } from '../lessons/index.js';
+import { LESSONS, CHAPTERS, nextLesson, chapterOf, chapterLessons } from '../lessons/index.js';
 import { createRunner } from '../lessons/runner.js';
+import { name, finger, play, FA } from '../lessons/kit.js';
 
-const BY = ['Création Octave', 'Chanson traditionnelle', 'Exercice', 'Beethoven (domaine public)'];
+const BY = ['Création Octave', 'Chanson traditionnelle', 'Exercice', 'Beethoven (domaine public)', 'Brahms (domaine public)'];
 const steps = (parts) => parts.flatMap((p) => p.steps);
 const words = (parts) => steps(parts).flatMap((s) => [s.say, s.text, s.question, s.explain, ...(s.choices || [])]).concat(parts.map((p) => p.label)).filter(Boolean).join(' ').toLowerCase();
 const songNotes = (rh = '', lh = '') => [rh, lh].filter(Boolean).flatMap((x) => window.Music.parse(x).notes.map((n) => n.m));
 
-test('chapitre 1 : 7 leçons L1 à L7', () => {
-  eq(LESSONS.map((l) => l.id), ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7']);
-  eq(LESSONS.map((l) => l.n), [1, 2, 3, 4, 5, 6, 7]); eq(CHAPTERS[0].size, 7);
+test('cours : chapitre 1 (L1 à L7) et chapitre 2 (L8 à L13)', () => {
+  eq(LESSONS.map((l) => l.id), ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13']);
+  eq(LESSONS.map((l) => l.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  eq(CHAPTERS.map((c) => [c.n, c.title, c.kid, c.size]), [[1, 'Premiers pas', 'Le garage', 7], [2, 'Lire et compter', 'La salle des fêtes', 6]]);
+  eq(chapterOf('L7').n, 1); eq(chapterOf('L8').n, 2); eq(chapterOf('L13').n, 2); eq(chapterOf('X'), null);
+  eq(chapterLessons(CHAPTERS[1]).map((l) => l.id), ['L8', 'L9', 'L10', 'L11', 'L12', 'L13']);
+});
+test('kit : La, Si, position de Fa, mesure à 3 temps', () => {
+  eq([name(69), name(71), name(72)], ['La', 'Si', 'Do']);
+  eq(FA, { 65: 1, 67: 2, 69: 3, 71: 4, 72: 5 });
+  eq(finger(69, 'La').fingers, { 69: 3 }); eq(finger(72, 'Do').fingers, { 72: 5 }); eq(finger(65, 'Fa').fingers, { 65: 4 });
+  const p = play({ rh: 'G4 C4:3', bar: 3, pickup: 1 });
+  eq([p.bar, p.pickup], [3, 1]); ok(!('bar' in play({ rh: 'C4' })), 'pas de bar par défaut');
+});
+const full = (str, bar, pickup) => { const len = window.Music.parse(str).length; return Math.abs((len - pickup) / bar - Math.round((len - pickup) / bar)) < 1e-6; };
+test('chapitre 2 : mesures complètes (morceaux et exercices)', () => chapterLessons(CHAPTERS[1]).forEach((l) => {
+  const s = l.song;
+  [s.rh, s.lh].filter(Boolean).forEach((x) => ok(full(x, s.bar || 4, s.pickup || 0), l.id + ' morceau : ' + x));
+  if (s.rh && s.lh) eq(window.Music.parse(s.rh).length, window.Music.parse(s.lh).length, l.id + ' : mains de même longueur');
+  steps([...l.adulte.parts, ...l.enfant.parts]).filter((st) => st.type === 'play')
+    .forEach((st) => [st.rh, st.lh].filter(Boolean).forEach((x) => ok(full(x, st.bar || 4, st.pickup || 0), l.id + ' exercice : ' + x)));
+}));
+test('chapitre 2 : la Berceuse à trois temps, avec une levée', () => {
+  const s = LESSONS.find((l) => l.id === 'L11').song;
+  eq([s.bar, s.pickup, s.by], [3, 2, 'Brahms (domaine public)']);
+});
+test('chapitre 2 : portée, mesure et octave apparaissent pour l’enfant', () => {
+  const k = chapterLessons(CHAPTERS[1]).map((l) => words(l.enfant.parts) + ' ' + l.enfant.mission.toLowerCase()).join(' ');
+  ['portée', 'mesure', 'octave'].forEach((t) => ok(k.includes(t), t));
 });
 test('contenu : deux versions et un morceau', () => LESSONS.forEach((l) => {
   ok(l.title && l.notion && l.keys?.length && l.terms?.length, l.id + ' : titre, notion, touches, termes');
@@ -65,4 +92,4 @@ test('contenu : 3 nouvelles notes au plus par leçon (enfant)', () => {
     mine.forEach((m) => seen.add(m));
   });
 });
-test('contenu : nextLesson', () => { eq(nextLesson('L1').id, 'L2'); eq(nextLesson('L7'), null); });
+test('contenu : nextLesson', () => { eq(nextLesson('L1').id, 'L2'); eq(nextLesson('L7').id, 'L8'); eq(nextLesson('L13'), null); });

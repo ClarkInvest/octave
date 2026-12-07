@@ -1,6 +1,8 @@
 import { test, eq, ok } from './harness.js';
 import { tourMap } from '../ui/tour.js';
-import { LESSONS } from '../lessons/index.js';
+import { CHAPTERS, chapterLessons } from '../lessons/index.js';
+
+const LESSONS = chapterLessons(CHAPTERS[0]);
 
 const parse = (svg) => { const d = document.createElement('div'); d.innerHTML = svg; return d.firstElementChild; };
 const state = (l) => (['L1', 'L2'].includes(l.id) ? 'done' : l.id === 'L3' ? 'now' : 'next');

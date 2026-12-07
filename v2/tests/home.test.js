@@ -59,7 +59,26 @@ test('accueil adulte : inchangé', () => {
   ok(!root.querySelector('.char'), 'pas de personnage'); ok(!root.querySelector('.tour'), 'pas de tournée');
   ok(root.querySelector('.steps'), 'pastilles');
 });
-test('accueil : tout réussi → chapitre terminé, rejouer le concert', () => {
-  const { root, text } = show('adulte', (s) => pass(s, 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'));
-  ok(/Chapitre 1 terminé/.test(text), 'terminé'); ok(root.querySelector('a[href="#jeu-L7"]'), 'concert');
+const CH1 = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'], CH2 = ['L8', 'L9', 'L10', 'L11', 'L12', 'L13'];
+test('accueil : la dernière leçon du chapitre annonce le chapitre 2', () => {
+  const { text } = show('adulte', (s) => pass(s, ...CH1.slice(0, 6)));
+  ok(/Chapitre 1, premiers pas/.test(text), 'chapitre 1'); ok(/Ensuite : chapitre 2, lire et compter/.test(text), 'annonce');
+});
+test('accueil : chapitre 1 fini → chapitre 2, leçon 8', () => {
+  const { root, text } = show('adulte', (s) => pass(s, ...CH1));
+  ok(/Chapitre 2, lire et compter/.test(text), 'titre'); ok(root.querySelector('a[href="#lecon-L8"]'), 'L8');
+  ok(/Leçon 8/.test(text) && /La, Si, Do/.test(text), 'carte'); ok(/Leçon 1 sur 6/.test(text), 'compte du chapitre');
+  eq(root.querySelectorAll('.steps i').length, 6); ok(/Ensuite : leçon 9, Lire de Do à Do/.test(text), 'ensuite');
+});
+test('accueil enfant : chapitre 2 = la salle des fêtes, sa tournée', () => {
+  const { root, text } = show('enfant', (s) => pass(s, ...CH1, 'L8'));
+  ok(/Chapitre 2, la salle des fêtes/.test(text), 'nom enfant');
+  eq(root.querySelectorAll('.tour .stop').length, 6); eq(root.querySelector('.tour .stop.now')?.dataset.id, 'L9');
+  ok(/1 leçon réussie sur 6/.test(text), 'compte');
+});
+test('accueil enfant : chapitre 1 = le garage', () => ok(/Chapitre 1, le garage/.test(show('enfant').text)));
+test('accueil : tout réussi → chapitre 2 terminé, rejouer le concert', () => {
+  const { root, text } = show('adulte', (s) => pass(s, ...CH1, ...CH2));
+  ok(/Chapitre 2 terminé/.test(text), 'terminé'); ok(/les 6 leçons/.test(text), 'six'); ok(/chapitre 3 arrive bientôt/.test(text), 'suite');
+  ok(root.querySelector('a[href="#jeu-L13"]'), 'concert');
 });

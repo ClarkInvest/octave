@@ -150,3 +150,17 @@ Vérifie que « Moi » affiche 2.0.0-a9 (ou plus récent).
 
 **En enfant (Léonard)**
 - [ ] **81. Peu de choix.** « Jouer » ne propose que la version (Normal, Facile, Très facile) et le mode. Pas de pièces en jeu libre.
+
+# Chapitre 2 « Lire et compter » (2.10)
+
+Vérifie que « Moi » affiche 2.10 (ou plus récent). La numérotation est simplifiée : 2.10 vient juste après 2.0.0-a9.
+
+**En adulte (Axel)**
+- [ ] **82. Le chapitre 2 s'ouvre.** Une fois la leçon 7 réussie, l'accueil affiche « Chapitre 2, lire et compter » et la leçon 8, « La, Si, Do ».
+- [ ] **83. La, Si, Do sur le Casio.** Les lumières montent jusqu'au Do aigu, et la position de Fa affiche les doigts 1 à 5 à partir de Fa.
+- [ ] **84. Les silences.** Dans « Stop ! », en rythme, les soupirs laissent le temps de lever la main, et la mesure entière de silence passe sans rien bloquer.
+- [ ] **85. Trois temps.** Écoute la « Berceuse » (« Écouter d'abord ») : la mélodie est reconnaissable, et le métronome bat 3 temps après une levée de 2 notes.
+- [ ] **86. Frère Jacques.** Le « din dan don » : Sol grave à la main gauche, avec le pouce.
+
+**En enfant (Léonard)**
+- [ ] **87. La salle des fêtes.** L'accueil affiche « Chapitre 2, la salle des fêtes » et une nouvelle tournée de 6 dates. Le chapitre 1 s'appelle « le garage ».

@@ -1,6 +1,6 @@
 /* Accueil = le cours. Un seul gros bouton : la leçon à faire (la première pas encore réussie, 2 étoiles ou plus). */
 import { h, esc, ICON, greeting } from '../ui/dom.js';
-import { LESSONS, CHAPTERS, nextLesson } from '../lessons/index.js';
+import { LESSONS, CHAPTERS, nextLesson, chapterOf, chapterLessons } from '../lessons/index.js';
 import { boule, kaze } from '../ui/characters.js';
 import { tourMap } from '../ui/tour.js';
 
@@ -33,34 +33,41 @@ function card(L, prog, kid) {
     '<a class="btn" href="#lecon-' + L.id + '">' + ICON.play + esc(label) + '</a></article>';
 }
 
-function doneCard(ch) {
-  const last = LESSONS[LESSONS.length - 1];
+function doneCard(ch, lessons) {
+  const last = lessons[lessons.length - 1];
   return '<article class="lesson-card"><div class="kicker">Chapitre ' + ch.n + '</div>' +
-    '<h1 class="display">Chapitre ' + ch.n + ' terminé</h1><p>Tu as réussi les ' + LESSONS.length + ' leçons. Le chapitre 2 arrive bientôt.</p>' +
+    '<h1 class="display">Chapitre ' + ch.n + ' terminé</h1><p>Tu as réussi les ' + lessons.length + ' leçons. Le chapitre ' + (ch.n + 1) + ' arrive bientôt.</p>' +
     miniKeyboard(last.keys) + '<a class="btn" href="#jeu-' + last.id + '">' + ICON.play + 'Rejouer le concert</a></article>';
 }
 
+/* nom du chapitre dans le titre : « Chapitre 2, lire et compter » (enfant : « la salle des fêtes ») */
+const chapterName = (c, kid) => 'Chapitre ' + c.n + ', ' + (kid ? c.kid : c.title).toLowerCase();
+
 export function render(root, ctx) {
-  const p = ctx.store.current(), kid = ctx.kid(), ch = CHAPTERS[0];
+  const p = ctx.store.current(), kid = ctx.kid();
   const passed = (l) => ctx.store.lesson(l.id).stars >= 2;
   const todo = LESSONS.find((l) => !passed(l));
-  const doneCount = LESSONS.filter(passed).length;
+  /* le chapitre affiché : celui de la leçon à faire, ou le dernier quand tout est réussi */
+  const ch = todo ? chapterOf(todo.id) : CHAPTERS[CHAPTERS.length - 1], mine = chapterLessons(ch);
+  const doneCount = mine.filter(passed).length;
   const state = (l) => (passed(l) ? 'done' : l === todo ? 'now' : 'next');
-  const steps = kid ? tourMap(LESSONS, state)
-    : '<div class="steps" aria-hidden="true">' + LESSONS.map((l) => '<i class="' + (passed(l) ? 'done' : l === todo ? 'now' : '') + '"></i>').join('') + '</div>';
+  const steps = kid ? tourMap(mine, state)
+    : '<div class="steps" aria-hidden="true">' + mine.map((l) => '<i class="' + (passed(l) ? 'done' : l === todo ? 'now' : '') + '"></i>').join('') + '</div>';
   /* la scène : Boule, et Kaze dès qu'il a été battu une fois (une leçon à 2 étoiles) */
-  const scene = kid ? '<div class="scene">' + boule('calme') + (doneCount ? kaze('calme') : '') + '</div>' : '';
-  const next = todo && nextLesson(todo.id);
-  const after = !todo ? '' : next ? 'Ensuite : leçon ' + next.n + ', ' + next.title + '.' : 'C’est la dernière leçon du chapitre.';
+  const scene = kid ? '<div class="scene">' + boule('calme') + (LESSONS.some(passed) ? kaze('calme') : '') + '</div>' : '';
+  const next = todo && nextLesson(todo.id), nextCh = next && chapterOf(next.id);
+  const after = !todo ? '' : !next ? 'C’est la dernière leçon du cours.'
+    : nextCh !== ch ? 'C’est la dernière leçon du chapitre. Ensuite : ' + chapterName(nextCh, kid).replace('Chapitre', 'chapitre') + '.'
+      : 'Ensuite : leçon ' + next.n + ', ' + next.title + '.';
 
   h(root,
     '<div class="top"><div class="hello"><span class="avatar">' + esc(p.name[0].toUpperCase()) + '</span><b>' + greeting() + ' ' + esc(p.name) + '</b></div>' +
       (kid ? '<span class="coins" aria-label="' + (p.coins || 0) + ' pièces"><i></i>' + (p.coins || 0) + '</span>' : '') + '</div>' +
     (ctx.store.notice === 'corrupt' ? '<div class="banner" role="status"><span>Ta sauvegarde était abîmée, une copie a été gardée.</span><button aria-label="Fermer" id="nb">×</button></div>' : '') +
-    '<section class="chapter' + (kid ? ' kid' : '') + '"><h2>Chapitre ' + ch.n + ', ' + ch.title.toLowerCase() + '</h2>' +
+    '<section class="chapter' + (kid ? ' kid' : '') + '"><h2>' + esc(chapterName(ch, kid)) + '</h2>' +
       '<p class="muted">' + (doneCount ? doneCount + ' leçon' + (doneCount > 1 ? 's' : '') + ' réussie' + (doneCount > 1 ? 's' : '') + ' sur ' + ch.size : 'Leçon 1 sur ' + ch.size) + '</p>' +
       steps + scene + '</section>' +
-    (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch)) +
+    (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch, mine)) +
     (after ? '<p class="next muted">' + esc(after) + '</p>' : '') +
     '<div class="status ' + ctx.input.source() + '"><i></i>' + esc(ctx.input.label()) +
       (ctx.input.source() === 'midi' ? '' : '<a href="#cable">Le câble ne marche pas ?</a>') + '</div>');

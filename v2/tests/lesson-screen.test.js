@@ -143,6 +143,16 @@ function fakeView(list) {
 }
 const pauseSheet = () => document.querySelector('.sheet.pause');
 
+test('leçon : un exercice à trois temps, avec levée, arrive tel quel à la vue', async () => {
+  const views = [];
+  const L3T = { ...LP, adulte: { minutes: 5, stages: ['attente'], parts: [
+    { kind: 'rythme', label: 'Rythme', steps: [{ type: 'play', rh: 'G4 C4:3', bar: 3, pickup: 1, mode: 'rythme', tempo: 70 }] }] } };
+  const s = setup('adulte', null, { lessonById: () => L3T, playView: fakeView(views) });
+  await tick(10);
+  eq([views[0].opts.tl.bar, views[0].opts.tl.pickup, views[0].opts.tl.bars], [3, 1, 1]);
+  s.end();
+});
+
 test('leçon : pause pendant un exercice joué, reprendre ou recommencer', async () => {
   const views = [];
   const s = setup('adulte', null, { lessonById: () => LP, playView: fakeView(views) });

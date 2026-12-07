@@ -95,6 +95,7 @@ Le détail est dans `docs/superpowers/specs/`.
   - l'appli choisit les réglages, avec un seul bouton « Plus lent » ;
   - tutoiement partout.
 - **Version.** Elle est écrite à un seul endroit, `v2/version.js`, lu par l'appli et par `v2/sw.js`. La règle des trois endroits ne concerne que l'ancienne appli.
+  - **Numérotation simplifiée (7 décembre 2026, demande d'Axel)** : après 2.0.0-a9, on passe à **2.10**, puis 2.11, 2.12… à chaque livraison ; un correctif ajoute un troisième chiffre (2.10.1). Les anciens numéros « 2.0.0-aN » de ce fichier correspondent à 2.N.
 - **Tests.**
   - `v2/tests.html`, à ouvrir dans le navigateur, sans rien installer.
   - Parcours dans le navigateur en 412×915 et en tablette.
@@ -155,7 +156,7 @@ Le détail est dans `docs/superpowers/specs/`.
 - **Demande d'Axel du 7 décembre 2026, en quatre livraisons** (plan validé) :
   1. pause partout et étape 4 avec les notes qui tombent (fait, 2.0.0-a8) ;
   2. « Apprendre » ou « Jouer » un morceau, avec le choix de la version Très facile ou Facile (fait, 2.0.0-a9) ;
-  3. les chapitres de leçons suivants (étape 5) ;
+  3. les chapitres de leçons suivants (étape 5) : chapitre 2 fait (2.10), les suivants restent à faire ;
   4. apprendre un morceau par parties (migration), des versions plus riches (Complète, deux mains, plus longues), de nouveaux morceaux du domaine public et des Créations Octave. Axel a aussi proposé un catalogue à télécharger depuis l'appli, propre à chaque profil, classé par genre, difficulté et auteur.
   - L'import MIDI reste pour plus tard. Les cours passent avant.
 - **Pause (2.0.0-a8).** Spec `docs/superpowers/specs/2026-12-07-octave2-pause-design.md`.
@@ -174,6 +175,13 @@ Le détail est dans `docs/superpowers/specs/`.
     - Tous les morceaux actuels ont au moins Très facile.
   - **Jeu libre.** Version, mains, mode, vitesse, lumières et noms, gardés par profil dans `profile.free` (`store.freePrefs()` / `setFreePrefs()`, sans migration). Enfant : version et mode seulement, 70 % en attente et 85 % en rythme, pas de pièces.
   - **Ce qui est enregistré.** Une version simplifiée a son record sous `songs['ID~fN']`. L'original, les deux mains, en rythme, entre dans la courbe (`stage: 'libre'`), les mesures ratées et la réécoute. Les étapes et les étoiles du morceau ne changent jamais.
+
+- **Chapitre 2 « Lire et compter » (2.10).** Spec `docs/superpowers/specs/2026-12-07-octave2-chapitre2-design.md`. Enfant : « La salle des fêtes ».
+  - Six leçons `v2/lessons/ch2/L8.js` à `L13.js` : La, Si, Do et l'octave ; lire de Do à Do ; les silences ; trois temps (blanche pointée, levée) ; pas et sauts (seconde, tierce, quinte) ; concert « Pas glissés ».
+  - Morceaux : « L'ascenseur », « Stop ! » et « Pas glissés » (Créations Octave), « Ah ! vous dirai-je, maman » et « Frère Jacques » (traditionnels), « Berceuse » d'après Brahms (3 temps, levée de 2).
+  - `kit.js` : noms de La et Si, position de Fa `FA` (doigts par défaut de La, Si, Do aigu), `play({ bar, pickup, fingers })` ; `fingers: {}` laisse `Music.fingers` choisir les doigts quand la main se déplace.
+  - `lessons/index.js` : `CHAPTERS` a `kid` et `ids`, plus `chapterOf(id)` et `chapterLessons(ch)`. L'accueil montre le chapitre de la leçon à faire ; la dernière leçon d'un chapitre annonce le suivant.
+  - Les chapitres 1 et 2 ont un nom enfant (« Le garage », « La salle des fêtes »), affiché dans le titre de l'accueil enfant.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

@@ -96,7 +96,8 @@ export function playDemo(notes, { sound, lights, later }) {
 /** Exercice joué dans la vue de jeu (technique, rythme frappé). @returns la vue (stop() à l'arrêt) */
 export function renderPlay(stage, step, opts) {
   stage.innerHTML = (opts.intro || '') + sayLine(step) + (step.text ? '<div class="display instr small">' + esc(step.text) + '</div>' : '') + '<div class="play-in"></div>';
-  const tl = buildTimeline({ rh: step.rh, lh: step.lh, tempo: step.tempo || 70, fingers: step.fingers, lfingers: step.lfingers });
+  const tl = buildTimeline({ rh: step.rh, lh: step.lh, tempo: step.tempo || 70, fingers: step.fingers, lfingers: step.lfingers,
+    bar: step.bar, pickup: step.pickup });
   const view = (opts.mount || mountPlayView)(stage.querySelector('.play-in'), {
     tl, mode: step.mode || 'rythme', factor: step.factor || 1, names: true, fingers: true, kid: opts.kid,
     src: opts.src, lightsOn: opts.lightsOn, onDone: opts.onDone, onPause: opts.onPause, onNote: opts.onNote,
