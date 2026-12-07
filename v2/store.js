@@ -2,9 +2,9 @@
    Une sauvegarde illisible (ou venue d'une version plus récente) n'est jamais écrasée en silence :
    son texte brut est copié sous « octave2.corrupt » et l'appli repart à neuf en le signalant. */
 export const KEY = 'octave2';
-export const SCHEMA = 3;
+export const SCHEMA = 4;
 
-const defaultInput = () => ({ source: 'auto', channel: 4, leftChannel: 3, lights: true, volume: 0.6, mic: false, out: '' });
+const defaultInput = () => ({ source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '' });
 const fresh = () => ({ schema: SCHEMA, current: null, profiles: {}, input: defaultInput() });
 const LESSON = { stars: 0, best: 0, at: 0, stage: 0, passes: 0, part: 0 };
 const SONG = { stage: 0, passes: 0, stars: 0, best: 0, at: 0 };
@@ -29,12 +29,22 @@ function to3(data) {
   return data;
 }
 
+/* schéma 3 → 4 : les lumières du LK-110 marchent sur le canal 1 (comme dans l'ancienne appli) ;
+   les anciens réglages par défaut (4 et 3) passent au canal 1, un réglage choisi à la main est gardé */
+function to4(data) {
+  const i = data.input;
+  if (i && i.channel === 4 && i.leftChannel === 3) { i.channel = 1; i.leftChannel = 1; }
+  data.schema = 4;
+  return data;
+}
+
 /** Passe une sauvegarde d'un schéma au suivant, jusqu'au schéma actuel. */
 export function migrate(data) {
   if (!data || typeof data !== 'object' || typeof data.schema !== 'number') throw new Error('schema-inconnu');
   if (data.schema > SCHEMA) throw new Error('schema-futur');
   if (data.schema < 2) data = to2(data);
   if (data.schema < 3) data = to3(data);
+  if (data.schema < 4) data = to4(data);
   return data;
 }
 

@@ -79,3 +79,13 @@ Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a5 (ou plus récent). Capt
 
 **En enfant (Léonard)**
 - [ ] **44. Deux étapes, puis le boss.** Lent en attente, puis Kaze te défie : le morceau en rythme deux fois. À la fin, « Défi bonus : lumières éteintes » (une seule lumière par mesure) rapporte 5 pièces sans changer les étoiles.
+
+# Câble MIDI retravaillé (2.0.0-a6)
+
+Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a6 (ou plus récent). Captures de référence : `v2/qa/captures/cable2/`. Ouvre « Moi › Câble MIDI ». Si quelque chose coince, fais une capture du « Relevé » en bas de l'écran.
+
+- [ ] **45. La recherche répond toujours.** « Rechercher le câble » affiche, au plus 8 secondes après, un message sous le bouton : « Câble trouvé », « aucun appareil MIDI », « refusé » ou « Chrome n'a pas répondu ». Note le message obtenu.
+- [ ] **46. Chrome n'a pas répondu.** Si c'est ce message : ouvre clarkinvest.github.io/octave/v2/ dans Chrome (pas l'appli installée), touche « Rechercher le câble », réponds Autoriser. Puis rouvre l'appli installée : le câble doit être vu.
+- [ ] **47. Canal 1.** Les deux canaux affichent 1 après la mise à jour (sauf si tu en avais choisi d'autres). « Allumer le Do du milieu » l'allume sur le Casio.
+- [ ] **48. Trouver le canal.** « Rien ne s'allume ? Trouver le canal » fait clignoter Do, Mi, Sol canal par canal (1, puis 4, puis les autres). « Ça s'allume ! » garde ce canal pour les deux mains.
+- [ ] **49. Une leçon.** Leçon 1 : les touches du Casio s'allument, et les notes jouées sur le Casio sont bien comptées.

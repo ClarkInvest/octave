@@ -347,6 +347,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fields + p { margin-top: 14px; }
 .light-msg { color: var(--ivory) !important; }
 .cable .btn[disabled] { opacity: 0.6; }
+.check .link { display: block; padding: 10px 0 0; text-align: left; font-size: 15px; }
+.finder { margin-top: 12px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--velvet); box-shadow: inset 0 0 0 1.5px var(--amber); }
+.finder p:first-child { color: var(--ivory); margin: 0; }
+.finder b { color: var(--amber); }
+.search-msg { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--velvet); font-size: 15.5px; text-wrap: pretty; }
+.releve { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); }
+.releve h2 { font-size: 17px; font-weight: 500; margin: 0; }
+.releve > p { margin: 2px 0 10px; font-size: 14px; }
+.releve dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 14.5px; }
+.releve dt { color: var(--mute); }
+.releve dd { margin: 0; overflow-wrap: anywhere; }
 .soon .display.art { font-size: 120px; color: var(--velvet-2); margin: 40px 0 10px; }
 
 /* ---------- Morceaux : le catalogue ; les étoiles et « Maîtrisé » sont la seule lumière de la liste ---------- */

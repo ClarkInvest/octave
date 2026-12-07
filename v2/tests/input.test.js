@@ -5,8 +5,11 @@ function fakeEngine(initStatus = 'nodevice', outputs = [{ id: 'o1', name: 'C2MID
   const listeners = new Set();
   const midi = {
     supported: true, status: 'off', hooks: new Set(), inputs: [], outputs, outId: null, channel: 1, lchannel: 0,
-    next: null, sent: [], offs: 0,
-    async init() { midi.status = midi.next || initStatus; if (midi.status === 'ready') midi.inputs = [{ id: 'i1', name: 'C2MIDI Pro' }]; return midi.status; },
+    next: null, sent: [], offs: 0, pending: null,
+    async init() {
+      /* Chrome qui ne répond jamais (demande d'autorisation invisible) */
+      if (midi.next === 'hang') { midi.pending = new Promise(() => {}); return midi.pending; }
+      midi.status = midi.next || initStatus; if (midi.status === 'ready') midi.inputs = [{ id: 'i1', name: 'C2MIDI Pro' }]; return midi.status; },
     lightOn(ch, note, on) { if (!midi.outputs.length) return false; midi.sent.push([ch, note, on]); return true; },
     allOff() { midi.offs++; }
   };
@@ -120,6 +123,36 @@ test('entrée : état de l’autorisation de Chrome', async () => {
   eq(await b.permission(), 'inconnu');
   const c = initInput({ engine: fakeEngine(), store: fakeStore(), askNow: true, permissions: null });
   eq(await c.permission(), 'inconnu');
+});
+
+test('entrée : « Rechercher le câble » ne reste jamais bloqué', async () => {
+  const E = fakeEngine('nodevice'); const inp = initInput({ engine: E, store: fakeStore(), askNow: false, permissions: null });
+  eq(inp.diag().search, { result: '', at: 0 });
+  E.midi.next = 'hang';
+  eq(await inp.retry({ timeout: 20 }), 'timeout');
+  eq(inp.diag().search.result, 'timeout'); ok(inp.diag().search.at > 0, 'heure de la recherche');
+  eq(E.midi.pending, null, 'la prochaine recherche refait une vraie demande à Chrome');
+  E.midi.next = 'ready';
+  eq(await inp.retry({ timeout: 20 }), 'ready');
+  eq(inp.diag().search.result, 'ready'); eq(inp.source(), 'midi');
+});
+test('entrée : chaque recherche dit ce qui s’est passé', async () => {
+  const E = fakeEngine('nodevice'); const inp = initInput({ engine: E, store: fakeStore(), askNow: false, permissions: null });
+  eq(await inp.retry(), 'nodevice'); eq(inp.diag().search.result, 'nodevice');
+  E.midi.next = 'denied';
+  eq(await inp.retry(), 'denied'); eq(inp.diag().search.result, 'denied');
+});
+test('entrée : canal 1 par défaut, comme l’ancienne appli', async () => {
+  const E = fakeEngine(); initInput({ engine: E, store: fakeStore({ channel: undefined, leftChannel: undefined }), askNow: true });
+  eq([E.midi.channel, E.midi.lchannel], [1, 1]);
+});
+test('entrée : accord Do-Mi-Sol pour chercher le canal', async () => {
+  const E = fakeEngine('ready'); const inp = initInput({ engine: E, store: fakeStore(), askNow: true });
+  await tick();
+  eq(inp.chord(5, true), true);
+  eq(E.midi.sent, [[5, 60, true], [5, 64, true], [5, 67, true]]);
+  E.midi.outputs = [];
+  eq(inp.chord(5, false), false);
 });
 
 test('entrée : micro ignoré quand le câble est là', async () => {

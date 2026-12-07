@@ -12,12 +12,13 @@ export const LABELS = {
 export function initInput({ engine = window.Engine, store, onChange = () => {}, askNow = false,
   permissions = typeof navigator !== 'undefined' ? navigator.permissions : null }) {
   const E = engine, cfg = store.data.input;
-  let src = 'ecran', denied = false, outChosen = false, last = null;
+  let src = 'ecran', denied = false, outChosen = false, last = null, search = { result: '', at: 0 };
   const watchers = new Set();
   const notify = () => watchers.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
 
-  E.midi.channel = cfg.channel || 4;
-  E.midi.lchannel = cfg.leftChannel || 3;
+  /* le LK-110 allume ses touches sur le canal 1 (réglage qui marchait dans l'ancienne appli) */
+  E.midi.channel = cfg.channel || 1;
+  E.midi.lchannel = cfg.leftChannel || 1;
 
   const compute = () => (E.midi.status === 'ready' ? 'midi' : E.mic.running ? 'micro' : 'ecran');
   function update() {
@@ -47,6 +48,19 @@ export function initInput({ engine = window.Engine, store, onChange = () => {}, 
     update();
     return st;
   }
+  /* « Rechercher le câble » : une demande à Chrome qui ne peut pas rester bloquée.
+     Si Chrome ne répond pas (demande d'autorisation invisible dans l'appli installée), on oublie la demande en cours :
+     la recherche suivante en refait une vraie. */
+  async function retry({ timeout = 8000 } = {}) {
+    let timer = null;
+    const late = new Promise((r) => { timer = setTimeout(() => r('timeout'), timeout); });
+    const st = await Promise.race([start(), late]);
+    clearTimeout(timer);
+    if (st === 'timeout') E.midi.pending = null;
+    search = { result: st, at: Date.now() };
+    notify();
+    return st;
+  }
   if (E.midi.supported) {
     if (askNow) start();
     else {
@@ -62,15 +76,15 @@ export function initInput({ engine = window.Engine, store, onChange = () => {}, 
     source: () => src,
     label: () => LABELS[src],
     deniedHelp: () => (denied ? LABELS.denied : null),
-    /* « Rechercher le câble » : redemande l'accès (après un refus) ou relit les branchements */
-    retry: start,
+    /* « Rechercher le câble » : redemande l'accès (après un refus ou sans réponse) ou relit les branchements */
+    retry,
     async permission() {
       try { return (await permissions.query({ name: 'midi' })).state || 'inconnu'; } catch (e) { return 'inconnu'; }
     },
     diag: () => ({
       supported: !!E.midi.supported, status: E.midi.status,
       inputs: E.midi.inputs.map((i) => i.name), outputs: E.midi.outputs.map((o) => ({ id: o.id, name: o.name })),
-      outId: E.midi.outId, channel: E.midi.channel, lchannel: E.midi.lchannel, lastNote: last
+      outId: E.midi.outId, channel: E.midi.channel, lchannel: E.midi.lchannel, lastNote: last, search: { ...search }
     }),
     lastNote: () => last,
     setOut(id) {
@@ -91,6 +105,10 @@ export function initInput({ engine = window.Engine, store, onChange = () => {}, 
       const ok = E.midi.lightOn(ch, 60, true);
       if (ok) setTimeout(() => E.midi.lightOn(ch, 60, false), ms);
       return ok;
+    },
+    /* Do-Mi-Sol du milieu sur un canal : la recherche du canal des lumières les fait clignoter */
+    chord(ch, on) {
+      return [60, 64, 67].map((n) => E.midi.lightOn(ch, n, on)).every(Boolean);
     },
     watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
     async setMic(on) {

@@ -131,8 +131,14 @@ Le détail est dans `docs/superpowers/specs/`.
 - **Câble MIDI (2.0.0-a4).** Spec `docs/superpowers/specs/2026-12-05-octave2-cable-midi-design.md`.
   - Écran `#cable` (`v2/screens/cable.js`), ouvert depuis « Moi » et depuis le lien « Le câble ne marche pas ? » de l'accueil (quand le câble n'est pas capté). Quatre étapes : autorisation de Chrome, câble vu, notes reçues, lumières (sortie, canaux droite et gauche, test sur le Do du milieu).
   - `input.js` fournit `retry`, `permission`, `diag`, `setOut`, `setChannels`, `testLight`, `lastNote` et `watch`. engine.js n'a pas changé.
-  - **Canaux.** À la réception, le canal ne compte pas (engine.js masque le canal). Pour les lumières, le Casio allume les touches reçues sur ses canaux de guidage : 4 (main droite) et 3 (main gauche) par défaut. Ce n'est pas encore vérifié sur le LK-110.
+  - **Canaux.** À la réception, le canal ne compte pas (engine.js masque le canal). Pour les lumières, le Casio allume les touches reçues sur son canal de guidage. Sur le LK-110 d'Axel, c'est le **canal 1** qui marchait dans l'ancienne appli : c'est le défaut depuis 2.0.0-a6.
   - La sortie choisie est retenue par son nom dans `input.out` (ajouté aux valeurs par défaut, sans migration).
+  - **Câble retravaillé (2.0.0-a6, 7 décembre 2026).** Axel signalait que « Rechercher le câble » ne faisait rien et que rien n'était réglable.
+    - `input.retry({ timeout = 8000 })` ne reste plus bloqué : si Chrome ne répond pas (demande d'autorisation invisible dans l'appli installée), on remet `Engine.midi.pending` à `null`, et la recherche suivante refait une vraie demande. `diag().search = { result, at }` garde la réponse (ready, nodevice, denied, timeout, unsupported), affichée sous le bouton.
+    - Les réglages des lumières (canaux, sortie) sont toujours visibles. Une sortie sans entrée suffit pour tester les lumières. « Trouver le canal » fait clignoter Do-Mi-Sol (`input.chord`) canal par canal, dans l'ordre 1, 4, 3, 2, 5…16.
+    - Un « Relevé » en bas de l'écran montre l'autorisation, l'état, les entrées, les sorties, les canaux, la dernière note et la dernière recherche.
+    - Sauvegarde, schéma 4 : `to4` passe les anciens défauts (4 et 3) au canal 1 ; un autre réglage est gardé.
+    - Cause exacte pas encore confirmée sur le téléphone (points 45 à 49 de CASIO.md).
 - **Morceaux, étape 3a (2.0.0-a5).** Spec `docs/superpowers/specs/2026-12-07-octave2-morceaux-design.md`, plan `docs/superpowers/plans/2026-12-07-octave2-morceaux.md`.
   - **Catalogue.** `v2/songs/index.js` (`allSongs`, `songById`, `advice`, `listSections`) réunit `Music.SONGS` (intact) et `v2/songs/noel.js` (6 chants du domaine public, arrangements de Claude, main droite entre 55 et 76). Noël en tête du 1er novembre au 6 janvier.
   - **Étapes** (`lessons/stages.js`, `songStagesFor`) : adulte attente, 85 %, `first85` (une lumière par mesure, `firstOfBars`), `lecture` (partition seule : ni lumières, ni chute, ni noms) ; enfant attente puis boss 85 % deux fois, défi bonus `first85` (+5 pièces, étoiles inchangées).
