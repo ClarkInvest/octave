@@ -249,6 +249,8 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - **Sauvegarde** : `profile.lists = { mine, cat }` (`sort`, `view`), lus avec des valeurs par défaut, sans migration (`store.listPrefs`, `setListPrefs` refuse une valeur inconnue). Un tri non permis à l'enfant revient à « par genre ».
   - **Suite** : 2.16 le mode Partition et le métronome réglable, puis la version Complète, l'import MIDI, le chapitre 3.
 
+- **2.15.1 (demande d'Axel).** Groupes repliables dans Mes morceaux et le catalogue : le titre est un bouton `.g-toggle` (`groupHead(g, key, open)`, `toggleGroup` dans `screens/songs.js`), la clé « tri:titre » va dans `lists.<where>.closed` ; pendant une recherche, tout est ouvert. Catalogue : coche `#hide-mine` (« Cacher les morceaux de ma liste », `lists.cat.hideMine`). Accueil : « Voir tout le parcours » devient un bouton (`a.btn.quiet.to-path`).
+
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.
 - **Git et publication.** Le dépôt est cloné dans `Desktop\Cowork IA\Octave`. Git vient de GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`) .

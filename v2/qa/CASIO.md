@@ -218,3 +218,8 @@ Vérifie que « Moi » affiche 2.15 (ou plus récent). Le service worker peut ga
 - [ ] **115. Cartes ou liste.** Les deux boutons à droite passent des pochettes en grille à la liste compacte, et le choix reste.
 - [ ] **116. Le catalogue.** La recherche trouve « elise » sans accent. « À découvrir » propose un morceau que tu n'as pas encore, et « Ajouter » le range. Les rangées de pochettes défilent au doigt.
 - [ ] **117. Les pochettes.** Chaque morceau garde toujours la même pochette ; les genres se reconnaissent (anneaux et grilles pour l'Électro, vagues pour le Classique, étoiles pour Noël…).
+
+## 2.15.1 : groupes repliables, coche du catalogue, bouton du parcours
+- [ ] **118. Replier.** Dans Mes morceaux et le catalogue, toucher le titre d'un groupe (ex. « Classique ») le replie ; la flèche tourne. Il reste replié quand tu reviens. Pendant une recherche, tout est ouvert.
+- [ ] **119. Cacher ma liste.** Dans le catalogue, la coche « Cacher les morceaux de ma liste » ne laisse que les morceaux à ajouter, aussi pendant la recherche.
+- [ ] **120. Le parcours.** Sur l'accueil, « Voir tout le parcours » est un vrai bouton, bien visible sous le chapitre.

@@ -61,6 +61,19 @@ test('mes morceaux : vues cartes et compacte', () => {
   eq(s.root.querySelector('button[data-view="compact"]').getAttribute('aria-pressed'), 'true');
   eq(s.store.listPrefs('mine').view, 'compact'); ok(s.card('sapin').querySelector('svg.cov'), 'petite pochette'); s.end();
 });
+test('mes morceaux : un groupe se replie et se déplie, et le reste', () => {
+  const s = setup();
+  const head = () => s.root.querySelector('h2.group button'), body = () => s.root.querySelector('h2.group').nextElementSibling;
+  eq(head().getAttribute('aria-expanded'), 'true'); ok(!body().hidden, 'ouvert au départ');
+  head().click();
+  eq(head().getAttribute('aria-expanded'), 'false'); ok(body().hidden, 'replié');
+  eq(s.store.listPrefs('mine').closed, ['genre:Noël'], 'gardé');
+  s.end();
+  const t = setup('adulte', undefined, (st) => st.setListPrefs('mine', { closed: ['genre:Noël'] }));
+  ok(t.root.querySelector('h2.group').nextElementSibling.hidden, 'toujours replié');
+  t.root.querySelector('h2.group button').click();
+  ok(!t.root.querySelector('h2.group').nextElementSibling.hidden, 'déplié'); eq(t.store.listPrefs('mine').closed, []); t.end();
+});
 test('mes morceaux : enfant, par genre et par progression seulement', () => {
   const s = setup('enfant', undefined, (st) => st.setListPrefs('mine', { sort: 'author' }));
   eq([...s.root.querySelectorAll('.sortbar button')].map((b) => b.dataset.sort), ['genre', 'prog']);

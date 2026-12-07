@@ -63,6 +63,24 @@ test('catalogue (écran) : rechercher sans accents', async () => {
   ok(!s.root.querySelector('.cat-feature'), 'À découvrir caché pendant la recherche');
   s.search(''); ok(s.ids().length >= 13, 'tous'); s.end();
 });
+test('catalogue (écran) : cacher les morceaux de ma liste', async () => {
+  const s = setup();
+  await wait(() => s.card('gnoss'));
+  const box = s.root.querySelector('input#hide-mine');
+  ok(box && !box.checked, 'coche, décochée au départ');
+  box.checked = true; box.dispatchEvent(new Event('change'));
+  eq(s.ids(), ['gnoss'], 'seulement ce qui n’est pas dans ma liste');
+  eq(s.store.listPrefs('cat').hideMine, true, 'gardé');
+  s.search('lune'); eq(s.ids(), [], 'aussi pendant la recherche'); s.end();
+});
+test('catalogue (écran) : groupes repliables, tout s’ouvre pendant une recherche', async () => {
+  const s = setup('adulte', net(), (st) => st.setListPrefs('cat', { closed: ['genre:Classique'] }));
+  await wait(() => s.card('gnoss'));
+  const body = () => s.card('gnoss').parentElement;
+  ok(body().hidden, 'Classique replié');
+  s.search('satie'); ok(!body().hidden, 'ouvert pendant la recherche');
+  s.search(''); ok(body().hidden, 'replié de nouveau'); s.end();
+});
 test('catalogue (écran) : À découvrir, un morceau pas encore dans la liste', async () => {
   const s = setup();
   await wait(() => s.root.querySelector('.cat-feature'));

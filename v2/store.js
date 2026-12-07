@@ -17,7 +17,7 @@ const WEAK_MAX = 50, TRIES_MAX = 30;
 /* les choix du jeu libre (#jouer-ID), par profil ; lus avec ces valeurs par défaut, sans migration */
 const FREE = { lvl: 0, hands: 'both', mode: 'attente', factor: 0.85, lights: 'all', names: true };
 /* tri et vue de « Mes morceaux » (mine) et du catalogue (cat), par profil (2.15) ; sans migration */
-const LIST = { sort: 'genre', view: 'cards' }, LIST_SORTS = ['genre', 'level', 'author', 'az', 'prog'], LIST_VIEWS = ['cards', 'compact'];
+const LIST = { sort: 'genre', view: 'cards', closed: [], hideMine: false }, LIST_SORTS = ['genre', 'level', 'author', 'az', 'prog'], LIST_VIEWS = ['cards', 'compact'];
 
 /* schéma 1 → 2 : pièces, mesures ratées, et l'avancement dans chaque leçon (étape du morceau, réussites, partie) */
 function to2(data) {
@@ -192,12 +192,15 @@ export function createStore(storage = localStorage) {
     removeMine(id) { const p = store.current(); if (!p) return; p.mine = (p.mine || []).filter((x) => x !== id); store.save(); },
     freePrefs() { return { ...FREE, ...(store.current()?.free || {}) }; },
     setFreePrefs(patch) { const p = store.current(); if (p) { p.free = { ...store.freePrefs(), ...patch }; store.save(); } },
-    listPrefs(where) { return { ...LIST, ...(store.current()?.lists?.[where] || {}) }; },
-    setListPrefs(where, { sort, view } = {}) {
+    listPrefs(where) { const l = { ...LIST, ...(store.current()?.lists?.[where] || {}) }; l.closed = l.closed.slice(); return l; },
+    /* closed : les groupes repliés (« tri:titre ») ; hideMine : le catalogue cache les morceaux de ma liste */
+    setListPrefs(where, { sort, view, closed, hideMine } = {}) {
       const p = store.current(); if (!p) return;
       const next = store.listPrefs(where);
       if (LIST_SORTS.includes(sort)) next.sort = sort;
       if (LIST_VIEWS.includes(view)) next.view = view;
+      if (Array.isArray(closed)) next.closed = closed.filter((x) => typeof x === 'string' && x.length <= 80).slice(0, 80);
+      if (typeof hideMine === 'boolean') next.hideMine = hideMine;
       p.lists = { ...(p.lists || {}), [where]: next }; store.save();
     },
     addCoins(n) { const p = store.current(); if (p) { p.coins = (p.coins || 0) + n; store.save(); } },

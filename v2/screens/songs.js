@@ -30,7 +30,18 @@ export const sortBar = (keys, cur) => '<div class="sortbar" role="group" aria-la
 export const viewBar = (count, view) => '<div class="viewbar"><span>' + count + (count > 1 ? ' morceaux' : ' morceau') + '</span><span class="views">' +
   '<button data-view="cards" aria-label="Cartes" aria-pressed="' + (view === 'cards') + '">' + ICON.grid + '</button>' +
   '<button data-view="compact" aria-label="Liste compacte" aria-pressed="' + (view === 'compact') + '">' + ICON.list + '</button></span></div>';
-export const groupHead = (g) => '<h2 class="group"><span>' + esc(g.title) + '</span><small>' + g.items.length + '</small></h2>';
+/* un groupe : le titre est un bouton qui replie ou déplie le contenu juste en dessous (clé « tri:titre », gardée par profil) */
+export const groupKey = (sort, g) => sort + ':' + g.title;
+export const groupHead = (g, key, open = true) => '<h2 class="group"><button class="g-toggle" data-g="' + esc(key) + '" aria-expanded="' + open + '">' +
+  '<span>' + esc(g.title) + '</span><small>' + g.items.length + '</small>' + ICON.chevron + '</button></h2>';
+/** replie ou déplie un groupe (le contenu est l'élément qui suit le titre) et garde le choix */
+export function toggleGroup(btn, store, where) {
+  const open = btn.getAttribute('aria-expanded') !== 'true', key = btn.dataset.g;
+  btn.setAttribute('aria-expanded', String(open));
+  btn.closest('h2').nextElementSibling.hidden = !open;
+  const closed = store.listPrefs(where).closed.filter((k) => k !== key);
+  store.setListPrefs(where, { closed: open ? closed : [...closed, key] });
+}
 
 function item(e, ctx, kind, view) {
   const st = songStatus(ctx.store.song(e.id), kind), tip = advice(e.song);
@@ -61,13 +72,17 @@ export function render(root, ctx) {
         '<a class="btn quiet cat-btn" id="catalog" href="#catalogue">Catalogue</a></div>' +
       (missing.length ? '<div class="s-missing"><p>' + missing.length + (missing.length > 1 ? ' morceaux' : ' morceau') + ' à télécharger</p>' +
         '<button class="btn quiet" id="fetch-missing">Télécharger</button></div>' : '') +
-      (list.length ? sortBar(keys, sort) + viewBar(list.length, pref.view) + groups.map((g) => '<section>' + groupHead(g) +
-        '<div class="' + (pref.view === 'compact' ? 'compact' : 'cards') + '">' + g.items.map((e) => item(e, ctx, kind, pref.view)).join('') + '</div></section>').join('')
+      (list.length ? sortBar(keys, sort) + viewBar(list.length, pref.view) + groups.map((g) => {
+        const key = groupKey(sort, g), open = !pref.closed.includes(key);
+        return '<section>' + groupHead(g, key, open) +
+        '<div class="' + (pref.view === 'compact' ? 'compact' : 'cards') + '"' + (open ? '' : ' hidden') + '>' + g.items.map((e) => item(e, ctx, kind, pref.view)).join('') + '</div></section>'; }).join('')
         : (missing.length ? '' : '<p class="s-empty">Ta liste est vide. <a href="#catalogue">Ouvre le catalogue</a> pour ajouter des morceaux.</p>')) +
       '</div>');
   }
 
   root.addEventListener('click', async (ev) => {
+    const tg = ev.target.closest('button.g-toggle');
+    if (tg) { toggleGroup(tg, ctx.store, 'mine'); return; }
     const s = ev.target.closest('button[data-sort]'), v = ev.target.closest('button[data-view]');
     if (s || v) { ctx.store.setListPrefs('mine', s ? { sort: s.dataset.sort } : { view: v.dataset.view }); draw(); return; }
     const btn = ev.target.closest('#fetch-missing');

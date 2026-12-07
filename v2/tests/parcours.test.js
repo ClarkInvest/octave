@@ -63,7 +63,8 @@ test('parcours enfant : ta tournée, les noms enfant, les arrêts qui se touchen
 
 test('accueil : lien « Tout le parcours »', () => {
   const { root } = show('adulte', () => {}, home);
-  ok(root.querySelector('.chapter a[href="#parcours"]'), 'lien');
+  const a = root.querySelector('.chapter a.to-path[href="#parcours"]');
+  ok(a && a.classList.contains('btn'), 'un vrai bouton'); ok(/Voir tout le parcours/.test(a.textContent), a?.textContent);
 });
 test('accueil enfant : toucher une date jouée de la tournée refait la leçon', () => {
   const { root, went, store } = show('enfant', (s) => { pass(s, 'L1'); s.setProgress('L1', { part: 9 }); }, home);

@@ -68,7 +68,7 @@ export function render(root, ctx) {
     '<section class="chapter' + (kid ? ' kid' : '') + '"><h2 aria-label="' + esc(chapterName(ch, kid)) + '"><small class="ch-n">Chapitre ' + ch.n + '</small>' +
       '<span class="ch-name">' + esc(kid ? ch.kid : ch.title) + '</span></h2>' +
       '<p class="muted">' + (doneCount ? doneCount + ' leçon' + (doneCount > 1 ? 's' : '') + ' réussie' + (doneCount > 1 ? 's' : '') + ' sur ' + ch.size : 'Leçon 1 sur ' + ch.size) + '</p>' +
-      steps + scene + '<a class="to-path" href="#parcours">Tout le parcours</a></section>' +
+      steps + scene + '<a class="btn quiet to-path" href="#parcours">' + ICON.route + '<span>Voir tout le parcours</span>' + ICON.arrow + '</a></section>' +
     (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch, mine)) +
     (after ? '<p class="next muted">' + esc(after) + '</p>' : '') +
     '<div class="status ' + ctx.input.source() + '"><i></i>' + esc(ctx.input.label()) +

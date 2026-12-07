@@ -7,7 +7,7 @@ import { library } from '../songs/library.js';
 import { builtinEntries, fetchIndex, download, entries, levelName } from '../songs/catalog.js';
 import { sortsFor, groupList, searchEntries, featured } from '../songs/sort.js';
 import { cover, glowOf } from '../ui/cover.js';
-import { sortBar, viewBar, groupHead, levelDots } from './songs.js';
+import { sortBar, viewBar, groupHead, groupKey, toggleGroup, levelDots } from './songs.js';
 
 export function render(root, ctx) {
   const kid = ctx.kid(), lib = ctx.library || library(), fetchFn = ctx.fetch || ((...a) => fetch(...a));
@@ -20,6 +20,7 @@ export function render(root, ctx) {
     '<h1 class="display">Catalogue</h1></div>' +
     '<label class="search">' + ICON.search + '<input class="cat-search" type="search" placeholder="' + (kid ? 'Un titre…' : 'Un titre, un auteur…') +
       '" aria-label="Rechercher un morceau" autocomplete="off"></label>' +
+    '<label class="tick"><input type="checkbox" id="hide-mine"' + (ctx.store.listPrefs('cat').hideMine ? ' checked' : '') + '><span>Cacher les morceaux de ma liste</span></label>' +
     '<div class="cat-tools"></div><p class="cat-status muted"></p><div class="cat-feat"></div><div class="cat-list"></div></div>');
   const $ = (s) => root.querySelector(s);
 
@@ -44,11 +45,15 @@ export function render(root, ctx) {
     if (!alive) return;
     const all = entries(builtins, remote), pref = ctx.store.listPrefs('cat');
     const sort = keys.includes(pref.sort) ? pref.sort : 'genre', compact = pref.view === 'compact';
-    const list = searchEntries(all, query), feat = query ? null : featured(all, ctx.store.mine(), date);
+    const mine = ctx.store.mine(), list = searchEntries(pref.hideMine ? all.filter((e) => !mine.includes(e.id)) : all, query), feat = query ? null : featured(all, ctx.store.mine(), date);
     $('.cat-tools').innerHTML = sortBar(keys, sort) + viewBar(list.length, pref.view);
     $('.cat-feat').innerHTML = feat ? feature(feat) : '';
-    $('.cat-list').innerHTML = list.length ? groupList(list, sort, { date }).map((g) => '<section>' + groupHead(g) +
-      (compact ? '<div class="compact">' + g.items.map(line).join('') + '</div>' : '<div class="rail">' + g.items.map(card).join('') + '</div>') + '</section>').join('')
+    $('.cat-list').innerHTML = list.length ? groupList(list, sort, { date }).map((g) => {
+      /* pendant une recherche, tout est ouvert : aucun résultat n'est caché */
+      const key = groupKey(sort, g), open = !!query || !pref.closed.includes(key), hid = open ? '' : ' hidden';
+      return '<section>' + groupHead(g, key, open) + (compact ? '<div class="compact"' + hid + '>' + g.items.map(line).join('') + '</div>'
+        : '<div class="rail"' + hid + '>' + g.items.map(card).join('') + '</div>') + '</section>';
+    }).join('')
       : '<p class="muted">Aucun morceau ne correspond à ta recherche.</p>';
     $('.cat-status').textContent = status === 'loading' ? 'Chargement du catalogue…'
       : status === 'offline' ? 'Connecte-toi pour voir tout le catalogue ; tes morceaux marchent sans réseau.' : '';
@@ -65,11 +70,14 @@ export function render(root, ctx) {
   }
 
   root.addEventListener('click', (ev) => {
+    const tg = ev.target.closest('button.g-toggle');
+    if (tg) { if (!query) toggleGroup(tg, ctx.store, 'cat'); else { const b = tg.closest('h2').nextElementSibling; b.hidden = !b.hidden; tg.setAttribute('aria-expanded', String(!b.hidden)); } return; }
     const s = ev.target.closest('button[data-sort]'), v = ev.target.closest('button[data-view]');
     if (s || v) { ctx.store.setListPrefs('cat', s ? { sort: s.dataset.sort } : { view: v.dataset.view }); draw(); return; }
     const btn = ev.target.closest('button.add');
     if (btn) add(btn.closest('[data-id]').dataset.id);
   });
+  $('#hide-mine').addEventListener('change', (ev) => { ctx.store.setListPrefs('cat', { hideMine: ev.target.checked }); draw(); });
   $('.cat-search').addEventListener('input', (ev) => { query = ev.target.value; draw(); });
 
   draw();

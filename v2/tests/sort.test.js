@@ -57,11 +57,13 @@ test('tris : À découvrir, jamais un morceau de la liste, le même toute la jou
 test('store : réglages des listes par profil, sans migration', () => {
   const s = createStore(fakeStorage());
   s.addProfile('Axel', 'adulte');
-  eq(s.listPrefs('mine'), { sort: 'genre', view: 'cards' }); eq(s.listPrefs('cat'), { sort: 'genre', view: 'cards' });
+  eq(s.listPrefs('mine'), { sort: 'genre', view: 'cards', closed: [], hideMine: false });
   s.setListPrefs('mine', { sort: 'prog', view: 'compact' });
-  eq(s.listPrefs('mine'), { sort: 'prog', view: 'compact' }); eq(s.listPrefs('cat').sort, 'genre', 'chaque liste à part');
-  s.setListPrefs('cat', { sort: 'nimporte', view: 'mur' });
-  eq(s.listPrefs('cat'), { sort: 'genre', view: 'cards' }, 'valeur inconnue refusée');
+  eq(s.listPrefs('mine').sort, 'prog'); eq(s.listPrefs('mine').view, 'compact'); eq(s.listPrefs('cat').sort, 'genre', 'chaque liste à part');
+  s.setListPrefs('cat', { sort: 'nimporte', view: 'mur', closed: 'x', hideMine: 'oui' });
+  eq(s.listPrefs('cat'), { sort: 'genre', view: 'cards', closed: [], hideMine: false }, 'valeur inconnue refusée');
+  s.setListPrefs('cat', { closed: ['genre:Noël', 3, 'level:Expert'], hideMine: true });
+  eq(s.listPrefs('cat').closed, ['genre:Noël', 'level:Expert']); eq(s.listPrefs('cat').hideMine, true);
   s.addProfile('Léonard', 'enfant');
   eq(s.listPrefs('mine').sort, 'genre', 'par profil');
 });
