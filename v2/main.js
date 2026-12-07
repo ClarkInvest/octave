@@ -16,9 +16,14 @@ import * as songPage from './screens/song-page.js';
 import * as free from './screens/free.js';
 import * as songs from './screens/songs.js';
 import * as loop from './screens/loop.js';
+import * as catalogue from './screens/catalogue.js';
 import { ecoute, progres } from './screens/song-tools.js';
+import { library } from './songs/library.js';
+import { syncMissing } from './songs/catalog.js';
 
-export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, famille: soon, cable, boucle: loop, ecoute, progres };
+export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, boucle: loop, ecoute, progres };
+/* l'onglet allumé pour les écrans qui ne sont pas des onglets */
+const TAB_OF = { cable: 'moi', catalogue: 'morceaux' };
 export const TABS = [
   { name: 'accueil', label: 'Cours', icon: 'cours' },
   { name: 'morceaux', label: 'Morceaux', icon: 'morceaux' },
@@ -72,13 +77,17 @@ export function start() {
     voice.setEnabled(p ? p.voice !== false : true);
     const full = FULLSCREEN.includes(target);
     app.className = 'app' + (target === 'lecon' || target === 'jeu' || target === 'apprendre' || target === 'jouer' || target === 'boucle' ? ' lesson' : '');
-    app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + tabbar(target === 'cable' ? 'moi' : target);
+    app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + tabbar(TAB_OF[target] || target);
     const root = full ? app : app.querySelector('#page');
     cleanup = ROUTES[target].render(root, ctx, arg || target) || null;
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
   route();
+
+  /* en ligne, télécharge sans bruit les morceaux des listes qui manquent (les chants de Noël après la 2.12) */
+  const ids = [...new Set(Object.values(store.data.profiles).flatMap((p) => p.mine || []))];
+  syncMissing(ids, { lib: library() }).then((r) => { if (r.got.length && current === 'morceaux') route(); }).catch(() => {});
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

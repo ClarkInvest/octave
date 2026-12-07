@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "songs": [
+    { "id": "ilestne", "title": "Il est né le divin enfant", "by": "Traditionnel", "author": "Traditionnel", "genre": "Noël", "level": 2, "hands": 1,
+      "file": "ilestne.json", "source": "Noël traditionnel français", "licence": "Domaine public", "arrangement": "Octave" },
+    { "id": "anges", "title": "Les anges dans nos campagnes", "by": "Traditionnel", "author": "Traditionnel", "genre": "Noël", "level": 2, "hands": 1,
+      "file": "anges.json", "source": "Noël traditionnel français", "licence": "Domaine public", "arrangement": "Octave" },
+    { "id": "sapin", "title": "Mon beau sapin", "by": "Traditionnel", "author": "Traditionnel", "genre": "Noël", "level": 2, "hands": 1,
+      "file": "sapin.json", "source": "O Tannenbaum, chant traditionnel allemand", "licence": "Domaine public", "arrangement": "Octave" },
+    { "id": "wish", "title": "We Wish You a Merry Christmas", "by": "Traditionnel anglais", "author": "Traditionnel", "genre": "Noël", "level": 2, "hands": 1,
+      "file": "wish.json", "source": "Chant traditionnel anglais", "licence": "Domaine public", "arrangement": "Octave" },
+    { "id": "doucenuit", "title": "Douce nuit", "by": "Franz Gruber (1818)", "author": "Gruber", "genre": "Noël", "level": 3, "hands": 1,
+      "file": "doucenuit.json", "source": "Stille Nacht, Franz Gruber (1818)", "licence": "Domaine public", "arrangement": "Octave" },
+    { "id": "doucenuit2", "title": "Douce nuit à deux mains", "by": "Franz Gruber (1818)", "author": "Gruber", "genre": "Noël", "level": 3, "hands": 2,
+      "file": "doucenuit2.json", "source": "Stille Nacht, Franz Gruber (1818)", "licence": "Domaine public", "arrangement": "Octave" }
+  ]
+}

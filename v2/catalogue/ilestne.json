@@ -1,0 +1,16 @@
+{
+  "id": "ilestne",
+  "title": "Il est né le divin enfant",
+  "by": "Traditionnel",
+  "author": "Traditionnel",
+  "genre": "Noël",
+  "level": 2,
+  "tempo": 100,
+  "kind": "chanson",
+  "season": "noel",
+  "desc": "Le refrain joyeux qu’on chante à la messe de minuit, sur les notes de la main droite.",
+  "rh": "G3 C4 C4 E4:0.5 C4:0.5 G3 C4 C4:2 C4 C4:0.5 D4:0.5 E4 F4:0.5 E4:0.5 D4 C4 D4:0.5 B3:0.5 G3 G3 C4 C4 E4:0.5 C4:0.5 G3 C4 C4:2 C4 D4 E4 F4:0.5 E4:0.5 D4 G4 C4:2 E4 F4 G4 F4:0.5 E4:0.5 F4 A4 G4:2 E4 F4 G4 A4:0.5 G4:0.5 F4 E4 E4 D4 E4 F4 G4 F4:0.5 E4:0.5 F4 A4 G4:2 E4 F4 G4 F4:0.5 E4:0.5 D4 G4 C4:2",
+  "source": "Noël traditionnel français",
+  "licence": "Domaine public",
+  "arrangement": "Octave (le refrain et la reprise, en do majeur)"
+}

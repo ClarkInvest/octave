@@ -1,0 +1,18 @@
+{
+  "id": "doucenuit",
+  "title": "Douce nuit",
+  "by": "Franz Gruber (1818)",
+  "author": "Gruber",
+  "genre": "Noël",
+  "level": 3,
+  "tempo": 72,
+  "bar": 3,
+  "key": { "tonic": 7, "mode": "maj" },
+  "kind": "chanson",
+  "season": "noel",
+  "desc": "Une berceuse à trois temps, tout en douceur. Attention aux notes pointées, et au Fa♯.",
+  "rh": "D4:1.5 E4:0.5 D4 B3:3 D4:1.5 E4:0.5 D4 B3:3 A4:2 A4 F#4:3 G4:2 G4 D4:3 E4:2 E4 G4:1.5 F#4:0.5 E4 D4:1.5 E4:0.5 D4 B3:3 E4:2 E4 G4:1.5 F#4:0.5 E4 D4:1.5 E4:0.5 D4 B3:3 A4:2 A4 C5:1.5 A4:0.5 F#4 G4:3 B4:3 G4:1.5 D4:0.5 B3 D4:1.5 C4:0.5 A3 G3:6",
+  "source": "Stille Nacht, Franz Gruber (1818)",
+  "licence": "Domaine public",
+  "arrangement": "Octave (mélodie en sol majeur)"
+}

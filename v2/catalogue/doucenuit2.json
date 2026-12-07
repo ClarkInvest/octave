@@ -1,0 +1,19 @@
+{
+  "id": "doucenuit2",
+  "title": "Douce nuit à deux mains",
+  "by": "Franz Gruber (1818)",
+  "author": "Gruber",
+  "genre": "Noël",
+  "level": 3,
+  "tempo": 66,
+  "bar": 3,
+  "key": { "tonic": 7, "mode": "maj" },
+  "kind": "chanson",
+  "season": "noel",
+  "desc": "La mélodie à droite, une basse tenue par mesure à gauche : Sol, Do ou Ré.",
+  "rh": "D4:1.5 E4:0.5 D4 B3:3 D4:1.5 E4:0.5 D4 B3:3 A4:2 A4 F#4:3 G4:2 G4 D4:3 E4:2 E4 G4:1.5 F#4:0.5 E4 D4:1.5 E4:0.5 D4 B3:3 E4:2 E4 G4:1.5 F#4:0.5 E4 D4:1.5 E4:0.5 D4 B3:3 A4:2 A4 C5:1.5 A4:0.5 F#4 G4:3 B4:3 G4:1.5 D4:0.5 B3 D4:1.5 C4:0.5 A3 G3:6",
+  "lh": "G2:3 G2:3 G2:3 G2:3 D3:3 D3:3 G2:3 G2:3 C3:3 C3:3 G2:3 G2:3 C3:3 C3:3 G2:3 G2:3 D3:3 D3:3 G2:3 G2:3 G2:3 D3:3 G2:6",
+  "source": "Stille Nacht, Franz Gruber (1818)",
+  "licence": "Domaine public",
+  "arrangement": "Octave (mélodie et basse tenue)"
+}

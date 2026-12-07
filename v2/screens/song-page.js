@@ -39,6 +39,8 @@ export function render(root, ctx, id) {
       '<button class="btn quiet choice-btn" id="play"><b>Jouer</b><small>' +
         (kid ? 'Pour le plaisir, en version facile ou normale' : 'Tu choisis la version, la vitesse et les aides') + '</small></button>' +
       '<button class="link" id="tools">Travailler</button>' +
+      (ctx.store.mine().includes(id) ? '<button class="link" id="remove">Retirer de mes morceaux</button>'
+        : '<button class="link" id="add">Ajouter à mes morceaux</button>') +
       (records.length ? '<div class="free-records"><p class="muted">Jeu libre</p>' +
         records.map((r) => '<p>' + esc(r.label) + ' : ' + pct(r.best) + '</p>').join('') + '</div>' : '') +
     '</main>');
@@ -47,5 +49,13 @@ export function render(root, ctx, id) {
   root.querySelector('#play').addEventListener('click', () => ctx.go('#jouer-' + id));
   root.querySelector('#tools').addEventListener('click', () => openTools(ctx, id));
   root.querySelector('#close').addEventListener('click', () => ctx.go('#morceaux'));
+  /* retirer ne touche pas à la progression : si on le remet, on retrouve tout */
+  const remove = () => { ctx.store.removeMine(id); ctx.go('#morceaux'); };
+  root.querySelector('#remove')?.addEventListener('click', remove);
+  root.querySelector('#add')?.addEventListener('click', (e) => {
+    ctx.store.addMine(id);
+    e.target.outerHTML = '<button class="link" id="remove">Retirer de mes morceaux</button>';
+    root.querySelector('#remove').addEventListener('click', remove);
+  });
   return () => document.querySelector('.sheet')?.remove();
 }

@@ -1,15 +1,15 @@
-/* Le catalogue de l'onglet Morceaux : les morceaux de music.js (inchangé) et les chants de Noël.
+/* Les morceaux disponibles : ceux de music.js (inchangé) et ceux téléchargés du catalogue (songs/library.js).
    Rien n'est verrouillé : un morceau difficile reçoit seulement un conseil. */
-import { NOEL } from './noel.js';
+import { library } from './library.js';
 
-const isNoel = (s) => s.season === 'noel' || s.id === 'jingle';
+const isNoel = (s) => s.season === 'noel' || s.genre === 'Noël' || s.id === 'jingle';
 
-/** @returns {object[]} tous les morceaux, ceux de music.js puis ceux de Noël */
-export function allSongs() {
-  return [...(window.Music?.SONGS || []), ...NOEL];
+/** @returns {object[]} tous les morceaux disponibles, ceux de music.js puis ceux du tiroir */
+export function allSongs(lib = library()) {
+  return [...(window.Music?.SONGS || []), ...lib.all()];
 }
 
-export const songById = (id) => allSongs().find((s) => s.id === id) || null;
+export const songById = (id, lib) => allSongs(lib).find((s) => s.id === id) || null;
 
 /** conseil affiché sur la carte, selon le niveau */
 export function advice(song) {
@@ -21,10 +21,11 @@ export function advice(song) {
 const inSeason = (d) => d.getMonth() >= 10 || (d.getMonth() === 0 && d.getDate() <= 6);
 const byLevel = (a, b) => (a.level || 1) - (b.level || 1);
 
-/** les sections de la liste : Noël en tête pendant la saison, à la fin sinon */
-export function listSections(date = new Date()) {
-  const all = allSongs();
+/** les sections de « Mes morceaux » (ids : la liste du profil, null = tous) : Noël en tête pendant la saison, à la fin sinon ;
+    une section vide est cachée */
+export function listSections(date = new Date(), ids = null, lib) {
+  const all = allSongs(lib).filter((s) => !ids || ids.includes(s.id));
   const noel = { title: 'Noël', songs: all.filter(isNoel).sort(byLevel) };
   const rest = { title: 'Tous les morceaux', songs: all.filter((s) => !isNoel(s)).sort(byLevel) };
-  return inSeason(date) ? [noel, rest] : [rest, noel];
+  return (inSeason(date) ? [noel, rest] : [rest, noel]).filter((s) => s.songs.length);
 }

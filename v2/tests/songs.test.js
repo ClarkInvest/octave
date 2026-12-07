@@ -1,43 +1,20 @@
 import { test, eq, ok } from './harness.js';
 import { allSongs, songById, advice, listSections } from '../songs/index.js';
-import { NOEL } from '../songs/noel.js';
+import { createLibrary } from '../songs/library.js';
 import { STAGES, songStagesFor, firstOfBars, helped } from '../lessons/stages.js';
 import { buildTimeline } from '../play/timeline.js';
 
 const M = window.Music;
-const EPS = 1e-6;
+const lib = createLibrary({ getItem: () => null, setItem() {} });
 
-test('catalogue : 18 morceaux, ids uniques', () => {
-  const all = allSongs();
-  eq(all.length, 18);
-  eq(new Set(all.map((s) => s.id)).size, 18);
-  eq(songById('jingle').title, 'Jingle Bells');
-  eq(songById('ilestne').title, 'Il est né le divin enfant');
-  eq(songById('rien'), null);
-});
-test('catalogue : chaque partition se lit', () => {
-  allSongs().forEach((s) => { ok(M.parse(s.rh).notes.length > 0, s.id); if (s.lh) ok(M.parse(s.lh).notes.length > 0, s.id + ' gauche'); });
-});
-/* music.js n'est pas modifié (sa « gamme » finit sur une mesure incomplète) : on vérifie les nouveaux chants */
-test('catalogue : les chants de Noël ont des mesures pleines', () => {
-  NOEL.forEach((s) => {
-    const r = M.parse(s.rh), l = s.lh ? M.parse(s.lh) : null;
-    const len = Math.max(r.length, l ? l.length : 0), bar = s.bar || 4, pick = s.pickup || 0;
-    /* dernière mesure complète, ou qui complète la levée */
-    const full = Math.abs(((len - pick) % bar)) < EPS || Math.abs(len % bar) < EPS;
-    ok(full, s.id + ' : ' + len + ' temps pour des mesures de ' + bar);
-    if (l) ok(Math.abs(l.length - r.length) < EPS, s.id + ' : les deux mains finissent ensemble');
-  });
-});
-test('catalogue : Noël, du domaine public, main droite entre 55 et 76', () => {
-  eq(NOEL.length, 6);
-  NOEL.forEach((s) => {
-    eq(s.season, 'noel');
-    ok(s.by && !/Octave/.test(s.by), s.id + ' : auteur du domaine public');
-    const ms = M.parse(s.rh).notes.map((n) => n.m);
-    ok(Math.min(...ms) >= 55 && Math.max(...ms) <= 76, s.id + ' : tessiture ' + Math.min(...ms) + '–' + Math.max(...ms));
-  });
-  ok(!allSongs().some((s) => /papa Noël|renne/i.test(s.title)), 'aucun chant protégé');
+test('morceaux de l’appli : music.js, ids uniques, chaque partition se lit', () => {
+  const all = allSongs(lib);
+  eq(all.length, 12);
+  eq(new Set(all.map((s) => s.id)).size, 12);
+  eq(songById('jingle', lib).title, 'Jingle Bells');
+  eq(songById('rien', lib), null);
+  all.forEach((s) => { ok(M.parse(s.rh).notes.length > 0, s.id); if (s.lh) ok(M.parse(s.lh).notes.length > 0, s.id + ' gauche'); });
+  ok(!all.some((s) => /papa Noël|renne/i.test(s.title)), 'aucun chant protégé');
 });
 test('catalogue : conseil de niveau, jamais de verrou', () => {
   eq(advice({ level: 1 }), '');
@@ -45,16 +22,17 @@ test('catalogue : conseil de niveau, jamais de verrou', () => {
   eq(advice({ level: 3 }), 'Conseillé après le chapitre 2');
 });
 test('catalogue : Noël en tête en décembre, à la fin en mars', () => {
-  const dec = listSections(new Date(2026, 11, 7));
+  const ids = M.SONGS.map((s) => s.id);
+  const dec = listSections(new Date(2026, 11, 7), ids, lib);
   eq(dec[0].title, 'Noël');
   ok(dec[0].songs.some((s) => s.id === 'jingle'), 'Jingle Bells est dans Noël');
-  eq(dec.reduce((n, s) => n + s.songs.length, 0), 18);
+  eq(dec.reduce((n, s) => n + s.songs.length, 0), 12);
   const levels = dec[1].songs.map((s) => s.level);
   eq(levels, [...levels].sort((a, b) => a - b));
-  const mar = listSections(new Date(2027, 2, 1));
+  const mar = listSections(new Date(2027, 2, 1), ids, lib);
   eq(mar[mar.length - 1].title, 'Noël');
-  eq(listSections(new Date(2027, 0, 6))[0].title, 'Noël');
-  eq(listSections(new Date(2027, 0, 7)).at(-1).title, 'Noël');
+  eq(listSections(new Date(2027, 0, 6), ids, lib)[0].title, 'Noël');
+  eq(listSections(new Date(2027, 0, 7), ids, lib).at(-1).title, 'Noël');
 });
 test('étapes d’un morceau : les lumières s’éteignent, les notes tombent toujours', () => {
   eq(songStagesFor('adulte').map((s) => s.id), ['attente', 'r85', 'first85', 'lecture']);

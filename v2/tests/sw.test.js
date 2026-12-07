@@ -7,7 +7,8 @@ const EXPECTED = ['./', './index.html', './version.js', './engine.js', './music.
   './play/timeline.js', './play/judge.js', './play/metronome.js', './play/fall.js', './play/score-view.js', './play/view.js', './play/loop.js', './play/recorder.js',
   './ui/keyboard.js', './ui/lights.js', './ui/dom.js', './ui/step-views.js', './ui/kid.js', './ui/characters.js', './ui/tour.js', './ui/boss.js', './ui/progress-chart.js', './ui/pause.js',
   './screens/welcome.js', './screens/home.js', './screens/lesson.js', './screens/play.js',
-  './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', './screens/song-play.js', './screens/songs.js', './screens/loop.js', './screens/song-tools.js', './screens/song-page.js', './screens/free.js', './songs/index.js', './songs/noel.js', './songs/simplify.js'];
+  './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', './screens/song-play.js', './screens/songs.js', './screens/loop.js', './screens/song-tools.js', './screens/song-page.js', './screens/free.js', './songs/index.js', './songs/simplify.js', './songs/parts.js',
+  './songs/library.js', './songs/catalog.js', './screens/catalogue.js', './catalogue/index.json'];
 
 const swText = async () => (await fetch('sw.js', { cache: 'no-store' })).text();
 
@@ -17,6 +18,9 @@ test('hors ligne : sw.js liste tous les fichiers de l’appli', async () => {
   ok(missing.length === 0, 'manquants : ' + missing.join(', '));
 });
 
+test('hors ligne : noel.js n’existe plus, les chants sont dans le catalogue', async () => {
+  ok(!(await swText()).includes('noel.js'), 'retiré de sw.js');
+});
 test('hors ligne : chaque fichier listé existe (sinon l’installation échoue)', async () => {
   const list = (await swText()).match(/const FILES = \[([\s\S]*?)\];/)[1].match(/'[^']+'/g).map((s) => s.slice(1, -1));
   const bad = [];

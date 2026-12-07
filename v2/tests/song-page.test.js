@@ -53,6 +53,17 @@ test('page du morceau : Travailler et la croix', () => {
   document.querySelector('.sheet').remove();
   s.click('close'); eq(s.went, ['#morceaux']); s.end();
 });
+test('page du morceau : retirer de mes morceaux, ou l’ajouter', () => {
+  const s = setup('adulte', (st) => { st.addMine('ST'); st.setSongProgress('ST', { stage: 2 }); });
+  ok(/Retirer de mes morceaux/.test(s.root.querySelector('#remove').textContent));
+  s.click('remove');
+  ok(!s.store.mine().includes('ST'), 'retiré'); eq(s.store.song('ST').stage, 2, 'progression gardée');
+  eq(s.went, ['#morceaux']); s.end();
+  const t = setup();
+  eq(t.root.querySelector('#remove'), null);
+  t.click('add'); ok(t.store.mine().includes('ST'), 'ajouté');
+  ok(t.root.querySelector('#remove'), 'le lien devient « Retirer »'); t.end();
+});
 test('page du morceau : inconnu = retour aux morceaux', () => {
   const store = createStore(fakeStorage()); store.addProfile('Axel', 'adulte');
   const went = [];

@@ -178,3 +178,12 @@ Vérifie que « Moi » affiche 2.11 (ou plus récent).
 
 **En enfant (Léonard)**
 - [ ] **93. Des défis courts.** Chaque partie, lente, se joue comme un petit défi ; Kaze arrive au morceau entier, comme avant.
+
+## 2.12 : le catalogue (sur le téléphone, en ligne puis hors ligne)
+Vérifie que « Moi » affiche 2.12 (ou plus récent).
+
+- [ ] **94. Rien n'est perdu.** L'onglet s'appelle « Mes morceaux ». Il contient tous les morceaux d'avant, chants de Noël compris, avec leurs étoiles et leurs étapes. Les chants de Noël arrivent seuls, en quelques secondes, au premier lancement en ligne.
+- [ ] **95. Le catalogue.** « Catalogue » ouvre la liste. Les filtres Genre, Difficulté et Auteur trient les morceaux. Chaque carte montre la licence.
+- [ ] **96. Retirer puis ajouter.** Sur la page d'un morceau, « Retirer de mes morceaux » le fait disparaître de la liste. Dans le catalogue, « Ajouter » le remet, avec ses étoiles.
+- [ ] **97. Hors ligne.** En mode avion, les chants de Noël s'ouvrent et se jouent. Le catalogue garde la dernière liste vue ou dit « Connecte-toi pour voir tout le catalogue ».
+- [ ] **98. Chacun sa liste.** Un morceau retiré chez Axel reste dans la liste de Léonard. En enfant, le catalogue n'a que le filtre Genre.

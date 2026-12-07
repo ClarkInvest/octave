@@ -1,0 +1,18 @@
+{
+  "id": "wish",
+  "title": "We Wish You a Merry Christmas",
+  "by": "Traditionnel anglais",
+  "author": "Traditionnel",
+  "genre": "Noël",
+  "level": 2,
+  "tempo": 104,
+  "bar": 3,
+  "pickup": 1,
+  "kind": "chanson",
+  "season": "noel",
+  "desc": "La chanson qui souhaite un joyeux Noël, avec ses croches qui dansent.",
+  "rh": "G3 C4 C4:0.5 D4:0.5 C4:0.5 B3:0.5 A3 A3 A3 D4 D4:0.5 E4:0.5 D4:0.5 C4:0.5 B3 G3 G3 E4 E4:0.5 F4:0.5 E4:0.5 D4:0.5 C4 A3 G3:0.5 G3:0.5 A3 D4 B3 C4:2",
+  "source": "Chant traditionnel anglais",
+  "licence": "Domaine public",
+  "arrangement": "Octave (mélodie, à trois temps avec une levée)"
+}

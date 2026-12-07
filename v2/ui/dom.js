@@ -12,6 +12,7 @@ export const ICON = {
   moi: svg('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 3.8-6 7-6s6 2 7 6"/>'),
   play: svg('<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>'),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  back: svg('<path d="M15 5l-7 7 7 7"/>'),
   pause: svg('<path d="M8.5 5v14M15.5 5v14" stroke-width="2.6"/>'),
   tune: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   voiceOn: svg('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'),

@@ -77,3 +77,36 @@
 /* ——— jeu libre : les réglages avant de jouer ——— */
 .free-setup { display: grid; gap: 6px; padding: 18px; width: 100%; max-width: 620px; margin: 0 auto; align-content: start; }
 .free-setup.kid .seg button { min-height: 52px; font-size: 18px; padding: 12px 18px; }
+
+/* 2.12 : Mes morceaux et le catalogue */
+.songs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.songs-head h1 { margin-top: 0; }
+.cat-btn { width: auto; min-height: 44px; padding: 10px 16px; font-size: 16px; flex: none; }
+.s-missing { margin-top: 18px; background: var(--velvet); border-radius: var(--r-md); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.s-missing p { margin: 0; font-size: 15px; }
+.s-missing .btn { width: auto; min-height: 40px; padding: 8px 14px; font-size: 15px; flex: none; }
+.s-empty { color: var(--mute); margin-top: 28px; }
+.s-empty a { color: var(--lilac); }
+.catalogue { padding-bottom: 24px; }
+.cat-head { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.cat-head h1 { font-size: 36px; margin: 0; }
+.cat-head .icon-btn { color: var(--ivory); }
+.cat-filters { display: grid; gap: 8px; margin-top: 16px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.chips button { flex: none; border: 1.5px solid var(--line); background: transparent; color: var(--ivory); border-radius: 999px; padding: 7px 13px; font: 500 14px var(--body); }
+.chips button[aria-pressed="true"] { background: var(--ivory); color: var(--ink); border-color: var(--ivory); }
+.cat-status { font-size: 14px; min-height: 1em; margin: 12px 0 4px; }
+.cat-list { display: flex; flex-direction: column; gap: 10px; }
+.cat-card { background: var(--velvet); border-radius: var(--r-md); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.cat-text { min-width: 0; }
+.cat-text b { font-weight: 500; display: block; }
+.cat-text small { display: block; color: var(--mute); font-size: 14px; margin-top: 2px; }
+.cat-text .cat-meta { color: var(--lilac); font-size: 13px; }
+.cat-text .cat-lic { font-size: 12px; }
+.cat-act { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.cat-act .btn { width: auto; min-height: 40px; padding: 8px 14px; font-size: 15px; }
+.cat-act .in-mine { color: var(--mute); font-size: 14px; text-align: right; }
+.cat-err { color: var(--coral); font-size: 13px; }
+.catalogue.kid .cat-card { padding: 18px; }
+.catalogue.kid .cat-text b { font-size: 19px; }
+.catalogue.kid .chips button { padding: 10px 16px; font-size: 16px; }

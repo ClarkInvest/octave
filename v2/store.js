@@ -2,7 +2,10 @@
    Une sauvegarde illisible (ou venue d'une version plus récente) n'est jamais écrasée en silence :
    son texte brut est copié sous « octave2.corrupt » et l'appli repart à neuf en le signalant. */
 export const KEY = 'octave2';
-export const SCHEMA = 6;
+export const SCHEMA = 7;
+/* « Mes morceaux » de départ (schéma 7) : les 12 de music.js et les 6 chants de Noël du catalogue */
+export const STARTER = ['gamme', 'lune', 'cinq', 'marche', 'riff', 'jacques', 'lune2', 'joie', 'jingle', 'joie2', 'nuit', 'elise',
+  'ilestne', 'anges', 'sapin', 'wish', 'doucenuit', 'doucenuit2'];
 
 const defaultInput = () => ({ source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true });
 const fresh = () => ({ schema: SCHEMA, current: null, profiles: {}, input: defaultInput() });
@@ -58,6 +61,18 @@ function to6(data) {
   return data;
 }
 
+/* schéma 6 → 7 : la liste « Mes morceaux » de chaque profil ; les morceaux de départ, puis ceux déjà commencés
+   (sans le « ~fN » des versions simplifiées) ; les progressions ne bougent pas */
+function to7(data) {
+  Object.values(data.profiles || {}).forEach((p) => {
+    const mine = [...STARTER];
+    Object.keys(p.songs || {}).map((id) => id.split('~')[0]).forEach((id) => { if (!mine.includes(id)) mine.push(id); });
+    p.mine = mine;
+  });
+  data.schema = 7;
+  return data;
+}
+
 /** Passe une sauvegarde d'un schéma au suivant, jusqu'au schéma actuel. */
 export function migrate(data) {
   if (!data || typeof data !== 'object' || typeof data.schema !== 'number') throw new Error('schema-inconnu');
@@ -67,6 +82,7 @@ export function migrate(data) {
   if (data.schema < 4) data = to4(data);
   if (data.schema < 5) data = to5(data);
   if (data.schema < 6) data = to6(data);
+  if (data.schema < 7) data = to7(data);
   return data;
 }
 
@@ -93,7 +109,8 @@ export function createStore(storage = localStorage) {
       notice = 'corrupt';
     }
   }
-  const blank = (p) => ({ id: p.id, name: p.name, kind: p.kind, createdAt: p.createdAt, voice: p.voice, coins: 0, weak: [], lessons: {}, songs: {} });
+  const blank = (p) => ({ id: p.id, name: p.name, kind: p.kind, createdAt: p.createdAt, voice: p.voice, coins: 0, weak: [], lessons: {}, songs: {},
+    mine: Array.isArray(p.mine) ? p.mine : [...STARTER] });
 
   const store = {
     data,
@@ -166,6 +183,11 @@ export function createStore(storage = localStorage) {
       p.weak = [{ lesson, bar, misses, at: Date.now() }, ...p.weak.filter((w) => !(w.lesson === lesson && w.bar === bar))].slice(0, WEAK_MAX);
       store.save();
     },
+    /** « Mes morceaux » du profil, dans l'ordre d'ajout (une copie) */
+    mine() { return (store.current()?.mine || []).slice(); },
+    addMine(id) { const p = store.current(); if (!p) return; p.mine = p.mine || []; if (!p.mine.includes(id)) { p.mine.push(id); store.save(); } },
+    /** retire de la liste ; la progression du morceau est gardée */
+    removeMine(id) { const p = store.current(); if (!p) return; p.mine = (p.mine || []).filter((x) => x !== id); store.save(); },
     freePrefs() { return { ...FREE, ...(store.current()?.free || {}) }; },
     setFreePrefs(patch) { const p = store.current(); if (p) { p.free = { ...store.freePrefs(), ...patch }; store.save(); } },
     addCoins(n) { const p = store.current(); if (p) { p.coins = (p.coins || 0) + n; store.save(); } },
