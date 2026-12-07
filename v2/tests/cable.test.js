@@ -95,6 +95,12 @@ test('câble : chaque recherche a sa réponse', async () => {
   root.querySelector('#retry').click(); await tick();
   ok(/Câble trouvé/.test(root.querySelector('.search-msg').textContent), 'trouvé');
 });
+test('câble : fenêtre d’autorisation fermée trop vite → le dire, sans prétendre que Chrome autorise', async () => {
+  const { root, text } = await show({ status: 'nodevice', search: { result: 'nodevice', perm: 'prompt', at: 1 } }, 'prompt');
+  ok(/fermée avant ta réponse/.test(root.querySelector('.search-msg').textContent), 'message');
+  ok(!/Chrome autorise Octave/.test(text()), 'pas « Chrome autorise »');
+  ok(root.querySelector('.check.wait, .check.ko'), 'autorisation pas encore verte');
+});
 test('câble : un vieux message d’échec disparaît quand le câble arrive', async () => {
   const { input, root } = await show({ status: 'nodevice', search: { result: 'denied', at: 1 } }, 'granted');
   ok(root.querySelector('.search-msg'), 'message de la recherche');

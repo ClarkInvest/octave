@@ -13,8 +13,11 @@ const SEARCH = {
   denied: 'Chrome a refusé l’accès au MIDI : suis les étapes de « Autorisation de Chrome » ci-dessus.',
   timeout: 'Chrome n’a pas répondu. Il attend sans doute ton autorisation, mais l’appli installée ne montre pas toujours sa demande. ' +
     'Ouvre ' + SITE + ' dans Chrome (pas l’appli installée), touche « Rechercher le câble » et réponds Autoriser. L’appli installée verra ensuite le câble aussi.',
-  unsupported: 'Ce navigateur ne gère pas le MIDI. Ouvre Octave dans Chrome.'
+  unsupported: 'Ce navigateur ne gère pas le MIDI. Ouvre Octave dans Chrome.',
+  /* Chrome a répondu sans autorisation : la fenêtre s'est fermée avant qu'on réponde */
+  closed: 'La fenêtre d’autorisation de Chrome s’est fermée avant ta réponse. Touche encore « Rechercher le câble » et réponds Autoriser dans la fenêtre qui s’ouvre.'
 };
+const searchKey = (s) => (s.result === 'nodevice' && s.perm === 'prompt' ? 'closed' : s.result);
 const PERM = { granted: 'accordée', prompt: 'pas encore demandée', denied: 'refusée', inconnu: 'inconnue' };
 const STATUS = { ready: 'câble vu', nodevice: 'aucun appareil', off: 'pas encore cherché', denied: 'refusé', unsupported: 'MIDI absent' };
 const hour = (t) => new Date(t).toLocaleTimeString('fr-FR');
@@ -33,7 +36,7 @@ export function render(root, ctx) {
 
   function access(d) {
     if (!d.supported || d.status === 'unsupported') return ['ko', p('Ce navigateur ne gère pas le MIDI. Ouvre Octave dans Chrome.')];
-    if (d.status === 'ready' || d.status === 'nodevice') return ['ok', p('Chrome autorise Octave à utiliser le câble.')];
+    if (d.status === 'ready' || (d.status === 'nodevice' && perm !== 'prompt')) return ['ok', p('Chrome autorise Octave à utiliser le câble.')];
     if (d.status === 'denied' || perm === 'denied') return ['ko',
       p('Chrome bloque le câble pour Octave. Pour le débloquer :') +
       '<ol class="how"><li>ouvre Chrome, puis le menu ⋮ ;</li><li>Paramètres › Paramètres des sites › Appareils MIDI ;</li>' +
@@ -89,7 +92,8 @@ export function render(root, ctx) {
     const rows = [['Autorisation de Chrome', access(d)], ['Le câble', cable(d)], ['Les notes du Casio', notes(d)], ['Les lumières', lights(d)]];
     /* un échec ancien ne contredit pas un câble vu depuis (branché après coup, ou une note reçue) */
     const stale = d.status === 'ready' && d.search.result !== 'ready';
-    const msg = !busy && !stale && d.search.at && SEARCH[d.search.result] ?'<p class="search-msg" role="status">' + esc(SEARCH[d.search.result]) + '</p>' : '';
+    const say = SEARCH[searchKey(d.search)];
+    const msg = !busy && !stale && d.search.at && say ? '<p class="search-msg" role="status">' + esc(say) + '</p>' : '';
     h(root, '<div class="cable"><h1 class="display">Câble MIDI</h1><p class="muted">On vérifie tout, dans l’ordre.</p>' +
       '<ol class="checks">' + rows.map(([t, [s, b]]) => step(s, t, b)).join('') + '</ol>' +
       '<button class="btn" id="retry"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Recherche…' : 'Rechercher le câble') + '</button>' + msg +

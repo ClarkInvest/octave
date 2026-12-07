@@ -51,24 +51,32 @@ export function initInput({ engine = window.Engine, store, onChange = () => {}, 
   /* « Rechercher le câble » : une demande à Chrome qui ne peut pas rester bloquée.
      Si Chrome ne répond pas (demande d'autorisation invisible dans l'appli installée), on oublie la demande en cours :
      la recherche suivante en refait une vraie. */
+  async function permission() {
+    try { return (await permissions.query({ name: 'midi' })).state || 'inconnu'; } catch (e) { return 'inconnu'; }
+  }
   async function retry({ timeout = 8000 } = {}) {
+    /* pas encore autorisé : un ancien accès (fenêtre d'autorisation fermée trop tôt) ne montre aucun appareil ;
+       on l'oublie pour que Chrome repose la question */
+    if (E.midi.status !== 'ready' && !E.midi.pending && (await permission()) !== 'granted') E.midi.access = null;
     let timer = null;
     const late = new Promise((r) => { timer = setTimeout(() => r('timeout'), timeout); });
     const st = await Promise.race([start(), late]);
     clearTimeout(timer);
     if (st === 'timeout') E.midi.pending = null;
-    search = { result: st, at: Date.now() };
+    search = { result: st, perm: await permission(), at: Date.now() };
     notify();
     return st;
   }
   if (E.midi.supported) {
     if (askNow) start();
     else {
-      const onTouch = () => { document.removeEventListener('pointerdown', onTouch, true); if (E.midi.status === 'off') start(); };
+      /* au clic (doigt levé), jamais au toucher : sinon la fenêtre d'autorisation de Chrome s'ouvre sous le doigt
+         et se ferme dès qu'on le lève, sans laisser le temps de répondre */
+      const onTap = () => { document.removeEventListener('click', onTap, true); if (E.midi.status === 'off') start(); };
       const q = permissions?.query?.({ name: 'midi' });
-      if (q) q.then((p) => (p.state === 'granted' ? start() : document.addEventListener('pointerdown', onTouch, true)))
-        .catch(() => document.addEventListener('pointerdown', onTouch, true));
-      else document.addEventListener('pointerdown', onTouch, true);
+      if (q) q.then((p) => (p.state === 'granted' ? start() : document.addEventListener('click', onTap, true)))
+        .catch(() => document.addEventListener('click', onTap, true));
+      else document.addEventListener('click', onTap, true);
     }
   }
 
@@ -78,9 +86,7 @@ export function initInput({ engine = window.Engine, store, onChange = () => {}, 
     deniedHelp: () => (denied ? LABELS.denied : null),
     /* « Rechercher le câble » : redemande l'accès (après un refus ou sans réponse) ou relit les branchements */
     retry,
-    async permission() {
-      try { return (await permissions.query({ name: 'midi' })).state || 'inconnu'; } catch (e) { return 'inconnu'; }
-    },
+    permission,
     diag: () => ({
       supported: !!E.midi.supported, status: E.midi.status,
       inputs: E.midi.inputs.map((i) => i.name), outputs: E.midi.outputs.map((o) => ({ id: o.id, name: o.name })),

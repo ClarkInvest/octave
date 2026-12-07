@@ -89,3 +89,4 @@ Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a6 (ou plus récent). Capt
 - [ ] **47. Canal 1.** Les deux canaux affichent 1 après la mise à jour (sauf si tu en avais choisi d'autres). « Allumer le Do du milieu » l'allume sur le Casio.
 - [ ] **48. Trouver le canal.** « Rien ne s'allume ? Trouver le canal » fait clignoter Do, Mi, Sol canal par canal (1, puis 4, puis les autres). « Ça s'allume ! » garde ce canal pour les deux mains.
 - [ ] **49. Une leçon.** Leçon 1 : les touches du Casio s'allument, et les notes jouées sur le Casio sont bien comptées.
+- [ ] **50. La fenêtre d'autorisation reste ouverte (2.0.0-a6.1).** Touche « Rechercher le câble » : la fenêtre de Chrome reste affichée jusqu'à ta réponse. Réponds Autoriser. Le Relevé indique alors « Autorisation : accordée ».

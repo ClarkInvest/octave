@@ -5,8 +5,9 @@ function fakeEngine(initStatus = 'nodevice', outputs = [{ id: 'o1', name: 'C2MID
   const listeners = new Set();
   const midi = {
     supported: true, status: 'off', hooks: new Set(), inputs: [], outputs, outId: null, channel: 1, lchannel: 0,
-    next: null, sent: [], offs: 0, pending: null,
+    next: null, sent: [], offs: 0, pending: null, access: null, inits: 0, accessAtInit: undefined,
     async init() {
+      midi.inits++; midi.accessAtInit = midi.access;
       /* Chrome qui ne répond jamais (demande d'autorisation invisible) */
       if (midi.next === 'hang') { midi.pending = new Promise(() => {}); return midi.pending; }
       midi.status = midi.next || initStatus; if (midi.status === 'ready') midi.inputs = [{ id: 'i1', name: 'C2MIDI Pro' }]; return midi.status; },
@@ -141,6 +142,34 @@ test('entrée : chaque recherche dit ce qui s’est passé', async () => {
   eq(await inp.retry(), 'nodevice'); eq(inp.diag().search.result, 'nodevice');
   E.midi.next = 'denied';
   eq(await inp.retry(), 'denied'); eq(inp.diag().search.result, 'denied');
+});
+test('entrée : la demande à Chrome part au clic, jamais au toucher', async () => {
+  /* au toucher, la fenêtre d'autorisation s'ouvre sous le doigt et se ferme quand on le lève */
+  const E = fakeEngine('nodevice');
+  initInput({ engine: E, store: fakeStore(), askNow: false, permissions: { query: async () => ({ state: 'prompt' }) } });
+  await tick(); await tick();
+  document.dispatchEvent(new Event('pointerdown'));
+  eq(E.midi.inits, 0, 'rien au toucher');
+  document.dispatchEvent(new MouseEvent('click'));
+  eq(E.midi.inits, 1, 'demande au clic');
+  document.dispatchEvent(new MouseEvent('click'));
+  eq(E.midi.inits, 1, 'une seule fois');
+});
+test('entrée : pas encore autorisé → la recherche refait une vraie demande', async () => {
+  const E = fakeEngine('nodevice');
+  const inp = initInput({ engine: E, store: fakeStore(), askNow: false, permissions: { query: async () => ({ state: 'prompt' }) } });
+  E.midi.access = { vide: true }; E.midi.status = 'nodevice';
+  await inp.retry({ timeout: 50 });
+  eq(E.midi.accessAtInit, null, 'l’ancien accès sans autorisation est oublié');
+  eq(inp.diag().search.perm, 'prompt');
+});
+test('entrée : déjà autorisé → la recherche relit seulement les branchements', async () => {
+  const E = fakeEngine('nodevice');
+  const inp = initInput({ engine: E, store: fakeStore(), askNow: false, permissions: { query: async () => ({ state: 'granted' }) } });
+  await tick();
+  const acc = { ok: true }; E.midi.access = acc;
+  await inp.retry({ timeout: 50 });
+  eq(E.midi.accessAtInit, acc); eq(inp.diag().search.perm, 'granted');
 });
 test('entrée : canal 1 par défaut, comme l’ancienne appli', async () => {
   const E = fakeEngine(); initInput({ engine: E, store: fakeStore({ channel: undefined, leftChannel: undefined }), askNow: true });
