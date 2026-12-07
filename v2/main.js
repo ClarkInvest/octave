@@ -17,13 +17,19 @@ import * as free from './screens/free.js';
 import * as songs from './screens/songs.js';
 import * as loop from './screens/loop.js';
 import * as catalogue from './screens/catalogue.js';
+import * as parcours from './screens/parcours.js';
 import { ecoute, progres } from './screens/song-tools.js';
+import { createJournal, watch } from './signal/journal.js';
+import { createReports } from './signal/reports.js';
+import { setupReport, reportProblem } from './ui/report.js';
 import { library } from './songs/library.js';
 import { syncMissing } from './songs/catalog.js';
 
-export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, boucle: loop, ecoute, progres };
+export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, boucle: loop, ecoute, progres, parcours };
 /* l'onglet allumé pour les écrans qui ne sont pas des onglets */
-const TAB_OF = { cable: 'moi', catalogue: 'morceaux' };
+const TAB_OF = { cable: 'moi', catalogue: 'morceaux', parcours: 'accueil' };
+/* le petit bouton « Signaler un problème », sur les écrans à onglets seulement (jamais pendant un essai) */
+const BUG = '<button class="bug" data-nocapture aria-label="Signaler un problème">' + ICON.bug + '</button>';
 export const TABS = [
   { name: 'accueil', label: 'Cours', icon: 'cours' },
   { name: 'morceaux', label: 'Morceaux', icon: 'morceaux' },
@@ -52,6 +58,9 @@ function tabbar(active) {
 
 export function start() {
   window.OCTAVE_SOUNDS = '../sounds/';
+  const journal = createJournal();
+  watch(journal);
+  journal.add('ouverture', (location.hash || '#accueil') + ' · ' + self.OCTAVE_VERSION);
   const app = document.getElementById('app');
   const store = createStore();
   const voice = createVoice();
@@ -61,8 +70,11 @@ export function start() {
     kid: () => store.current()?.kind === 'enfant',
     say: (t) => voice.say(t, { kid: ctx.kid() }),
     go: (hash) => { if (location.hash === hash) route(); else location.hash = hash; },
-    refresh: () => route()
+    refresh: () => route(),
+    journal, reports: createReports(),
+    report: () => reportProblem().then((r) => { if (r === 'saved' && current === 'moi') route(); })
   };
+  setupReport(ctx);
   ctx.input = initInput({ store, onChange: () => { if (current === 'accueil' || current === 'moi') route(); } });
   if (store.data.input.mic) ctx.input.setMic(true).catch(() => {});
 
@@ -77,7 +89,8 @@ export function start() {
     voice.setEnabled(p ? p.voice !== false : true);
     const full = FULLSCREEN.includes(target);
     app.className = 'app' + (target === 'lecon' || target === 'jeu' || target === 'apprendre' || target === 'jouer' || target === 'boucle' ? ' lesson' : '');
-    app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + tabbar(TAB_OF[target] || target);
+    app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + BUG + tabbar(TAB_OF[target] || target);
+    app.querySelector('.bug')?.addEventListener('click', ctx.report);
     const root = full ? app : app.querySelector('#page');
     cleanup = ROUTES[target].render(root, ctx, arg || target) || null;
     window.scrollTo(0, 0);

@@ -3,6 +3,7 @@ import { h, esc, ICON, greeting } from '../ui/dom.js';
 import { LESSONS, CHAPTERS, nextLesson, chapterOf, chapterLessons } from '../lessons/index.js';
 import { boule, kaze } from '../ui/characters.js';
 import { tourMap } from '../ui/tour.js';
+import { tourClicks } from './parcours.js';
 
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const NAME = ['Do', '', 'Ré', '', 'Mi', 'Fa', '', 'Sol', '', 'La', '', 'Si'];
@@ -66,13 +67,14 @@ export function render(root, ctx) {
     (ctx.store.notice === 'corrupt' ? '<div class="banner" role="status"><span>Ta sauvegarde était abîmée, une copie a été gardée.</span><button aria-label="Fermer" id="nb">×</button></div>' : '') +
     '<section class="chapter' + (kid ? ' kid' : '') + '"><h2>' + esc(chapterName(ch, kid)) + '</h2>' +
       '<p class="muted">' + (doneCount ? doneCount + ' leçon' + (doneCount > 1 ? 's' : '') + ' réussie' + (doneCount > 1 ? 's' : '') + ' sur ' + ch.size : 'Leçon 1 sur ' + ch.size) + '</p>' +
-      steps + scene + '</section>' +
+      steps + scene + '<a class="to-path" href="#parcours">Tout le parcours</a></section>' +
     (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch, mine)) +
     (after ? '<p class="next muted">' + esc(after) + '</p>' : '') +
     '<div class="status ' + ctx.input.source() + '"><i></i>' + esc(ctx.input.label()) +
       (ctx.input.source() === 'midi' ? '' : '<a href="#cable">Le câble ne marche pas ?</a>') + '</div>');
 
   root.querySelector('#nb')?.addEventListener('click', () => { ctx.store.clearNotice(); ctx.refresh(); });
+  if (kid) tourClicks(root, ctx);
   /* première visite d'un enfant : la voix lit la mission du jour */
   if (kid && todo && !sessionStorage.getItem('octave2.greeted')) {
     sessionStorage.setItem('octave2.greeted', '1');

@@ -195,3 +195,15 @@ Vérifie que « Moi » affiche 2.13 (ou plus récent).
 - [ ] **100. Les mélodies connues.** Avec « Écouter d’abord », la Gymnopédie, le Canon, le Prélude, le Menuet, l'Antre du roi de la montagne, Greensleeves, Amazing Grace et Korobeïniki sonnent comme on les connaît. Note ici toute fausse note entendue.
 - [ ] **101. Les deux mains.** Dans Canon, Gymnopédie et Prélude, la main gauche s'allume sur le Casio, et le clavier de l'écran s'étend vers les graves.
 - [ ] **102. Les Créations.** Néon, Brume, Pulsar, Claque des doigts, Basse funky et Boulevard de nuit : demande à Léonard et note ce qu'il en pense.
+
+## 2.14 : signaler un problème, le parcours
+Vérifie que « Moi » affiche 2.14 (ou plus récent).
+
+- [ ] **103. Le petit bouton.** Sur Cours, Morceaux et Moi, un petit bouton rond est en bas à droite, au-dessus des onglets. Il n'y en a pas pendant une leçon ou un morceau.
+- [ ] **104. La capture.** Touche-le : la feuille « Signaler un problème » montre une capture de l'écran (la police peut être différente). Décris le problème et enregistre.
+- [ ] **105. Capture d'Android.** « Remplacer par une capture d'écran » ouvre la galerie ; la capture choisie remplace la miniature.
+- [ ] **106. Envoyer.** « Envoyer maintenant » (ou « Envoyer » dans Moi) ouvre le partage d'Android avec deux fichiers, un .json et un .jpg. Envoie-les sur le PC et mets-les dans le dossier debug d'Octave.
+- [ ] **107. Pendant un morceau.** Pause, puis « Signaler un problème » : la capture montre le morceau, sans la feuille. En fermant, le morceau est toujours en pause.
+- [ ] **108. Le parcours.** « Tout le parcours », sous le chapitre de l'accueil, montre les deux chapitres, les étoiles, la leçon à faire et les leçons à venir grisées.
+- [ ] **109. Refaire.** « Refaire » sur une leçon réussie la reprend au début, et ses étoiles restent. Le bouton ▶ joue son morceau.
+- [ ] **110. Léonard.** Dans sa tournée, toucher une date jouée la refait ; toucher la date du jour la commence ; les dates à venir ne font rien.

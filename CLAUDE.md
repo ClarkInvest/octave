@@ -14,6 +14,7 @@ Octave est une appli web progressive (PWA) d'apprentissage du piano, pour un usa
 - **Goûts musicaux.** Léonard est fan de Michael Jackson ; Axel aime la musique électronique (techno, EDM, downtempo).
 
 ## Règles de travail demandées par Axel
+0. **Signalements d'abord (depuis 2.14).** Au début de chaque développement, lire les signalements du dossier `debug/` (chaque `.json`, puis son `.jpg`). Corriger ou noter chacun, puis déplacer les fichiers traités dans `debug/lus/`. Ce dossier n'est jamais publié (`.gitignore`).
 1. **Avant de coder** : vérifier les skills disponibles, présenter le plan et **attendre sa validation**.
 2. **Démarche superpowers** :
    - brainstorming ;
@@ -205,6 +206,36 @@ Le détail est dans `docs/superpowers/specs/`.
   - **Arrangements.** Ils ont été écrits par Claude à partir des œuvres, pas téléchargés : télécharger un fichier sur un site extérieur demande l'accord d'Axel, fichier par fichier.
   - **Règles testées sur tout le catalogue** : mesures pleines, mains qui finissent ensemble, main droite entre 48 et 81, main gauche entre 36 et 62, au moins une version simplifiée, licence (« Création Octave » + « Écrit pour Octave », sinon « Domaine public »).
   - **Convertisseur** `songs/midi.js` : `parseMidi` (formats 0 et 1, running status) et `toOctave` (grille, mains par piste ou coupure à 60, accords, silences, `top`, `transpose`). Page outil `v2/qa/convert.html` (hors appli, hors service worker), qui sort le JSON d'un fichier du catalogue. L'import MIDI dans l'appli le réutilisera.
+
+- **Demande d'Axel du 7 décembre 2026, soir (plan validé, « Oui, dossier debug/ »).**
+  - Ordre des livraisons :
+    1. 2.13.1 : les noms restent ;
+    2. 2.14 : signalement et parcours ;
+    3. maquette du design « futuriste » à valider ;
+    4. 2.15 : le nouveau design, plus les tris avec libellé (par genre, par difficulté, par auteur, de A à Z, par progression) et les vues compacte et cartes, dans Mes morceaux et le catalogue ;
+    5. 2.16 : le mode Partition sur la page du morceau (partition seule, sans chute), avec un métronome réglable (BPM, mesures de décompte, accent sur le 1er temps, volume) ;
+    6. ensuite : la version Complète, l'import MIDI, le chapitre 3.
+  - **2.13.1.** Les noms des notes restent à toutes les étapes. L'étape 4 s'appelle « en rythme, sans lumières ».
+- **Signaler un problème et parcours (2.14).** Spec `docs/superpowers/specs/2026-12-07-octave2-signalement-parcours-design.md`.
+  - **Journal** (`signal/journal.js`) : les 30 dernières actions (écrans, clics) et les 10 dernières erreurs (`error`, `unhandledrejection`, `console.error`). `main.js` le lance au démarrage.
+  - **Capture** (`signal/snapshot.js`) : le DOM est cloné dans un SVG `foreignObject`, puis dessiné sur un canvas en JPEG.
+    - Les canvas deviennent des images.
+    - `[data-nocapture]` et `[hidden]` sont retirés.
+    - Les polices Google ne suivent pas.
+    - En cas d'échec : `null`, et on joint une capture d'Android, réduite à 720 px (`shrinkImage`).
+  - **Signalements** (`signal/reports.js`) :
+    - `buildReport` : texte, écran, version, type de profil (jamais le prénom), appareil, état MIDI, journal, progression ;
+    - rangement à part, clé `octave2.debug`, 6 au plus (si la place manque, les images des plus anciens partent d'abord) ;
+    - `share(id)` : Web Share de deux fichiers, `signalement-AAAA-MM-JJ-HHhMM-SS.json` et `.jpg`, sinon téléchargement.
+  - **Où le signaler** (`ui/report.js`, `setupReport(ctx)`, `reportProblem()`) :
+    - le bouton rond `.bug` des écrans à onglets ;
+    - « Moi », section Signalements (Envoyer, Supprimer) ;
+    - la feuille Pause, lien « Signaler un problème » : la feuille se cache pendant la capture, l'essai reste en pause.
+  - **Parcours** (`screens/parcours.js`, route `#parcours`, onglet Cours) :
+    - tous les chapitres : terminé (étoiles), en cours, à venir (grisé) ;
+    - chaque leçon avec ses étoiles. « Refaire » remet `part` à 0 (les étoiles et l'étape restent, `redo`) ; ▶ ouvre `#jeu-ID` ; les leçons à venir n'ont pas de bouton ;
+    - enfant : « Ta tournée », une carte par chapitre dont les arrêts se touchent (`tourClicks`, aussi sur l'accueil).
+  - L'accueil a un lien « Tout le parcours ».
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

@@ -3,6 +3,7 @@
    Un réglage qui change l'essai remplace « Reprendre » par « Recommencer avec ces réglages ».
    Enfant : peu de choix (reprendre, recommencer, plus lent ou plus vite, lumières du Casio, quitter). */
 import { esc } from './dom.js';
+import { reportProblem } from './report.js';
 
 const MIN = 0.5, MAX = 1.2, STEP = 0.05;
 const pct = (x) => Math.round(x * 100) + ' %';
@@ -53,7 +54,8 @@ export function openPause(o) {
       : '<button class="btn" id="p-close">Fermer</button>';
     el.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="p-t"' + (o.kid ? ' class="kid"' : '') + '>' +
       '<h3 class="display" id="p-t">' + (o.playing ? 'Pause' : 'Réglages') + '</h3>' + top + trialPart() + prefsPart() +
-      '<button class="link" id="p-quit">' + esc(o.quitLabel || 'Quitter') + '</button></div>';
+      '<button class="link" id="p-quit">' + esc(o.quitLabel || 'Quitter') + '</button>' +
+      '<button class="link small" id="p-report">Signaler un problème</button></div>';
   }
 
   const close = () => el.remove();
@@ -72,6 +74,12 @@ export function openPause(o) {
     if (b.id === 'p-restart') return end(() => o.onRestart(t));
     if (b.id === 'p-close') return end(() => o.onClose(t));
     if (b.id === 'p-quit') return end(o.onQuit);
+    /* la feuille se cache pendant la capture et le signalement ; l'essai reste en pause */
+    if (b.id === 'p-report') {
+      el.hidden = true;
+      Promise.resolve((o.report || reportProblem)()).catch(() => {}).finally(() => { el.hidden = false; });
+      return;
+    }
     if (b.id === 'p-slower') return speed(-STEP);
     if (b.id === 'p-faster') return speed(STEP);
     if (b.dataset.lights) { t.lights = b.dataset.lights; changed = true; return draw(); }

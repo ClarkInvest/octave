@@ -14,6 +14,7 @@ export const ICON = {
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
   pause: svg('<path d="M8.5 5v14M15.5 5v14" stroke-width="2.6"/>'),
+  bug: svg('<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 11v8M9 4l1.5 3M15 4l-1.5 3M4 10l4 1.5M20 10l-4 1.5M4 17l4-1.5M20 17l-4-1.5"/>'),
   tune: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   voiceOn: svg('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'),
   voiceOff: svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>'),

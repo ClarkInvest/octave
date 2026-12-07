@@ -2,3 +2,7 @@ qa/out/
 __pycache__/
 
 .superpowers/
+
+# signalements envoyés depuis le téléphone (captures avec des prénoms) : jamais publiés
+debug/*
+!debug/README.md
