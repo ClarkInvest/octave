@@ -64,3 +64,18 @@ Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a4 (ou plus récent). Capt
 - [ ] **35. Lumières, main droite.** « Allumer le Do du milieu : Main droite » allume le Do du milieu pendant une seconde et demie, avec le canal 4. Sinon, essaie d'autres canaux et note celui qui marche.
 - [ ] **36. Lumières, main gauche.** Même chose avec « Main gauche » et le canal 3.
 - [ ] **37. Réglage gardé.** Change un canal, ferme l'appli, rouvre-la : le canal choisi est toujours là, et la leçon 1 allume bien le Casio.
+
+# Morceaux (2.0.0-a5)
+
+Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a5 (ou plus récent). Captures de référence : `v2/qa/captures/morceaux/`.
+
+**En adulte (Axel)**
+- [ ] **38. La liste.** L'onglet Morceaux montre « Noël » en premier (jusqu'au 6 janvier), puis « Tous les morceaux ». Les étoiles et « Étape N sur 4 » apparaissent sur les morceaux commencés.
+- [ ] **39. Les chants.** Joue chaque chant de Noël en écoute (« Écouter ») : la mélodie est-elle celle que tu connais ? Note celles qui sonnent faux.
+- [ ] **40. Une lumière par mesure.** Étape 3 d'un morceau : sur le Casio, seule la première note de chaque mesure s'allume, et rien entre les deux.
+- [ ] **41. Partition seule.** Étape 4 : aucune lumière sur le Casio ni à l'écran, pas de notes qui tombent, pas de noms. La portée avance d'une mesure à la fois et la mesure suivante se lit toujours à l'avance. Sur « Mon beau sapin », la levée (la première note) est visible avant de jouer.
+- [ ] **42. Douce nuit à deux mains.** Le clavier du téléphone s'élargit vers le grave pour la basse (jusqu'au Sol grave), et les deux mains s'allument sur le Casio aux étapes 1 et 2.
+- [ ] **43. Rien perdu.** Les étoiles de tes leçons sont toujours là après la mise à jour.
+
+**En enfant (Léonard)**
+- [ ] **44. Deux étapes, puis le boss.** Lent en attente, puis Kaze te défie : le morceau en rythme deux fois. À la fin, « Défi bonus : lumières éteintes » (une seule lumière par mesure) rapporte 5 pièces sans changer les étoiles.

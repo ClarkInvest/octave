@@ -27,21 +27,43 @@ export function afterTry({ stage, index, count, kind, passes = 0, need = 2 }, ac
 const pct = (x) => Math.round(x * 100) + ' %';
 const starRow = (n) => [1, 2, 3].map((k) => ICON.star.replace('<svg', '<svg class="' + (k <= n ? 'on' : '') + '"')).join('');
 
+/** Le défi bonus est demandé par l'écran de résultat ; on le lit une seule fois. */
+export function takeBonus() {
+  const b = sessionStorage.getItem('octave2.bonus') === '1';
+  sessionStorage.removeItem('octave2.bonus');
+  return b;
+}
+
+/* Écran de jeu d'une leçon (#jeu-ID) : son morceau, avec les étapes de la leçon. */
 export function render(root, ctx, id) {
   const L = (ctx.lessonById || lookup)(id);
   if (!L || !L.song) { ctx.go('#accueil'); return null; }
+  const kind = ctx.kid() ? 'enfant' : 'adulte', store = ctx.store, bonus = takeBonus();
+  return renderPiece(root, ctx, {
+    id, song: L.song, bonus, stages: bonus ? [STAGES.r100] : stagesFor(L, kind), need: L.enfant?.passes || 2,
+    progress: () => store.lesson(id), setProgress: (p) => store.setProgress(id, p), weakKey: id,
+    onTry() {}, exit: '#accueil', backTo: 'à l’accueil',
+    finish(stars, accuracy) {
+      store.recordLesson(id, { stars, best: accuracy });
+      store.setProgress(id, { part: 0 });
+      sessionStorage.setItem('octave2.last', JSON.stringify({ id, stars, accuracy }));
+    }
+  });
+}
+
+/** Un morceau à jouer, étape par étape (leçon ou onglet Morceaux).
+ *  piece = { id, song, stages, bonus, need, progress(), setProgress(p), weakKey, onTry(acc, index), finish(stars, acc), exit, backTo } */
+export function renderPiece(root, ctx, piece) {
+  const { id, song, stages, bonus } = piece;
   const kid = ctx.kid(), kind = kid ? 'enfant' : 'adulte', store = ctx.store;
-  const bonus = sessionStorage.getItem('octave2.bonus') === '1';
-  sessionStorage.removeItem('octave2.bonus');
-  const stages = bonus ? [STAGES.r100] : stagesFor(L, kind);
-  const tl = buildTimeline(L.song);
+  const tl = buildTimeline(song);
   const mount = ctx.playView || mountPlayView;
-  const S = { idx: bonus ? 0 : Math.min(store.lesson(id).stage, stages.length - 1), factor: 1, view: null, prev: null,
+  const S = { idx: bonus ? 0 : Math.min(piece.progress().stage, stages.length - 1), factor: 1, view: null, prev: null,
     fails: 0, drill: null, streak: 0, touched: false, timers: new Set() };
   const later = (fn, ms) => { const t = setTimeout(() => { S.timers.delete(t); fn(); }, ms); S.timers.add(t); };
 
   h(root, '<header class="lbar play-head"><button class="icon-btn" id="close" aria-label="Quitter">' + ICON.close + '</button>' +
-    '<div class="ph-text"><b class="display">' + esc(L.song.title) + '</b><span id="sub"></span></div><div class="ph-dots" id="dots"></div></header>' +
+    '<div class="ph-text"><b class="display">' + esc(song.title) + '</b><span id="sub"></span></div><div class="ph-dots" id="dots"></div></header>' +
     '<section class="play-host" id="host"></section><footer class="play-foot" id="foot"></footer>');
   const host = root.querySelector('#host'), foot = root.querySelector('#foot');
   const stage = () => stages[S.idx];
@@ -51,7 +73,7 @@ export function render(root, ctx, id) {
     const st = stage();
     root.querySelector('#sub').textContent = S.drill
       ? 'Mesure ' + S.drill.bar + ' · ' + S.drill.streak + ' réussite' + (S.drill.streak > 1 ? 's' : '') + ' sur ' + S.drill.step.goal
-      : bonus ? 'Défi bonus · en rythme, 100 %' : 'Étape ' + (S.idx + 1) + ' sur ' + stages.length + ' · ' + st.label;
+      : bonus ? 'Défi bonus · ' + st.label : 'Étape ' + (S.idx + 1) + ' sur ' + stages.length + ' · ' + st.label;
     root.querySelector('#dots').innerHTML = stages.map((_, i) => '<i class="' + (i < S.idx ? 'done' : i === S.idx ? 'now' : '') + '"></i>').join('');
   }
 
@@ -61,6 +83,7 @@ export function render(root, ctx, id) {
     const seg = d ? slice(tl, d.step.from, d.step.to) : tl;
     S.view = mount(host, {
       tl: seg, mode: st.mode, tempo: tl.tempo, factor: d ? d.step.factor : S.factor, names: st.names, fingers: st.fingers, kid,
+      lightsMode: st.lights || 'all', fall: st.fall !== false,
       src: () => ctx.input?.source?.() || 'ecran', lightsOn: () => store.data.input.lights !== false,
       onDone: (res) => (S.drill ? afterDrill(res) : card(res)), onAbort: interrupted, onNote
     });
@@ -126,11 +149,14 @@ export function render(root, ctx, id) {
   }
 
   function card(res) {
-    const st = stage(), prog = store.lesson(id);
-    const r = afterTry({ stage: st, index: S.idx, count: stages.length, kind, passes: prog.passes, need: L.enfant?.passes || 2 }, res.accuracy, S.factor);
+    const st = stage(), prog = piece.progress();
+    const r = afterTry({ stage: st, index: S.idx, count: stages.length, kind, passes: prog.passes, need: piece.need }, res.accuracy, S.factor);
     const t = analyse(tl, res, S.prev, { kid });
     S.prev = res;
-    if (!bonus) weakBars(tl, res).forEach((w) => store.addWeak({ lesson: id, bar: w.bar, misses: w.misses }));
+    if (!bonus) {
+      weakBars(tl, res).forEach((w) => store.addWeak({ lesson: piece.weakKey, bar: w.bar, misses: w.misses }));
+      piece.onTry(res.accuracy, S.idx);
+    }
     S.fails = r.validated ? 0 : S.fails + 1;
     const extra = r.slowed && r.stars >= 2 ? '<p class="muted">Réussi à ' + pct(S.factor) + ' du tempo. Prochain essai un peu plus vite.</p>' : '';
     const duel = r.again && kid; /* Kaze à côté du bilan : en dessous, la carte déborderait sur le clavier du téléphone */
@@ -142,9 +168,9 @@ export function render(root, ctx, id) {
       : '<div class="tcard" role="status">' + body + '</div>');
     ctx.say(t.text);
     if (bonus) return bonusEnd(r);
-    if (r.validated) store.setProgress(id, { stage: S.idx + 1, passes: r.passes });
+    if (r.validated) piece.setProgress({ stage: S.idx + 1, passes: r.passes });
     if (r.coins) store.addCoins(r.coins);
-    if (r.done) return finishLesson(r.stars, res.accuracy);
+    if (r.done) return finish(r.stars, res.accuracy);
     cardButtons(r, t);
   }
 
@@ -180,23 +206,21 @@ export function render(root, ctx, id) {
     buttons([{ id: 'again', html: enough ? 'Continuer' : 'Encore', on: () => { mountView(); play(); } }]);
   }
 
-  function finishLesson(stars, accuracy) {
-    store.recordLesson(id, { stars, best: accuracy });
-    store.setProgress(id, { part: 0 });
-    sessionStorage.setItem('octave2.last', JSON.stringify({ id, stars, accuracy }));
+  function finish(stars, accuracy) {
+    piece.finish(stars, accuracy);
     foot.innerHTML = '';
     later(() => ctx.go('#resultat-' + id), 600);
   }
 
   function bonusEnd(r) {
     if (r.validated) store.addCoins(5);
-    buttons([{ id: 'home', html: r.validated ? 'Bravo, retour à l’accueil' : 'Retour à l’accueil', on: () => ctx.go('#accueil') },
+    buttons([{ id: 'home', html: (r.validated ? 'Bravo, retour ' : 'Retour ') + piece.backTo, on: () => ctx.go(piece.exit) },
       { id: 'again', cls: 'link', html: 'Réessayer', on: () => { mountView(); play(); } }]);
   }
 
   root.querySelector('#close').addEventListener('click', async () => {
     if (S.touched && !(await confirmSheet({ title: 'Quitter le morceau ?', text: 'Les étapes réussies sont gardées.', yes: 'Quitter', no: 'Continuer' }))) return;
-    ctx.go('#accueil');
+    ctx.go(piece.exit);
   });
   intro();
 

@@ -102,7 +102,7 @@ Le détail est dans `docs/superpowers/specs/`.
 - **Plan.** `refonte.md` § 7.1, revu le 3 décembre 2026 et complété le 4 décembre avec les idées tirées de Piano LED (§ 9) :
   1. socle et leçon 1 (fait, 2.0.0-a1) ;
   2. chapitre 1 et écran de jeu (fait, 2.0.0-a2, 4 décembre 2026) ;
-  3. Morceaux, avec lumières éteintes petit à petit, boucle sur un passage, enregistrement, suivi de progression et morceaux de Noël du domaine public ;
+  3. Morceaux, en deux livraisons : 3a (fait, 2.0.0-a5, 7 décembre 2026) catalogue, chants de Noël, lumières éteintes petit à petit ; 3b boucle sur un passage, enregistrement, courbe de progression ;
   4. mode enfant et Famille, avec le mode Studio (jeu libre) et une couleur par main ;
   5. chapitres suivants ;
   6. bascule à la racine.
@@ -133,6 +133,12 @@ Le détail est dans `docs/superpowers/specs/`.
   - `input.js` fournit `retry`, `permission`, `diag`, `setOut`, `setChannels`, `testLight`, `lastNote` et `watch`. engine.js n'a pas changé.
   - **Canaux.** À la réception, le canal ne compte pas (engine.js masque le canal). Pour les lumières, le Casio allume les touches reçues sur ses canaux de guidage : 4 (main droite) et 3 (main gauche) par défaut. Ce n'est pas encore vérifié sur le LK-110.
   - La sortie choisie est retenue par son nom dans `input.out` (ajouté aux valeurs par défaut, sans migration).
+- **Morceaux, étape 3a (2.0.0-a5).** Spec `docs/superpowers/specs/2026-12-07-octave2-morceaux-design.md`, plan `docs/superpowers/plans/2026-12-07-octave2-morceaux.md`.
+  - **Catalogue.** `v2/songs/index.js` (`allSongs`, `songById`, `advice`, `listSections`) réunit `Music.SONGS` (intact) et `v2/songs/noel.js` (6 chants du domaine public, arrangements de Claude, main droite entre 55 et 76). Noël en tête du 1er novembre au 6 janvier.
+  - **Étapes** (`lessons/stages.js`, `songStagesFor`) : adulte attente, 85 %, `first85` (une lumière par mesure, `firstOfBars`), `lecture` (partition seule : ni lumières, ni chute, ni noms) ; enfant attente puis boss 85 % deux fois, défi bonus `first85` (+5 pièces, étoiles inchangées).
+  - **Écrans.** `screens/songs.js` (onglet, route `#morceaux`), `screens/song-play.js` (route `#morceau-ID`). `screens/play.js` exporte `renderPiece(root, ctx, piece)`, partagé par les leçons et les morceaux. `result.js` distingue un morceau par `last.song`.
+  - **Vue.** Options `lightsMode` (`all`, `first`, `none`) et `fall`. Sans chute, la partition glisse d'une mesure à la fois et montre la levée.
+  - **Sauvegarde.** Schéma 3 : `songs[id] = { stage, passes, stars, best, at, tries }` (30 essais au plus). Les mesures ratées d'un morceau ont la clé `morceau:ID`.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

@@ -10,7 +10,7 @@ const FILES = ['./', './index.html', './version.js', './engine.js', './music.js'
   './play/timeline.js', './play/judge.js', './play/metronome.js', './play/fall.js', './play/score-view.js', './play/view.js',
   './ui/keyboard.js', './ui/lights.js', './ui/dom.js', './ui/step-views.js', './ui/kid.js', './ui/characters.js', './ui/tour.js',
   './screens/welcome.js', './screens/home.js', './screens/lesson.js', './screens/play.js',
-  './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', '../icons/icon.svg', '../icons/icon-192.png', '../icons/icon-512.png'];
+  './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', './screens/song-play.js', './screens/songs.js', './songs/index.js', './songs/noel.js', '../icons/icon.svg', '../icons/icon-192.png', '../icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

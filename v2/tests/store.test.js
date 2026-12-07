@@ -5,10 +5,10 @@ const DEF_INPUT = { source: 'auto', channel: 4, leftChannel: 3, lights: true, vo
 
 test('sauvegarde : neuve', () => {
   const st = createStore(fakeStorage());
-  eq(st.data, { schema: 2, current: null, profiles: {}, input: DEF_INPUT });
+  eq(st.data, { schema: 3, current: null, profiles: {}, input: DEF_INPUT });
   eq(st.notice, null);
   eq(st.current(), null);
-  eq([KEY, SCHEMA], ['octave2', 2]);
+  eq([KEY, SCHEMA], ['octave2', 3]);
 });
 
 test('sauvegarde : aller-retour', () => {
@@ -45,15 +45,15 @@ test('sauvegarde : abîmée, copie gardée et départ à neuf', () => {
 
 test('sauvegarde : venue du futur, jamais écrasée', () => {
   const s = fakeStorage();
-  const raw = JSON.stringify({ schema: 3, profiles: { x: {} } });
+  const raw = JSON.stringify({ schema: 4, profiles: { x: {} } });
   s.setItem('octave2', raw);
   const st = createStore(s);
   eq(st.notice, 'corrupt');
   eq(s.getItem('octave2.corrupt'), raw);
 });
 
-test('sauvegarde : migrate schéma 2 et futur', () => {
-  const d = { schema: 2, current: null, profiles: {}, input: DEF_INPUT };
+test('sauvegarde : migrate schéma 3 et futur', () => {
+  const d = { schema: 3, current: null, profiles: {}, input: DEF_INPUT };
   eq(migrate(d), d);
   let threw = false;
   try { migrate({ schema: 9 }); } catch (e) { threw = e.message === 'schema-futur'; }
@@ -78,16 +78,40 @@ test('sauvegarde : réglages d’entrée', () => {
 test('migration 1 → 2 : étoiles gardées, champs ajoutés', () => {
   const v1 = { schema: 1, current: 'p1', input: {}, profiles: { p1: { id: 'p1', name: 'Axel', kind: 'adulte', voice: true, lessons: { L1: { stars: 3, best: 1, at: 5 } } } } };
   const d = migrate(JSON.parse(JSON.stringify(v1)));
-  eq(d.schema, 2);
+  eq(d.schema, 3);
   eq(d.profiles.p1.lessons.L1, { stars: 3, best: 1, at: 5, stage: 0, passes: 0, part: 0 });
   eq(d.profiles.p1.coins, 0); eq(d.profiles.p1.weak, []);
+  eq(d.profiles.p1.songs, {});
+});
+test('migration 2 → 3 : leçons intactes, morceaux ajoutés', () => {
+  const L = { stars: 2, best: 0.88, at: 7, stage: 2, passes: 1, part: 0 };
+  const v2 = { schema: 2, current: 'p1', input: DEF_INPUT, profiles: { p1: { id: 'p1', name: 'Axel', kind: 'adulte', voice: true, coins: 4, weak: [{ lesson: 'L3', bar: 2, misses: 3, at: 1 }], lessons: { L3: L } } } };
+  const s = fakeStorage(); s.setItem('octave2', JSON.stringify(v2));
+  const st = createStore(s);
+  eq(st.notice, null); eq(st.data.schema, 3);
+  eq(st.current().lessons.L3, L); eq(st.current().coins, 4); eq(st.current().weak.length, 1);
+  eq(st.current().songs, {});
+});
+test('morceaux : progression, record et essais', () => {
+  const st = createStore(fakeStorage()); st.addProfile('Axel', 'adulte');
+  eq(st.current().songs, {});
+  eq(st.song('lune'), { stage: 0, passes: 0, stars: 0, best: 0, at: 0, tries: [] });
+  st.setSongProgress('lune', { stage: 2 }); st.setSongProgress('lune', { stage: 1, passes: 1 });
+  eq([st.song('lune').stage, st.song('lune').passes], [2, 1]);
+  st.recordSong('lune', { stars: 3, best: 0.97 }); st.recordSong('lune', { stars: 1, best: 0.6 });
+  eq([st.song('lune').stars, st.song('lune').best, st.song('lune').stage], [3, 0.97, 2]);
+  for (let i = 0; i < 35; i++) st.addTry('lune', { acc: i / 100, stage: 1 });
+  eq(st.song('lune').tries.length, 30);
+  eq(st.song('lune').tries[0].acc, 0.34); ok(st.song('lune').tries[0].at > 0, 'date');
+  eq(st.lesson('lune').stage, 0); /* les morceaux ne touchent pas aux leçons */
+  st.resetProfile(); eq(st.current().songs, {});
 });
 test('migration : une sauvegarde v1 rechargée garde L1', () => {
   const s = fakeStorage();
   s.setItem('octave2', JSON.stringify({ schema: 1, current: 'p1', input: {}, profiles: { p1: { id: 'p1', name: 'Axel', kind: 'adulte', voice: true, lessons: { L1: { stars: 3, best: 1, at: 5 } } } } }));
   const st = createStore(s);
   eq(st.notice, null); eq(st.lesson('L1').stars, 3); eq(st.lesson('L1').stage, 0);
-  st.save(); eq(JSON.parse(s.getItem('octave2')).schema, 2);
+  st.save(); eq(JSON.parse(s.getItem('octave2')).schema, 3);
 });
 test('progression : valeurs par défaut', () => {
   const st = createStore(fakeStorage()); st.addProfile('Axel', 'adulte');
@@ -124,5 +148,5 @@ test('profils : passer de l’un à l’autre sans rien perdre', () => {
   eq(st.current().name, 'Axel'); eq(st.lesson('L1').stars, 3);
   eq(createStore(s).current().id, axel.id); /* gardé après rechargement */
   eq(st.switchProfile('inconnu'), false); eq(st.current().id, axel.id);
-  eq(st.data.schema, 2);
+  eq(st.data.schema, 3);
 });

@@ -3,12 +3,16 @@
 
 const W = 360, X0 = 46, PAD = 12, NS = 'http://www.w3.org/2000/svg';
 
-/** @param {HTMLElement} el @param {import('./timeline.js').Timeline} tl */
-export function createScoreView(el, tl, { names = true, fingers = true } = {}) {
-  const span = 2 * tl.bar;
+/** @param {HTMLElement} el @param {import('./timeline.js').Timeline} tl
+ *  slide : la fenêtre avance d'une mesure à la fois (la mesure suivante est toujours visible),
+ *  pour la partition seule, sans notes qui tombent ; la levée a alors sa fenêtre. */
+export function createScoreView(el, tl, { names = true, fingers = true, slide = false } = {}) {
+  const span = 2 * tl.bar, step = slide ? tl.bar : span;
+  const first = slide && tl.pickup > 0 ? -1 : 0;
   const marks = new Map();
-  let win = -1, svg = null, cursor = null;
-  const startOf = (w) => tl.pickup + w * span;
+  let win = null, svg = null, cursor = null;
+  /* la fenêtre de la levée commence au début du morceau (temps 0), pas une mesure avant */
+  const startOf = (w) => (w < 0 ? 0 : tl.pickup + w * step);
   const xOf = (t, w) => X0 + ((t - startOf(w)) / span) * (W - X0 - PAD);
   const COLOR = { ok: '#E8962A', bad: '#FF8F7A' };
 
@@ -20,7 +24,11 @@ export function createScoreView(el, tl, { names = true, fingers = true } = {}) {
       label: names ? n.name : undefined, finger: fingers ? n.f : undefined,
       color: marks.has(n.i) ? COLOR[marks.get(n.i)] : undefined
     }));
-    const bars = [{ x: xOf(s0 + tl.bar, w), n: w * 2 + 2 }];
+    /* chaque barre de mesure dans la fenêtre, avec le numéro de la mesure qui commence */
+    const bars = [];
+    for (let k = Math.ceil((s0 - tl.pickup) / tl.bar + 1e-6); tl.pickup + k * tl.bar < s1 - 1e-6; k++) {
+      bars.push({ x: xOf(tl.pickup + k * tl.bar, w), n: k + 1 });
+    }
     const opts = tl.hasLeft
       ? { notes, grand: true, width: W, gap: 7, top: 22, sep: 30, height: 22 + 28 + 30 + 28 + 26, bars, label: 'Partition' }
       : { notes, clef: window.Music.clefFor(tl.notes), width: W, gap: 9, top: 30, height: 30 + 36 + 30, bars, label: 'Partition' };
@@ -35,7 +43,7 @@ export function createScoreView(el, tl, { names = true, fingers = true } = {}) {
   return {
     /** @param {number} tBeats */
     show(tBeats) {
-      const w = Math.max(0, Math.floor((tBeats - tl.pickup) / span + 1e-9));
+      const w = Math.max(first, Math.floor((tBeats - tl.pickup) / step + 1e-9));
       if (w !== win) render(w);
       cursor.setAttribute('x', String(Math.max(X0 - 6, Math.min(W - 4, xOf(tBeats, w) - 1.5))));
     },

@@ -2,12 +2,13 @@
    Une sauvegarde illisible (ou venue d'une version plus récente) n'est jamais écrasée en silence :
    son texte brut est copié sous « octave2.corrupt » et l'appli repart à neuf en le signalant. */
 export const KEY = 'octave2';
-export const SCHEMA = 2;
+export const SCHEMA = 3;
 
 const defaultInput = () => ({ source: 'auto', channel: 4, leftChannel: 3, lights: true, volume: 0.6, mic: false, out: '' });
 const fresh = () => ({ schema: SCHEMA, current: null, profiles: {}, input: defaultInput() });
 const LESSON = { stars: 0, best: 0, at: 0, stage: 0, passes: 0, part: 0 };
-const WEAK_MAX = 50;
+const SONG = { stage: 0, passes: 0, stars: 0, best: 0, at: 0 };
+const WEAK_MAX = 50, TRIES_MAX = 30;
 
 /* schéma 1 → 2 : pièces, mesures ratées, et l'avancement dans chaque leçon (étape du morceau, réussites, partie) */
 function to2(data) {
@@ -21,18 +22,28 @@ function to2(data) {
   return data;
 }
 
+/* schéma 2 → 3 : l'onglet Morceaux (progression de chaque morceau, avec ses derniers essais) */
+function to3(data) {
+  Object.values(data.profiles || {}).forEach((p) => { if (!p.songs || typeof p.songs !== 'object') p.songs = {}; });
+  data.schema = 3;
+  return data;
+}
+
 /** Passe une sauvegarde d'un schéma au suivant, jusqu'au schéma actuel. */
 export function migrate(data) {
   if (!data || typeof data !== 'object' || typeof data.schema !== 'number') throw new Error('schema-inconnu');
   if (data.schema > SCHEMA) throw new Error('schema-futur');
   if (data.schema < 2) data = to2(data);
+  if (data.schema < 3) data = to3(data);
   return data;
 }
 
 /**
  * @typedef {{stars:number, best:number, at:number, stage:number, passes:number, part:number}} LessonProgress
+ * @typedef {{stage:number, passes:number, stars:number, best:number, at:number, tries:{at:number, acc:number, stage:number}[]}} SongProgress
  * @typedef {{ id:string, name:string, kind:'adulte'|'enfant', createdAt:number, voice:boolean, coins:number,
- *             weak:{lesson:string, bar:number, misses:number, at:number}[], lessons: Object<string, LessonProgress> }} Profile
+ *             weak:{lesson:string, bar:number, misses:number, at:number}[], lessons: Object<string, LessonProgress>,
+ *             songs: Object<string, SongProgress> }} Profile
  */
 export function createStore(storage = localStorage) {
   let notice = null;
@@ -50,7 +61,7 @@ export function createStore(storage = localStorage) {
       notice = 'corrupt';
     }
   }
-  const blank = (p) => ({ id: p.id, name: p.name, kind: p.kind, createdAt: p.createdAt, voice: p.voice, coins: 0, weak: [], lessons: {} });
+  const blank = (p) => ({ id: p.id, name: p.name, kind: p.kind, createdAt: p.createdAt, voice: p.voice, coins: 0, weak: [], lessons: {}, songs: {} });
 
   const store = {
     data,
@@ -92,6 +103,30 @@ export function createStore(storage = localStorage) {
       if (typeof part === 'number') l.part = part;
       p.lessons[lessonId] = l;
       store.save();
+    },
+    /** @returns {SongProgress} */
+    song(id) {
+      const s = store.current()?.songs?.[id] || {};
+      return { ...SONG, ...s, tries: (s.tries || []).slice() };
+    },
+    /* écrit la progression d'un morceau (le profil a toujours songs depuis le schéma 3) */
+    putSong(id, s) { const p = store.current(); if (!p) return; p.songs = p.songs || {}; p.songs[id] = s; store.save(); },
+    /** stage garde le maximum ; passes est remplacé */
+    setSongProgress(id, { stage, passes }) {
+      const s = store.song(id);
+      if (typeof stage === 'number') s.stage = Math.max(s.stage, stage);
+      if (typeof passes === 'number') s.passes = passes;
+      store.putSong(id, s);
+    },
+    recordSong(id, { stars, best }) {
+      const s = store.song(id);
+      store.putSong(id, { ...s, stars: Math.max(s.stars, stars), best: Math.max(s.best, best), at: Date.now() });
+    },
+    /** un essai de plus (le plus récent en premier, 30 au plus) */
+    addTry(id, { acc, stage }) {
+      const s = store.song(id);
+      s.tries = [{ at: Date.now(), acc, stage }, ...s.tries].slice(0, TRIES_MAX);
+      store.putSong(id, s);
     },
     addWeak({ lesson, bar, misses }) {
       const p = store.current(); if (!p) return;

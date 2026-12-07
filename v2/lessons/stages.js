@@ -5,12 +5,25 @@
 export const STAGES = {
   attente: { id: 'attente', label: 'lent, en attente', mode: 'attente', factor: 0.7, names: true, fingers: true },
   r85: { id: 'r85', label: 'en rythme, 85 %', mode: 'rythme', factor: 0.85, names: true, fingers: true },
-  r100: { id: 'r100', label: 'en rythme, 100 %', mode: 'rythme', factor: 1, names: false, fingers: false }
+  r100: { id: 'r100', label: 'en rythme, 100 %', mode: 'rythme', factor: 1, names: false, fingers: false },
+  /* onglet Morceaux : les lumières s'éteignent petit à petit (Casio et clavier à l'écran) */
+  first85: { id: 'first85', label: 'en rythme, une lumière par mesure', mode: 'rythme', factor: 0.85, names: true, fingers: false, lights: 'first' },
+  lecture: { id: 'lecture', label: 'partition seule', mode: 'rythme', factor: 1, names: false, fingers: false, lights: 'none', fall: false }
 };
 const DEFAULT = { adulte: ['attente', 'r85', 'r100'], enfant: ['attente', 'r85'] };
+const SONG = { adulte: ['attente', 'r85', 'first85', 'lecture'], enfant: ['attente', 'r85'] };
 
 export function stagesFor(lesson, kind) {
   return (lesson[kind]?.stages || DEFAULT[kind]).map((id) => STAGES[id]);
+}
+/** Les étapes d'un morceau de l'onglet Morceaux. */
+export const songStagesFor = (kind) => SONG[kind].map((id) => STAGES[id]);
+
+/** Indices des notes qui commencent leur mesure (toutes celles du premier temps joué de la mesure ; la levée compte). */
+export function firstOfBars(tl) {
+  const start = new Map();
+  tl.notes.forEach((n) => { if (!start.has(n.bar) || n.t < start.get(n.bar)) start.set(n.bar, n.t); });
+  return new Set(tl.notes.filter((n) => Math.abs(n.t - start.get(n.bar)) < 1e-6).map((n) => n.i));
 }
 
 /** Une étape est validée à 2 étoiles, au tempo prévu (sauf en attente, où le tempo ne compte pas). */

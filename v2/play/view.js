@@ -8,6 +8,7 @@ import { beatMs } from './timeline.js';
 import { createMetronome } from './metronome.js';
 import { createFall } from './fall.js';
 import { createScoreView } from './score-view.js';
+import { firstOfBars } from '../lessons/stages.js';
 
 const LEAD = 2;      /* en attente, les notes partent 2 temps au-dessus de la ligne */
 const FLOOR = 0.5;   /* « Plus lent » ne descend pas sous 50 % */
@@ -19,27 +20,31 @@ function rangeFor(tl) {
   return [from, to];
 }
 
-function layout(el, tl, mode) {
+function layout(el, tl, mode, withFall) {
   const beats = Array.from({ length: tl.bar }, (_, i) => '<i>' + (i + 1) + '</i>').join('');
-  el.innerHTML = '<div class="play ' + mode + '">' +
+  el.innerHTML = '<div class="play ' + mode + (withFall ? '' : ' no-fall') + '">' +
     (mode === 'rythme' ? '<div class="beats" aria-hidden="true">' + beats + '</div>' : '') +
-    '<div class="score-box"></div><div class="fall-box"><canvas></canvas></div><div class="kbd-wrap"></div></div>';
+    '<div class="score-box"></div>' + (withFall ? '<div class="fall-box"><canvas></canvas></div>' : '') + '<div class="kbd-wrap"></div></div>';
   return { beats: [...el.querySelectorAll('.beats i')], canvas: el.querySelector('canvas'), score: el.querySelector('.score-box'), kw: el.querySelector('.kbd-wrap') };
 }
+/* sans notes qui tombent (partition seule) */
+const NO_FALL = { resize() {}, draw() {} };
 
 export function mountPlayView(el, opts) {
   const { tl, mode, names = true, fingers = true, engine: E = window.Engine, now = () => performance.now(),
     raf = (f) => requestAnimationFrame(f), caf = (id) => cancelAnimationFrame(id), doc = document,
-    hidden = () => doc.hidden, onDone = () => {}, onAbort = () => {}, onNote = () => {}, src = () => 'ecran', lightsOn = () => true } = opts;
+    hidden = () => doc.hidden, onDone = () => {}, onAbort = () => {}, onNote = () => {}, src = () => 'ecran', lightsOn = () => true,
+    lightsMode = 'all', fall: withFall = true } = opts;
   const tempo = opts.tempo || tl.tempo;
   let factor = opts.factor ?? 1;
-  const ui = layout(el, tl, mode);
+  const firsts = lightsMode === 'first' ? firstOfBars(tl) : null;
+  const ui = layout(el, tl, mode, withFall);
   const [from, to] = rangeFor(tl);
   const kb = renderKeyboard(ui.kw, { from, to, onDown: (m) => E.screen.down(m), onUp: (m) => E.screen.up(m) });
   const lights = opts.lights || createLights({ midi: E.midi, kb, enabled: lightsOn });
-  const score = createScoreView(ui.score, tl, { names, fingers });
+  const score = createScoreView(ui.score, tl, { names, fingers, slide: !withFall });
   score.show(0);   /* la partition se lit avant de jouer */
-  const fall = createFall(ui.canvas, { lane: kb.lane, bar: tl.bar, names });
+  const fall = withFall ? createFall(ui.canvas, { lane: kb.lane, bar: tl.bar, names }) : NO_FALL;
   const metro = opts.metronome || createMetronome({ engine: E, now });
   let judge = null, running = false, frameId = null, t0 = 0, last = 0, tBeats = 0, beat = 1000, litKey = '';
   const marked = new Set();
@@ -78,6 +83,9 @@ export function mountPlayView(el, opts) {
       const open = tl.notes.filter((n) => !states[n.i].hit && states[n.i].grade !== 'miss' && n.t - 1 <= tBeats);
       if (open.length) group = open.filter((n) => Math.abs(n.t - open[0].t) < 1e-6);
     } else group = judge.expected();
+    /* les lumières s'éteignent petit à petit : la première note de chaque mesure, puis plus rien */
+    if (lightsMode === 'none') group = [];
+    else if (firsts) group = group.filter((n) => firsts.has(n.i));
     const key = group.map((n) => n.i).join(',');
     if (key === litKey) return;
     litKey = key;
