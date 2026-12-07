@@ -30,10 +30,13 @@ function setup(kind = 'adulte', progress = null) {
   let hushed = 0;
   const playView = (el, opts) => {
     let f = opts.factor;
-    const v = { opts, started: 0, stopped: 0, kb: { setLit() {} },
-      start() { v.started++; }, stop() { v.stopped++; },
+    const v = { opts, started: 0, stopped: 0, resumed: 0, run: false, pz: false, kb: { setLit() {} },
+      start() { v.started++; v.run = true; }, stop() { v.stopped++; v.run = false; },
+      running: () => v.run, paused: () => v.pz,
+      pause() { if (!v.run) return false; v.run = false; v.pz = true; return true; },
+      resume() { v.resumed++; v.pz = false; v.run = true; },
       slower() { f = Math.max(0.5, Math.round((f - 0.1) * 100) / 100); return f; }, factor: () => f,
-      finish(r) { opts.onDone(r); }, abort() { opts.onAbort('hidden'); } };
+      finish(r) { v.run = false; opts.onDone(r); }, abort() { v.run = false; v.pz = true; opts.onPause('hidden'); } };
     views.push(v); return v;
   };
   const ctx = { store, kid: () => kind === 'enfant', say() {}, voice: { hush: () => hushed++ }, go: (h) => went.push(h),
@@ -51,6 +54,10 @@ test('jeu : décision après un essai', () => {
   eq(play.afterTry({ stage: STAGES.r100, index: 2, count: 3, kind: 'adulte' }, 0.9, 0.9).validated, false);
   eq(play.afterTry({ stage: STAGES.r85, index: 1, count: 2, kind: 'enfant', passes: 0 }, 0.9, 0.85),
     { stars: 2, validated: true, slowed: false, passes: 1, coins: 5, done: false, again: true });
+});
+test('jeu : avec des aides en plus, l’essai ne valide pas l’étape', () => {
+  const r = play.afterTry({ stage: STAGES.r100, index: 2, count: 3, kind: 'adulte', helped: true }, 1, 1);
+  eq([r.validated, r.done, r.helped], [false, false, true]);
 });
 test('jeu : adulte, étape validée → étape suivante', () => {
   const s = setup();
@@ -111,9 +118,52 @@ test('jeu : quitter éteint tout', () => {
   const s = setup(); s.click('go'); s.cleanup();
   ok(s.last().stopped >= 1, 'vue arrêtée'); ok(s.hushed() >= 1, 'voix coupée'); s.root.remove();
 });
-test('jeu : interruption → reprendre', () => {
+const sheet = () => document.querySelector('.sheet.pause');
+const tapSheet = (sel) => sheet().querySelector(sel).click();
+
+test('jeu : appli en arrière-plan → la pause s’ouvre, on reprend', () => {
   const s = setup(); s.click('go'); s.last().abort();
-  ok(s.root.querySelector('#resume'), 'reprendre'); s.click('resume'); eq(s.last().started, 2); s.end();
+  ok(sheet(), 'feuille de pause'); tapSheet('#p-resume'); eq(s.last().resumed, 1); eq(s.last().started, 1); s.end();
+});
+test('jeu : pause pendant l’essai, puis reprendre', () => {
+  const s = setup('adulte', { stage: 1 }); s.click('go');
+  ok(/Pause/.test(s.root.querySelector('#pause').getAttribute('aria-label')), 'bouton pause pendant l’essai');
+  s.click('pause'); ok(s.last().paused(), 'essai figé'); ok(/Pause/.test(sheet().querySelector('h3').textContent));
+  tapSheet('#p-resume'); eq(s.last().resumed, 1); ok(!sheet(), 'feuille fermée'); s.end();
+});
+test('jeu : pause, plus vite, recommencer avec ces réglages', () => {
+  const s = setup('adulte', { stage: 1 }); s.click('go'); s.click('pause');
+  tapSheet('#p-faster'); tapSheet('#p-restart');
+  eq(s.last().opts.factor, 0.9, 'nouvelle vitesse'); eq(s.last().started, 1, 'l’essai repart'); s.end();
+});
+test('jeu : pause, quitter', () => {
+  const s = setup(); s.click('go'); s.click('pause'); tapSheet('#p-quit');
+  eq(s.went, ['#accueil']); s.end();
+});
+test('jeu : avec des aides en plus, essai d’entraînement', () => {
+  const s = setup('adulte', { stage: 2 }); /* r100 : sans les noms */
+  s.click('go'); s.click('pause'); tapSheet('[data-names="1"]');
+  ok(sheet().querySelector('.p-helped'), 'avertissement'); tapSheet('#p-restart');
+  eq(s.last().opts.names, true, 'les noms affichés');
+  s.last().finish(res('rythme', 1));
+  eq(s.store.lesson('LT').stage, 2, 'étape pas validée'); ok(/Essai d’entraînement/.test(s.root.textContent), 'message'); s.end();
+});
+test('jeu : entre deux essais, le même bouton ouvre les réglages', () => {
+  const s = setup('adulte', { stage: 1 });
+  ok(/Réglages/.test(s.root.querySelector('#pause').getAttribute('aria-label')), 'réglages hors essai');
+  s.click('pause'); tapSheet('[data-lights="none"]'); tapSheet('#p-close');
+  eq(s.last().opts.lightsMode, 'none'); ok(s.root.querySelector('#go'), 'prêt à jouer'); s.end();
+});
+test('jeu : les aides choisies repartent à celles de l’étape suivante', () => {
+  const s = setup('adulte', { stage: 0 });
+  s.click('pause'); tapSheet('[data-lights="none"]'); tapSheet('#p-close');
+  s.click('go'); s.last().finish(res('attente', 0.9)); s.click('next');
+  eq(s.last().opts.lightsMode, 'all'); s.end();
+});
+test('jeu : métronome coupé, notes qui tombent retirées : réglages gardés', () => {
+  const s = setup(); s.click('pause'); tapSheet('[data-pref="metro"]'); tapSheet('[data-pref="fall"]'); tapSheet('#p-close');
+  eq([s.store.data.input.metro, s.store.data.input.fall], [false, false]);
+  eq(s.last().opts.fall, false); eq(s.last().opts.metroOn(), false); s.end();
 });
 test('résultat : précision, leçon suivante, défi bonus enfant', () => {
   sessionStorage.setItem('octave2.last', JSON.stringify({ id: 'LT', stars: 2, accuracy: 0.87 }));

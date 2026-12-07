@@ -129,6 +129,54 @@ test('leçon enfant : Boule « oups » si l’exercice est à refaire', async ()
   s.end();
 });
 
+/* un exercice joué en rythme, avec une vue factice qu'on peut mettre en pause */
+const LP = { ...LT, id: 'LP', adulte: { minutes: 5, stages: ['attente'], parts: [
+  { kind: 'technique', label: 'Technique', steps: [{ type: 'play', rh: 'C4 D4 E4 F4', mode: 'rythme', tempo: 70 }] }
+] } };
+function fakeView(list) {
+  return (el, opts) => {
+    const v = { opts, started: 0, resumed: 0, run: false, pz: false,
+      start() { v.started++; v.run = true; }, stop() { v.run = false; }, running: () => v.run, paused: () => v.pz,
+      pause() { if (!v.run) return false; v.run = false; v.pz = true; return true; }, resume() { v.resumed++; v.pz = false; v.run = true; } };
+    list.push(v); return v;
+  };
+}
+const pauseSheet = () => document.querySelector('.sheet.pause');
+
+test('leçon : pause pendant un exercice joué, reprendre ou recommencer', async () => {
+  const views = [];
+  const s = setup('adulte', null, { lessonById: () => LP, playView: fakeView(views) });
+  await tick(10);
+  s.root.querySelector('#retry').click(); eq(views[0].started, 1);
+  s.root.querySelector('#pause').click(); ok(views[0].paused(), 'exercice figé');
+  ok(pauseSheet().querySelector('#p-resume') && !pauseSheet().querySelector('#p-speed'), 'reprendre, sans réglages de vitesse');
+  pauseSheet().querySelector('#p-resume').click(); eq(views[0].resumed, 1);
+  s.root.querySelector('#pause').click(); pauseSheet().querySelector('#p-restart').click(); eq(views[0].started, 2, 'l’exercice repart');
+  s.end();
+});
+test('leçon : appli en arrière-plan pendant un exercice = pause', async () => {
+  const views = [];
+  const s = setup('adulte', null, { lessonById: () => LP, playView: fakeView(views) });
+  await tick(10);
+  s.root.querySelector('#retry').click(); views[0].pause(); views[0].opts.onPause('hidden');
+  ok(pauseSheet()?.querySelector('#p-resume'), 'la pause s’ouvre'); s.end();
+});
+test('leçon : hors exercice, les réglages ; quitter ramène à l’accueil', () => {
+  const s = setup();
+  s.root.querySelector('#pause').click();
+  ok(/Réglages/.test(pauseSheet().querySelector('h3').textContent), 'réglages');
+  pauseSheet().querySelector('[data-pref="fall"]').click(); eq(s.store.data.input.fall, false);
+  pauseSheet().querySelector('#p-quit').click(); eq(s.ctx.went, ['#accueil']); s.end();
+});
+test('leçon : l’exercice joué suit les réglages gardés', async () => {
+  const views = [];
+  const s = setup('adulte', null, { lessonById: () => LP, playView: fakeView(views) });
+  s.store.setInput({ fall: false, metro: false });
+  s.cleanup(); s.root.innerHTML = '';
+  const c = lesson.render(s.root, s.ctx, 'LP'); await tick(10);
+  eq(views.at(-1).opts.fall, false); eq(views.at(-1).opts.metroOn(), false); c(); s.root.remove();
+});
+
 test('leçon adulte : pas de personnage', () => {
   const s = setup();
   tap(60);

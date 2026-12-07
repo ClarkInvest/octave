@@ -20,7 +20,7 @@ function rig(mode, extra = {}) {
   const v = mountPlayView(el, {
     tl: buildTimeline({ rh: 'C4 D4 E4:2', tempo: 60 }), mode, factor: 1, lights, metronome, doc,
     now: () => T, raf: (f) => { frames.set(++fid, f); return fid; }, caf: (id) => { out.cancelled++; frames.delete(id); },
-    hidden: () => hid, onDone: (r) => { out.done = r; }, onAbort: (r) => { out.aborted = r; }, onNote: (x) => out.notes.push(x), ...extra
+    hidden: () => hid, onDone: (r) => { out.done = r; }, onPause: (r) => { out.paused = r; }, onNote: (x) => out.notes.push(x), ...extra
   });
   const at = (t) => { T = t; const fs = [...frames.values()]; frames.clear(); fs.forEach((f) => f()); };
   return { v, el, out, at, doc, setT: (t) => { T = t; }, hide: () => { hid = true; doc.dispatchEvent(new Event('visibilitychange')); },
@@ -99,9 +99,38 @@ test('vue : plus lent pendant un essai = nouvel essai', () => {
   const r = rig('rythme'); r.v.start(); r.setT(4000); tap(60);
   r.v.slower(); eq(r.out.metro, 2); eq(r.out.done, null); r.end();
 });
-test('vue : appli en arrière-plan = essai annulé', () => {
+test('vue : appli en arrière-plan = essai en pause', () => {
   const r = rig('rythme'); r.v.start(); r.at(4500); r.hide();
-  eq(r.out.aborted, 'hidden'); r.at(9000); eq(r.out.done, null); eq(r.v.running(), false); r.end();
+  eq(r.out.paused, 'hidden'); ok(r.v.paused(), 'en pause'); r.at(9000); eq(r.out.done, null); eq(r.v.running(), false); r.end();
+});
+test('vue : pause puis reprise, en attente', () => {
+  const r = rig('attente'); r.v.start(); r.at(500); tap(60);
+  ok(r.v.pause(), 'mise en pause'); ok(r.v.paused() && !r.v.running(), 'figée');
+  tap(62); eq(r.out.notes, ['hit'], 'touches ignorées pendant la pause');
+  r.v.resume(); ok(r.v.running() && !r.v.paused(), 'reprise'); r.at(600);
+  tap(62); tap(64);
+  ok(r.out.done, 'essai fini'); eq(r.out.done.accuracy, 1); r.end();
+});
+test('vue : pas de pause sans essai en cours', () => {
+  const r = rig('rythme'); eq(r.v.pause(), false); eq(r.v.paused(), false); r.end();
+});
+test('vue : en rythme, la reprise repart une mesure avant, sans rejuger les notes jouées', () => {
+  const log = [];
+  const r = rig('rythme', { lights: spy(log) }); r.v.start();
+  r.setT(4000); tap(60); r.at(4600); /* pause au temps 0,6 (premier temps à 4000, 1 s par temps) */
+  r.v.pause(); r.at(15000); eq(r.out.done, null, 'le temps ne passe pas pendant la pause');
+  r.setT(20000); r.v.resume(); eq(r.out.metro, 2, 'décompte au métronome');
+  /* on repart au temps −4 : le temps 0 tombe à 24000 */
+  r.at(24100);
+  ok(!lastLit(log).now.includes(60), 'le Do déjà joué ne se rallume pas'); eq(lastLit(log).soon, [62], 'Ré clignote');
+  r.setT(24000); tap(60);
+  r.setT(25000); tap(62); r.setT(26000); E.screen.down(64); r.setT(27900); E.screen.up(64); r.at(28400);
+  ok(r.out.done, 'essai fini'); eq(r.out.done.accuracy, 1, 'précision juste');
+  eq(r.out.notes, ['hit', 'extra', 'hit', 'hit'], 'le Do rejoué ne compte pas deux fois'); r.end();
+});
+test('vue : métronome coupé', () => {
+  const r = rig('rythme', { metroOn: () => false }); r.v.start(); eq(r.out.metro, 0);
+  r.at(4500); r.v.pause(); r.v.resume(); eq(r.out.metro, 0); r.end();
 });
 /* lumières factices qui retiennent ce qui a été allumé */
 const spyLights = (log) => ({ show(notes, hand, soon = []) { log.push([...notes, ...soon]); }, clear() {} });

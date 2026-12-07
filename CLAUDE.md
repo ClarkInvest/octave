@@ -141,7 +141,7 @@ Le détail est dans `docs/superpowers/specs/`.
     - **Cause trouvée (2.0.0-a6.1)** grâce au Relevé d'Axel : « Autorisation : pas encore demandée », « aucun appareil ». La demande d'autorisation partait au pointerdown : la fenêtre de Chrome s'ouvrait sous le doigt et se fermait quand on le levait. Elle part maintenant au click. Sans autorisation, etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la question, et l'écran le dit (« La fenêtre d'autorisation de Chrome s'est fermée avant ta réponse »). À confirmer sur le téléphone (points 45 à 50 de CASIO.md).
 - **Morceaux, étape 3a (2.0.0-a5).** Spec `docs/superpowers/specs/2026-12-07-octave2-morceaux-design.md`, plan `docs/superpowers/plans/2026-12-07-octave2-morceaux.md`.
   - **Catalogue.** `v2/songs/index.js` (`allSongs`, `songById`, `advice`, `listSections`) réunit `Music.SONGS` (intact) et `v2/songs/noel.js` (6 chants du domaine public, arrangements de Claude, main droite entre 55 et 76). Noël en tête du 1er novembre au 6 janvier.
-  - **Étapes** (`lessons/stages.js`, `songStagesFor`) : adulte attente, 85 %, `first85` (une lumière par mesure, `firstOfBars`), `lecture` (partition seule : ni lumières, ni chute, ni noms) ; enfant attente puis boss 85 % deux fois, défi bonus `first85` (+5 pièces, étoiles inchangées).
+  - **Étapes** (`lessons/stages.js`, `songStagesFor`) : adulte attente, 85 %, `first85` (une lumière par mesure, `firstOfBars`), `lecture` (ni lumières ni noms ; sans chute jusqu'à 2.0.0-a8, avec chute depuis) ; enfant attente puis boss 85 % deux fois, défi bonus `first85` (+5 pièces, étoiles inchangées).
   - **Écrans.** `screens/songs.js` (onglet, route `#morceaux`), `screens/song-play.js` (route `#morceau-ID`). `screens/play.js` exporte `renderPiece(root, ctx, piece)`, partagé par les leçons et les morceaux. `result.js` distingue un morceau par `last.song`.
   - **Vue.** Options `lightsMode` (`all`, `first`, `none`) et `fall`. Sans chute, la partition glisse d'une mesure à la fois et montre la levée.
   - **Sauvegarde.** Schéma 3 : `songs[id] = { stage, passes, stars, best, at, tries }` (30 essais au plus). Les mesures ratées d'un morceau ont la clé `morceau:ID`.
@@ -152,6 +152,19 @@ Le détail est dans `docs/superpowers/specs/`.
   - **Enregistrement** (`play/recorder.js`) : chaque essai en rythme du morceau entier, `[[midi, débutMs, finMs]]`, rangé à part dans localStorage, clé `octave2.rec` (`{ pid: { sid: { last, best } } }`, 40 au plus ; une clé abîmée repart à vide sans toucher `octave2`). Réécoute au son de l'appli, jamais sur le Casio.
   - **Courbe** (`ui/progress-chart.js`) : un point par essai, lilas, repères 80 et 95, échelle à partir de 50 %. Les essais gardent la vitesse `f` (schéma 5, `to5` ne fait que monter le numéro).
   - **Boss en direct** (`ui/boss.js`) : pendant le duel, dans l'en-tête, Kaze immobile, sa vie (corail) qui baisse à chaque bonne note et les manches gagnées. Rien d'autre ne bouge pendant l'essai.
+- **Demande d'Axel du 7 décembre 2026, en quatre livraisons** (plan validé) :
+  1. pause partout et étape 4 avec les notes qui tombent (fait, 2.0.0-a8) ;
+  2. « Apprendre » ou « Jouer » un morceau, avec le choix de la version Très facile ou Facile (porter simplify.js) ;
+  3. les chapitres de leçons suivants (étape 5) ;
+  4. apprendre un morceau par parties (migration), des versions plus riches (Complète, deux mains, plus longues), de nouveaux morceaux du domaine public et des Créations Octave. Axel a aussi proposé un catalogue à télécharger depuis l'appli, propre à chaque profil, classé par genre, difficulté et auteur.
+  - L'import MIDI reste pour plus tard. Les cours passent avant.
+- **Pause (2.0.0-a8).** Spec `docs/superpowers/specs/2026-12-07-octave2-pause-design.md`.
+  - **Vue** (`play/view.js`) : `pause()`, `resume()` et `paused()`. En rythme, la reprise repart au début de la mesure d'avant la pause, avec le décompte du métronome ; les notes déjà jugées restent jugées et ne se rallument pas (`judged`). Appli cachée pendant un essai en rythme : `onPause('hidden')`, qui remplace l'ancien `onAbort`. Option `metroOn()`.
+  - **Feuille** (`ui/pause.js`, `openPause`) : « Pause » pendant un essai, « Réglages » entre deux essais. Cet essai : vitesse (50 à 120 %, par 5 %), lumières (Toutes, Une par mesure, Aucune), noms. Toujours : lumières du Casio, notes qui tombent, métronome (`input.fall` et `input.metro`, vrais par défaut, sans changer le schéma). Un réglage changé remplace « Reprendre » par « Recommencer avec ces réglages ». Enfant : Plus lent / Plus vite et les lumières du Casio seulement.
+  - **Plus d'aides que l'étape** (`stages.js` `helped`) : l'essai devient un entraînement, il ne valide pas l'étape (« Essai d'entraînement » au résultat). Les réglages « cet essai » repartent à zéro à l'étape suivante. Un essai mis en pause n'est pas enregistré.
+  - **Où** : morceaux et leçons (`screens/play.js`), exercices joués des leçons (`screens/lesson.js`, bouton dans `lessonFrame`), boucle (`screens/loop.js`, `pace.set`, vitesse jusqu'à 120 %).
+  - **Étape 4** (`lecture`) : « en rythme, sans aides », garde les notes qui tombent ; la partition seule devient un réglage.
+  - **CSS.** `v2/practice.css` réunit les feuilles qui montent du bas, les outils d'un morceau et la feuille de pause (styles.css restait sous 400 lignes).
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

@@ -8,6 +8,7 @@ import { createLights } from '../ui/lights.js';
 import { lessonFrame, markParts, renderNote, renderHold, renderQuiz, renderPlay, askContinue, retryBanner, playDemo } from '../ui/step-views.js';
 import { defiBar, streakBadge, coinPop } from '../ui/kid.js';
 import { boule } from '../ui/characters.js';
+import { openPause } from '../ui/pause.js';
 
 const range = () => (window.innerWidth >= 700 ? [36, 84] : [48, 72]);
 
@@ -31,10 +32,15 @@ export function render(root, ctx, id) {
   if (kid) kb.el.classList.add('kid');
   const lights = createLights({ midi: E.midi, kb, enabled: () => ctx.store.data.input.lights !== false });
   const keyOf = (s) => s.part + ':' + s.partStep;
+  const input = () => ctx.store.data.input;
+  const pauseBtn = root.querySelector('#pause');
+  /* le même bouton : « Pause » pendant un exercice joué, « Réglages » sinon */
+  const mark = (on) => { pauseBtn.setAttribute('aria-label', on ? 'Pause' : 'Réglages'); pauseBtn.innerHTML = on ? ICON.pause : ICON.tune; };
+  const startView = () => { view?.start(); mark(true); };
 
   const drawHead = (s) => (kid ? (root.querySelector('#ph').innerHTML = defiBar(runner.parts(), s.part)) : markParts(root, s.kind));
 
-  function stopView() { view?.stop(); gauge?.stop(); view = gauge = null; }
+  function stopView() { view?.stop(); gauge?.stop(); view = gauge = null; mark(false); }
 
   function drawStep(entering) {
     const s = runner.state(), st = s.step, type = st.type || 'note';
@@ -69,17 +75,37 @@ export function render(root, ctx, id) {
   function mountPlay(st, intro) {
     lights.clear();
     view = renderPlay(stage, st, { intro, kid, mount: ctx.playView, src: () => ctx.input?.source?.() || 'ecran',
-      lightsOn: () => ctx.store.data.input.lights !== false,
+      lightsOn: () => input().lights !== false, fall: input().fall !== false, metroOn: () => input().metro !== false,
       onNote: (v) => { if (v === 'hit') { touched = true; cheer(); } else if (v === 'wrong') streak = 0; },
-      onDone: (res) => (runner.complete(res) === 'ok' ? progressed() : retry(res)),
-      onAbort: () => retry(null) });
-    if (st.mode === 'attente') view.start();
-    else retryBanner(stage, '', () => view?.start(), 'Commencer');
+      onDone: (res) => { mark(false); return runner.complete(res) === 'ok' ? progressed() : retry(res); },
+      onPause: showPause });
+    if (st.mode === 'attente') startView();
+    else retryBanner(stage, '', startView, 'Commencer');
   }
 
   function retry(res) {
-    const msg = res ? 'Précision ' + Math.round(res.accuracy * 100) + ' %. ' + (kid ? 'Presque !' : 'Il faut 80 %.') : 'Exercice interrompu.';
-    retryBanner(stage, msg, () => view?.start(), undefined, kid ? boule('oups') : '');
+    const msg = 'Précision ' + Math.round(res.accuracy * 100) + ' %. ' + (kid ? 'Presque !' : 'Il faut 80 %.');
+    retryBanner(stage, msg, startView, undefined, kid ? boule('oups') : '');
+  }
+
+  /* la feuille « Pause » (exercice joué figé) ou « Réglages » ; l'exercice garde son tempo */
+  function showPause() {
+    const on = view && (view.paused?.() || (view.running?.() && view.pause()));
+    let redo = false;
+    openPause({
+      kid, playing: !!on, trial: null, helped: null, quitLabel: 'Quitter la leçon',
+      prefs: { lights: input().lights !== false, fall: input().fall !== false, metro: input().metro !== false },
+      onResume: () => view?.resume(),
+      /* notes qui tombent ou métronome changés : l'exercice est remonté avec les nouveaux réglages */
+      onRestart: () => { if (redo) drawStep(false); else { stage.querySelector('.retry')?.remove(); startView(); } },
+      onClose: () => { if (redo && view) drawStep(false); },
+      onQuit: () => ctx.go('#accueil'),
+      onPref: (k, val) => {
+        ctx.store.setInput({ [k]: val });
+        if (k === 'lights' && !val) lights.clear();
+        if (k !== 'lights') redo = true;
+      }
+    });
   }
 
   /* enfant, entre deux défis : Boule fête le défi réussi (clavier caché, touches ignorées), puis on enchaîne */
@@ -142,6 +168,7 @@ export function render(root, ctx, id) {
     if (r === 'ok') { kb.played(ev.midi); cheer(); progressed(); }
   });
 
+  pauseBtn.addEventListener('click', showPause);
   root.querySelector('#close').addEventListener('click', async () => {
     if (touched && !(await confirmSheet({ title: 'Quitter la leçon ?', text: 'Tu reprendras à cette partie.', yes: 'Quitter', no: 'Continuer la leçon' }))) return;
     ctx.go('#accueil');

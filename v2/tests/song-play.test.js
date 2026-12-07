@@ -16,9 +16,10 @@ function res(mode, accuracy, patch = {}) {
   return { mode, notes, extras: 0, accuracy };
 }
 
-function setup(kind = 'adulte', progress = null, { bonus = false, id = 'ST' } = {}) {
+function setup(kind = 'adulte', progress = null, { bonus = false, id = 'ST', prep } = {}) {
   const store = createStore(fakeStorage());
   store.addProfile(kind === 'enfant' ? 'Léonard' : 'Axel', kind);
+  prep?.(store);
   if (progress) store.setSongProgress('ST', progress);
   if (bonus) sessionStorage.setItem('octave2.bonus', '1');
   const views = [], went = [];
@@ -55,9 +56,13 @@ test('morceau : les lumières s’éteignent petit à petit', () => {
   eq(a.last().opts.lightsMode, 'first'); ok(a.last().opts.fall !== false, 'notes qui tombent');
   a.end();
   const b = setup('adulte', { stage: 3 });
-  eq(b.last().opts.lightsMode, 'none'); eq(b.last().opts.fall, false); eq(b.last().opts.names, false);
-  ok(/Étape 4 sur 4 · partition seule/.test(b.root.querySelector('#sub').textContent), 'en-tête');
+  eq(b.last().opts.lightsMode, 'none'); ok(b.last().opts.fall !== false, 'les notes tombent encore'); eq(b.last().opts.names, false);
+  ok(/Étape 4 sur 4 · en rythme, sans aides/.test(b.root.querySelector('#sub').textContent), 'en-tête');
   b.end();
+});
+test('morceau : « partition seule » est un réglage, à toutes les étapes', () => {
+  const a = setup('adulte', { stage: 0 }, { prep: (store) => store.setInput({ fall: false }) });
+  eq(a.last().opts.fall, false); a.end();
 });
 test('morceau : la croix ramène aux morceaux', () => {
   const s = setup(); s.click('close'); eq(s.went, ['#morceaux']); s.end();

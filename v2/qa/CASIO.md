@@ -115,3 +115,22 @@ Vérifie que « Moi » affiche 2.0.0-a7 (ou plus récent).
 - [ ] **60. Kaze en direct.** Pendant le défi, en haut à droite : Kaze (immobile), sa barre de vie qui baisse à chaque bonne note, et deux ronds pour les deux manches. Rien d'autre ne bouge pendant l'essai.
 - [ ] **61. Les manches.** Après une manche gagnée : « Touché ! Encore une manche. » ; après la deuxième : « Kaze s'incline. Bravo ! » avec Kaze qui salue.
 - [ ] **62. Entraînement en boucle.** Quelques pièces après plusieurs passages réussis (une pièce tous les trois, cinq au plus).
+
+# Pause et étape 4 avec les notes qui tombent (2.0.0-a8)
+
+Vérifie que « Moi » affiche 2.0.0-a8 (ou plus récent).
+
+**En adulte (Axel)**
+- [ ] **63. Pause dans un morceau.** Pendant un essai, le bouton pause (en haut à droite) fige tout : les notes, le métronome et les lumières. La feuille « Pause » propose Reprendre, Recommencer et Quitter.
+- [ ] **64. Reprendre en rythme.** En rythme, « Reprendre » repart au début de la mesure d'avant, avec le décompte du métronome. Les notes déjà jouées ne se rallument pas sur le Casio.
+- [ ] **65. Changer un réglage.** Dans la pause, change la vitesse (de 50 à 120 %), les lumières (Toutes, Une par mesure, Aucune) ou les noms des notes : « Reprendre » devient « Recommencer avec ces réglages ».
+- [ ] **66. Plus d'aides = entraînement.** Avec plus d'aides que l'étape (par exemple « Toutes » les lumières à l'étape 4), la feuille le dit ; à la fin, le résultat affiche « Essai d'entraînement » et l'étape n'est pas validée.
+- [ ] **67. Étape 4.** L'étape 4 (« en rythme, sans aides ») garde les notes qui tombent, sans lumières ni noms.
+- [ ] **68. Partition seule.** Réglages › « Notes qui tombent » coupé : la partition glisse seule, et le réglage reste au prochain lancement.
+- [ ] **69. Métronome.** Réglages › « Métronome » coupé : plus de clic, ni au départ ni pendant l'essai.
+- [ ] **70. Appli en arrière-plan.** Pendant un essai en rythme, passe sur une autre appli puis reviens : l'essai est en pause, pas perdu.
+- [ ] **71. Pause en leçon.** Pendant un exercice joué d'une leçon, le bouton pause marche aussi ; hors exercice, le même bouton ouvre les réglages.
+- [ ] **72. Pause en boucle.** Dans la boucle sur un passage, le bouton pause permet de changer la vitesse ou d'arrêter.
+
+**En enfant (Léonard)**
+- [ ] **73. Feuille courte.** La pause de Léonard ne montre que Reprendre, Recommencer, Plus lent / Plus vite, Lumières du Casio et Quitter.

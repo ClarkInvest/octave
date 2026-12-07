@@ -1,6 +1,6 @@
 /* Boucle sur un passage : la vitesse qui monte, le passage proposé, les pièces de l'enfant. Logique pure. */
 
-const STEP = 0.05, TOP = 1, FLOOR = 0.5;
+const STEP = 0.05, TOP = 1, FLOOR = 0.5, MAX = 1.2;
 const round = (x) => Math.round(x * 100) / 100;
 
 /** Vitesse de la boucle : +5 % après un passage réussi (2 étoiles ou plus), −5 % après deux ratés de suite. */
@@ -10,12 +10,15 @@ export function createLoopPace({ start = 0.7 } = {}) {
     factor: () => f,
     /** @param {number} stars étoiles du passage @returns {number} la vitesse du passage suivant */
     after(stars) {
-      if (stars >= 2) { fails = 0; f = round(Math.min(TOP, f + STEP)); }
+      /* la montée s'arrête à 100 % ; une vitesse choisie au-delà (pause) est gardée */
+      if (stars >= 2) { fails = 0; f = f >= TOP ? f : round(Math.min(TOP, f + STEP)); }
       else if (++fails >= 2) { fails = 0; f = round(Math.max(FLOOR, f - STEP)); }
       return f;
     },
     /** « Plus lent » : −5 % tout de suite */
-    slower() { fails = 0; f = round(Math.max(FLOOR, f - STEP)); return f; }
+    slower() { fails = 0; f = round(Math.max(FLOOR, f - STEP)); return f; },
+    /** vitesse choisie dans la feuille de pause (50 à 120 %) */
+    set(x) { fails = 0; f = round(Math.min(MAX, Math.max(FLOOR, x))); return f; }
   };
 }
 

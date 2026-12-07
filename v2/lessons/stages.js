@@ -8,8 +8,15 @@ export const STAGES = {
   r100: { id: 'r100', label: 'en rythme, 100 %', mode: 'rythme', factor: 1, names: false, fingers: false },
   /* onglet Morceaux : les lumières s'éteignent petit à petit (Casio et clavier à l'écran) */
   first85: { id: 'first85', label: 'en rythme, une lumière par mesure', mode: 'rythme', factor: 0.85, names: true, fingers: false, lights: 'first' },
-  lecture: { id: 'lecture', label: 'partition seule', mode: 'rythme', factor: 1, names: false, fingers: false, lights: 'none', fall: false }
+  /* les notes tombent toujours ; « partition seule » est un réglage (input.fall), au choix */
+  lecture: { id: 'lecture', label: 'en rythme, sans aides', mode: 'rythme', factor: 1, names: false, fingers: false, lights: 'none' }
 };
+
+const LIGHTS = { none: 0, first: 1, all: 2 };
+/** Plus d'aides que l'étape (lumières ou noms) : l'essai sert d'entraînement et ne valide pas l'étape. */
+export function helped(stage, { lights = 'all', names = false } = {}) {
+  return LIGHTS[lights] > LIGHTS[stage.lights || 'all'] || (!!names && !stage.names);
+}
 const DEFAULT = { adulte: ['attente', 'r85', 'r100'], enfant: ['attente', 'r85'] };
 const SONG = { adulte: ['attente', 'r85', 'first85', 'lecture'], enfant: ['attente', 'r85'] };
 

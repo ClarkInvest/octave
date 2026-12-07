@@ -1,7 +1,7 @@
 import { test, eq, ok } from './harness.js';
 import { allSongs, songById, advice, listSections } from '../songs/index.js';
 import { NOEL } from '../songs/noel.js';
-import { STAGES, songStagesFor, firstOfBars } from '../lessons/stages.js';
+import { STAGES, songStagesFor, firstOfBars, helped } from '../lessons/stages.js';
 import { buildTimeline } from '../play/timeline.js';
 
 const M = window.Music;
@@ -56,13 +56,23 @@ test('catalogue : Noël en tête en décembre, à la fin en mars', () => {
   eq(listSections(new Date(2027, 0, 6))[0].title, 'Noël');
   eq(listSections(new Date(2027, 0, 7)).at(-1).title, 'Noël');
 });
-test('étapes d’un morceau : les lumières s’éteignent jusqu’à la partition seule', () => {
+test('étapes d’un morceau : les lumières s’éteignent, les notes tombent toujours', () => {
   eq(songStagesFor('adulte').map((s) => s.id), ['attente', 'r85', 'first85', 'lecture']);
   eq(songStagesFor('enfant').map((s) => s.id), ['attente', 'r85']);
   const f = STAGES.first85, l = STAGES.lecture;
   eq([f.mode, f.factor, f.lights, f.fingers], ['rythme', 0.85, 'first', false]);
-  eq([l.mode, l.factor, l.lights, l.fall, l.names, l.fingers], ['rythme', 1, 'none', false, false, false]);
+  eq([l.mode, l.factor, l.lights, l.names, l.fingers], ['rythme', 1, 'none', false, false]);
+  ok(l.fall !== false, 'l’étape 4 garde les notes qui tombent'); eq(l.label, 'en rythme, sans aides');
   eq(STAGES.r85.lights || 'all', 'all');
+});
+test('aides en plus que l’étape : lumières ou noms', () => {
+  const l = STAGES.lecture, f = STAGES.first85, r = STAGES.r85;
+  eq(helped(l, { lights: 'none', names: false }), false);
+  eq(helped(l, { lights: 'first', names: false }), true, 'une lumière par mesure, c’est plus que rien');
+  eq(helped(f, { lights: 'all', names: true }), true, 'toutes les lumières, c’est plus qu’une par mesure');
+  eq(helped(l, { lights: 'none', names: true }), true, 'les noms');
+  eq(helped(r, { lights: 'none', names: false }), false, 'moins d’aides : jamais bloquant');
+  eq(helped(r, { lights: 'all', names: true }), false);
 });
 test('première note de chaque mesure : simple, accord, levée', () => {
   const ids = (song) => [...firstOfBars(buildTimeline(song))].sort((a, b) => a - b);

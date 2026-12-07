@@ -1,7 +1,7 @@
 import { test, eq, ok, fakeStorage } from './harness.js';
 import { createStore, migrate, KEY, SCHEMA } from '../store.js';
 
-const DEF_INPUT = { source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false };
+const DEF_INPUT = { source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true };
 
 test('sauvegarde : neuve', () => {
   const st = createStore(fakeStorage());
@@ -73,6 +73,16 @@ test('sauvegarde : réglages d’entrée', () => {
   const s = fakeStorage();
   createStore(s).setInput({ mic: true });
   eq(createStore(s).data.input.mic, true);
+});
+test('sauvegarde : notes qui tombent et métronome, oui par défaut, même dans une ancienne sauvegarde', () => {
+  const s = fakeStorage();
+  const st = createStore(s);
+  eq([st.data.input.fall, st.data.input.metro], [true, true]);
+  st.setInput({ fall: false, metro: false });
+  eq([createStore(s).data.input.fall, createStore(s).data.input.metro], [false, false]);
+  const old = fakeStorage();
+  old.setItem('octave2', JSON.stringify({ schema: 5, current: null, profiles: {}, input: { source: 'auto', lights: true } }));
+  eq([createStore(old).data.input.fall, createStore(old).data.input.metro], [true, true]);
 });
 
 test('migration 1 → 2 : étoiles gardées, champs ajoutés', () => {

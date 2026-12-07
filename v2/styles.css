@@ -225,10 +225,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ph-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .ph-text b { font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ph-text span { font-size: 13.5px; color: var(--mute); }
-.ph-dots { display: flex; gap: 6px; }
-.ph-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--velvet-2); }
-.ph-dots i.done { background: var(--amber); }
-.ph-dots i.now { background: var(--ivory); }
 .play-host { position: relative; min-height: 0; display: grid; }
 .play-foot { display: flex; gap: 10px; justify-content: center; align-items: center; padding: 10px 16px calc(10px + var(--safe-b)); background: #120F20; flex-wrap: wrap; }
 .play-foot .btn { flex: 1; max-width: 260px; }
@@ -287,11 +283,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .stage .play-in > .play { flex: 1; height: auto; }
 .retry { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
-/* ---------- Fenêtre de confirmation ---------- */
-.sheet { position: fixed; inset: 0; background: rgba(12, 10, 22, 0.72); display: grid; align-items: end; z-index: 10; }
-.sheet > div { background: var(--velvet); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 24px 22px calc(22px + var(--safe-b)); display: flex; flex-direction: column; gap: 12px; max-width: 620px; width: 100%; margin: 0 auto; }
-.sheet h3 { font-size: 26px; }
-.sheet p { margin: 0 0 6px; color: var(--mute); }
+/* (fenêtres qui montent du bas : practice.css) */
 
 /* ---------- Résultat ---------- */
 .result { text-align: center; min-height: 100dvh; }
@@ -405,18 +397,3 @@ a.song.mastered .s-state { color: var(--amber); font-weight: 600; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-/* outils d'un morceau : réécoute, progression, boucle */
-.tools-page { display: grid; gap: 16px; padding: 18px 18px 28px; align-content: start; }
-.tool-btns { display: grid; gap: 10px; }
-.tools-page .kbd-wrap { margin-top: 8px; }
-.progress-sum { font-size: 17px; line-height: 1.5; margin: 0; text-wrap: pretty; }
-.progress-fig { margin: 0; display: grid; gap: 8px; }
-.progress-chart { width: 100%; height: auto; overflow: visible; }
-.progress-chart .axis { stroke: rgba(244, 236, 221, 0.22); stroke-width: 1; }
-.progress-chart .ref { stroke: rgba(244, 236, 221, 0.18); stroke-width: 1; stroke-dasharray: 3 4; }
-.progress-chart .ref-label { fill: var(--mute); font-size: 11px; font-family: var(--body); }
-.progress-chart .line { fill: none; stroke: var(--lilac); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.progress-chart circle { fill: var(--lilac); stroke: var(--ink); stroke-width: 2; }
-.loop-setup { display: grid; gap: 12px; padding: 18px; align-content: start; }
-.loop-setup p { margin: 0; line-height: 1.5; }
-.sheet button[disabled] { opacity: 0.45; }

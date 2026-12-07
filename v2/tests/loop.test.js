@@ -24,6 +24,11 @@ test('boucle : « Plus lent » retire 5 %, jamais sous 50 %', () => {
   const p = createLoopPace({ start: 0.55 });
   eq(p.slower(), 0.5); eq(p.slower(), 0.5);
 });
+test('boucle : vitesse choisie à la pause, de 50 à 120 % ; au-delà de 100 %, une réussite la garde', () => {
+  const p = createLoopPace();
+  eq(p.set(1.1), 1.1); eq(p.after(3), 1.1, 'ne redescend pas à 100 %');
+  eq(p.set(2), 1.2); eq(p.set(0.1), 0.5);
+});
 test('boucle : le passage par défaut = la mesure la plus ratée et la suivante', () => {
   eq(defaultPassage(TL, []), { from: 1, to: 2 });
   eq(defaultPassage(TL, [{ lesson: 'morceau:x', bar: 2, misses: 1 }, { lesson: 'morceau:x', bar: 3, misses: 4 }], 'morceau:x'), { from: 3, to: 4 });

@@ -16,8 +16,12 @@ function context(kind = 'adulte') {
   const store = createStore(fakeStorage()); store.addProfile(kind === 'enfant' ? 'Léonard' : 'Axel', kind);
   const views = [], went = [], played = [];
   const playView = (el, opts) => {
-    const v = { opts, started: 0, stopped: 0, kb: { setLit() {} }, t0: () => 0,
-      start() { v.started++; }, stop() { v.stopped++; }, slower: () => opts.factor, factor: () => opts.factor, finish(r) { opts.onDone(r); } };
+    const v = { opts, started: 0, stopped: 0, resumed: 0, run: false, pz: false, kb: { setLit() {} }, t0: () => 0,
+      start() { v.started++; v.run = true; }, stop() { v.stopped++; v.run = false; },
+      running: () => v.run, paused: () => v.pz,
+      pause() { if (!v.run) return false; v.run = false; v.pz = true; return true; }, resume() { v.resumed++; v.pz = false; v.run = true; },
+      slower: () => opts.factor, factor: () => opts.factor, finish(r) { v.run = false; opts.onDone(r); },
+      hide() { v.run = false; v.pz = true; opts.onPause('hidden'); } };
     views.push(v); return v;
   };
   const recordings = createRecordings(fakeStorage());
@@ -82,6 +86,27 @@ test('boucle enfant : des pièces pour les passages réussis', () => {
   const c = context('enfant'); const m = mount(loop, c);
   m.click('go'); for (let i = 0; i < 3; i++) c.last().finish(res(0.95));
   m.click('stop'); eq(c.store.current().coins, 1); ok(/Entraînement/.test(m.root.textContent)); m.end();
+});
+const sheet = () => document.querySelector('.sheet.pause');
+test('boucle : pause, plus vite, le passage repart avec ces réglages', () => {
+  const c = context(); const m = mount(loop, c);
+  m.click('go'); m.click('pause'); ok(c.last().paused(), 'passage figé');
+  sheet().querySelector('#p-faster').click(); sheet().querySelector('[data-lights="none"]').click(); sheet().querySelector('#p-restart').click();
+  eq(c.last().opts.factor, 0.75); eq(c.last().opts.lightsMode, 'none'); eq(c.last().started, 1);
+  c.last().finish(res(0.9));
+  eq(c.last().opts.lightsMode, 'none', 'le passage suivant garde les réglages'); m.end();
+});
+test('boucle : pause, puis « Arrêter » affiche le bilan', () => {
+  const c = context(); const m = mount(loop, c);
+  m.click('go'); c.last().finish(res(0.9)); c.last().hide();
+  ok(sheet(), 'appli en arrière-plan : la pause s’ouvre');
+  eq(sheet().querySelector('#p-quit').textContent, 'Arrêter'); sheet().querySelector('#p-quit').click();
+  ok(/1 passage/.test(m.root.textContent), 'bilan'); m.end();
+});
+test('boucle : pause, reprendre', () => {
+  const c = context(); const m = mount(loop, c);
+  m.click('go'); m.click('pause'); sheet().querySelector('#p-resume').click();
+  eq(c.last().resumed, 1); m.end();
 });
 test('écoute : sans enregistrement, on invite à jouer', () => {
   const c = context(); const m = mount(tools.ecoute, c, 'ST');

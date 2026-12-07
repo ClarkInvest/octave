@@ -1,5 +1,6 @@
 /* La vue de jeu : partition, notes qui tombent, clavier et lumières du Casio, pour un essai.
    « attente » : la chute s'arrête sur la note attendue. « rythme » : une mesure de décompte, puis le temps avance.
+   pause() fige l'essai ; resume() le reprend (en rythme, une mesure avant, en guise de décompte).
    Horloge (now), images (raf/caf) et document sont injectables pour les tests. */
 import { renderKeyboard } from '../ui/keyboard.js';
 import { createLights } from '../ui/lights.js';
@@ -43,8 +44,8 @@ const NO_FALL = { resize() {}, draw() {} };
 export function mountPlayView(el, opts) {
   const { tl, mode, names = true, fingers = true, engine: E = window.Engine, now = () => performance.now(),
     raf = (f) => requestAnimationFrame(f), caf = (id) => cancelAnimationFrame(id), doc = document,
-    hidden = () => doc.hidden, onDone = () => {}, onAbort = () => {}, onNote = () => {}, src = () => 'ecran', lightsOn = () => true,
-    lightsMode = 'all', fall: withFall = true } = opts;
+    hidden = () => doc.hidden, onDone = () => {}, onPause = () => {}, onNote = () => {}, src = () => 'ecran', lightsOn = () => true,
+    metroOn = () => true, lightsMode = 'all', fall: withFall = true } = opts;
   const tempo = opts.tempo || tl.tempo;
   let factor = opts.factor ?? 1;
   const firsts = lightsMode === 'first' ? firstOfBars(tl) : null;
@@ -56,8 +57,11 @@ export function mountPlayView(el, opts) {
   score.show(0);   /* la partition se lit avant de jouer */
   const fall = withFall ? createFall(ui.canvas, { lane: kb.lane, bar: tl.bar, names }) : NO_FALL;
   const metro = opts.metronome || createMetronome({ engine: E, now });
-  let judge = null, running = false, frameId = null, t0 = 0, last = 0, tBeats = 0, beat = 1000, litKey = '';
+  let judge = null, running = false, paused = false, frameId = null, t0 = 0, last = 0, tBeats = 0, beat = 1000, litKey = '';
   const marked = new Set();
+  const judged = new Set(); /* notes déjà jouées (ou ratées) avant une pause : elles ne se rallument pas à la reprise */
+  /* le métronome compte une mesure avant le temps `k` (début de l'essai, ou point de reprise) */
+  const count = (k) => { if (metroOn()) metro.start(t0 + (k + tl.bar) * beat, beat, tl.bar); };
 
   function halt() {
     running = false;
@@ -71,11 +75,33 @@ export function mountPlayView(el, opts) {
     halt();
     beat = beatMs(tempo, factor);
     judge = mode === 'rythme' ? createRhythmJudge(tl, { beatMs: beat, src: src() }) : createWaitJudge(tl);
-    marked.clear();
-    running = true;
-    if (mode === 'rythme') { t0 = now() + tl.bar * beat; tBeats = -tl.bar; metro.start(t0, beat, tl.bar); }
+    marked.clear(); judged.clear();
+    running = true; paused = false;
+    if (mode === 'rythme') { t0 = now() + tl.bar * beat; tBeats = -tl.bar; count(-tl.bar); }
     else { tBeats = -LEAD; last = now(); }
     fall.resize(); score.show(0);
+    frameId = raf(frame);
+  }
+
+  /** fige l'essai (le juge garde ses notes) ; @returns false s'il n'y a pas d'essai en cours */
+  function pause() {
+    if (!running) return false;
+    if (mode === 'rythme') tBeats = (now() - t0) / beat;
+    judge.result().notes.forEach((s) => { if (s.hit || s.grade === 'miss') judged.add(s.i); });
+    halt();
+    paused = true;
+    return true;
+  }
+
+  /* en rythme, on repart au début de la mesure qui précède la pause : elle sert de décompte */
+  function resume() {
+    if (!paused) return;
+    paused = false; running = true;
+    if (mode === 'rythme') {
+      const k = Math.floor(tBeats / tl.bar) * tl.bar - tl.bar;
+      t0 = now() - k * beat; tBeats = k;
+      count(k);
+    } else last = now();
     frameId = raf(frame);
   }
 
@@ -91,7 +117,7 @@ export function mountPlayView(el, opts) {
      En attente, la note clignote en tombant et s'allume quand elle atteint la ligne. */
   function guide(states) {
     if (mode === 'rythme') {
-      const live = tl.notes.filter((n) => states[n.i].grade !== 'miss');
+      const live = tl.notes.filter((n) => states[n.i].grade !== 'miss' && !judged.has(n.i));
       const cur = live.filter((n) => n.t - EARLY <= tBeats && tBeats < n.t + n.d);
       return [cur, firstGroup(live.filter((n) => !states[n.i].hit && n.t - EARLY > tBeats && n.t - tBeats <= SOON))];
     }
@@ -167,17 +193,19 @@ export function mountPlayView(el, opts) {
   }
 
   const off = E.on(onInput);
-  const onVis = () => { if (running && mode === 'rythme' && hidden()) { halt(); onAbort('hidden'); } };
+  /* appli en arrière-plan (écran éteint, autre appli) : l'essai en rythme se met en pause */
+  const onVis = () => { if (running && mode === 'rythme' && hidden() && pause()) onPause('hidden'); };
   const onResize = () => fall.resize();
   doc.addEventListener('visibilitychange', onVis);
   window.addEventListener('resize', onResize);
 
   return {
-    kb, start,
+    kb, start, pause, resume,
     /** instant (horloge now) du premier temps de l'essai en rythme */
     t0: () => t0,
     factor: () => factor,
     running: () => running,
+    paused: () => paused,
     /** −10 % de tempo (50 % au plus bas) ; l'essai en cours repart du début, sans résultat */
     slower() {
       if (factor <= FLOOR + 1e-9) return factor;
@@ -186,7 +214,7 @@ export function mountPlayView(el, opts) {
       return factor;
     },
     stop() {
-      halt();
+      halt(); paused = false;
       off();
       doc.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('resize', onResize);
