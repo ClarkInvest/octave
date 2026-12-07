@@ -223,3 +223,12 @@ Vérifie que « Moi » affiche 2.15 (ou plus récent). Le service worker peut ga
 - [ ] **118. Replier.** Dans Mes morceaux et le catalogue, toucher le titre d'un groupe (ex. « Classique ») le replie ; la flèche tourne. Il reste replié quand tu reviens. Pendant une recherche, tout est ouvert.
 - [ ] **119. Cacher ma liste.** Dans le catalogue, la coche « Cacher les morceaux de ma liste » ne laisse que les morceaux à ajouter, aussi pendant la recherche.
 - [ ] **120. Le parcours.** Sur l'accueil, « Voir tout le parcours » est un vrai bouton, bien visible sous le chapitre.
+
+## 2.16 : le pupitre (mode Partition)
+Vérifie que « Moi » affiche 2.16 (ou plus récent).
+- [ ] **121. Le bouton.** Sur la page d'un morceau, « Partition » ouvre le pupitre (pas dans le profil de Léonard).
+- [ ] **122. Pages, sur la tablette.** En portrait puis en paysage, la page ressemble à une partition papier ; « Page 1 sur N ». On tourne avec ‹ ›, en touchant le bord droit ou gauche, en balayant. Tourner la tablette refait la mise en page.
+- [ ] **123. Pédale tourne-page.** Si tu as une pédale Bluetooth (ou un clavier), les flèches et Page suivante tournent les pages.
+- [ ] **124. Défilement.** Réglages → Défilement, puis ▶ : décompte au métronome, le curseur avance au tempo et la ligne en cours reste en haut. Pause, puis ▶ : reprise au début de la mesure. ↺ : retour au début.
+- [ ] **125. Métronome.** Tempo −/+ et curseur, « Tempo du morceau », décompte 0 à 4 mesures, accent sur le 1er temps, volume. Le tempo est gardé pour ce morceau.
+- [ ] **126. Taille et noms.** « Taille » Petite / Moyenne / Grande change le nombre de mesures par ligne ; « Noms des notes » les retire.

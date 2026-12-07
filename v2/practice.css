@@ -154,3 +154,29 @@
 .tour .stop.done, .tour .stop.now { cursor: pointer; }
 .parcours.kid .pc-l { padding: 13px 0; }
 .parcours.kid .pc-txt b { font-size: 18px; }
+
+/* 2.16 : le pupitre (#partition-ID), partition sur papier ivoire, en pages ou en défilement */
+.app.score { height: 100dvh; display: flex; flex-direction: column; max-width: 1440px; }
+.score-page { flex: 1; min-height: 0; position: relative; padding: 4px 12px 8px; overflow-y: auto; }
+.score-page.mode-pages { overflow: hidden; touch-action: pan-y; }
+.paper { background: #F7F1E6; color: #15121F; border-radius: 14px; padding: 12px 0; display: flex; flex-direction: column; gap: 20px;
+  box-shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(0, 0, 0, 0.05); user-select: none; -webkit-user-select: none; }
+.mode-pages .paper { min-height: 100%; }
+.sl { position: relative; width: 100%; }
+.sl svg { display: block; width: 100%; height: 100%; }
+.s-cursor { position: absolute; top: 6%; bottom: 6%; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--amber-deep); box-shadow: 0 0 10px rgba(232, 150, 42, 0.8); }
+.score-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + var(--safe-b)); }
+.score-foot #s-page { flex: 1; text-align: center; color: var(--mute); font-size: 15px; }
+.score-foot .icon-btn { color: var(--ivory); }
+.score-foot .icon-btn[disabled] { opacity: 0.3; }
+.flip svg { transform: scaleX(-1); }
+.s-metro { width: auto; min-height: 44px; padding: 8px 14px; font-size: 15px; gap: 6px; flex: none; }
+.s-metro svg { width: 18px; height: 18px; }
+.s-metro[aria-pressed="true"] { background: var(--amber); color: var(--ink); }
+.s-play { width: 76px; min-height: 56px; flex: none; margin: 0 auto; }
+.s-count { position: absolute; right: 16px; color: var(--mute); font-size: 15px; }
+.score-foot { position: relative; }
+.sheet.score-set input[type="range"] { width: 100%; accent-color: var(--amber); }
+.sheet.score-set .p-row input[type="range"] { width: 55%; }
+.sheet.score-set #ss-bpm-v { font: 600 22px var(--display); }
+.sheet.score-set .seg button { min-width: 44px; }

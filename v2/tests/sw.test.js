@@ -10,7 +10,8 @@ const EXPECTED = ['./', './index.html', './version.js', './engine.js', './music.
   './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', './screens/song-play.js', './screens/songs.js', './screens/loop.js', './screens/song-tools.js', './screens/song-page.js', './screens/free.js', './songs/index.js', './songs/simplify.js', './songs/parts.js',
   './songs/library.js', './songs/catalog.js', './screens/catalogue.js', './catalogue/index.json',
   './signal/journal.js', './signal/snapshot.js', './signal/reports.js', './ui/report.js', './screens/parcours.js',
-  './theme.css', './ui/cover.js', './songs/sort.js'];
+  './theme.css', './ui/cover.js', './songs/sort.js',
+  './play/sheet.js', './screens/partition.js', './ui/sheet-settings.js'];
 
 const swText = async () => (await fetch('sw.js', { cache: 'no-store' })).text();
 

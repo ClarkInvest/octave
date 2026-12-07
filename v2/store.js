@@ -17,6 +17,8 @@ const WEAK_MAX = 50, TRIES_MAX = 30;
 /* les choix du jeu libre (#jouer-ID), par profil ; lus avec ces valeurs par défaut, sans migration */
 const FREE = { lvl: 0, hands: 'both', mode: 'attente', factor: 0.85, lights: 'all', names: true };
 /* tri et vue de « Mes morceaux » (mine) et du catalogue (cat), par profil (2.15) ; sans migration */
+/* le pupitre (#partition-ID, 2.16), par profil ; le tempo est gardé morceau par morceau (bpm) ; sans migration */
+const SHEET = { mode: 'pages', lvl: 0, metro: true, count: 1, accent: true, volume: 0.7, names: true, zoom: 1, bpm: {} };
 const LIST = { sort: 'genre', view: 'cards', closed: [], hideMine: false }, LIST_SORTS = ['genre', 'level', 'author', 'az', 'prog'], LIST_VIEWS = ['cards', 'compact'];
 
 /* schéma 1 → 2 : pièces, mesures ratées, et l'avancement dans chaque leçon (étape du morceau, réussites, partie) */
@@ -192,6 +194,22 @@ export function createStore(storage = localStorage) {
     removeMine(id) { const p = store.current(); if (!p) return; p.mine = (p.mine || []).filter((x) => x !== id); store.save(); },
     freePrefs() { return { ...FREE, ...(store.current()?.free || {}) }; },
     setFreePrefs(patch) { const p = store.current(); if (p) { p.free = { ...store.freePrefs(), ...patch }; store.save(); } },
+    sheetPrefs() { const s = { ...SHEET, ...(store.current()?.sheet || {}) }; s.bpm = { ...s.bpm }; return s; },
+    setSheetPrefs(patch = {}) {
+      const p = store.current(); if (!p) return;
+      const s = store.sheetPrefs(), bool = (k) => { if (typeof patch[k] === 'boolean') s[k] = patch[k]; };
+      if (['pages', 'scroll'].includes(patch.mode)) s.mode = patch.mode;
+      if ([0, 1, 2].includes(patch.lvl)) s.lvl = patch.lvl;
+      if (Number.isInteger(patch.count) && patch.count >= 0 && patch.count <= 4) s.count = patch.count;
+      if (typeof patch.volume === 'number' && patch.volume >= 0 && patch.volume <= 1) s.volume = Math.round(patch.volume * 100) / 100;
+      if ([0.8, 1, 1.25].includes(patch.zoom)) s.zoom = patch.zoom;
+      bool('metro'); bool('accent'); bool('names');
+      Object.entries(patch.bpm || {}).forEach(([id, n]) => {
+        if (n === null) delete s.bpm[id];
+        else if (Number.isInteger(n) && n >= 30 && n <= 200) s.bpm[id] = n;
+      });
+      p.sheet = s; store.save();
+    },
     listPrefs(where) { const l = { ...LIST, ...(store.current()?.lists?.[where] || {}) }; l.closed = l.closed.slice(); return l; },
     /* closed : les groupes repliés (« tri:titre ») ; hideMine : le catalogue cache les morceaux de ma liste */
     setListPrefs(where, { sort, view, closed, hideMine } = {}) {

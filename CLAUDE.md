@@ -247,9 +247,18 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - **`songs/sort.js`** : `SORTS`, `sortsFor(where, kid)`, `groupList(list, sort, { date, progress })` (Noël en tête du 1er novembre au 6 janvier), `searchEntries` (sans accents), `featured` (un morceau hors de la liste, stable dans la journée), `withMeta`.
   - **Écrans.** `screens/songs.js` exporte `sortBar`, `viewBar`, `groupHead`, `levelDots`, réutilisés par `screens/catalogue.js`. Les filtres du catalogue ont été remplacés par la recherche et les tris. Vues : `.cards` (grille) ou `.compact` dans Mes morceaux ; `.rail` (rangée par groupe) ou `.compact` dans le catalogue.
   - **Sauvegarde** : `profile.lists = { mine, cat }` (`sort`, `view`), lus avec des valeurs par défaut, sans migration (`store.listPrefs`, `setListPrefs` refuse une valeur inconnue). Un tri non permis à l'enfant revient à « par genre ».
-  - **Suite** : 2.16 le mode Partition et le métronome réglable, puis la version Complète, l'import MIDI, le chapitre 3.
+  - **Suite** : 2.16 le mode Partition et le métronome réglable (fait), puis la version Complète, l'import MIDI, le chapitre 3.
 
 - **2.15.1 (demande d'Axel).** Groupes repliables dans Mes morceaux et le catalogue : le titre est un bouton `.g-toggle` (`groupHead(g, key, open)`, `toggleGroup` dans `screens/songs.js`), la clé « tri:titre » va dans `lists.<where>.closed` ; pendant une recherche, tout est ouvert. Catalogue : coche `#hide-mine` (« Cacher les morceaux de ma liste », `lists.cat.hideMine`). Accueil : « Voir tout le parcours » devient un bouton (`a.btn.quiet.to-path`).
+
+- **Pupitre, mode Partition (2.16).** Spec `docs/superpowers/specs/2026-12-08-octave2-partition-design.md`.
+  - Page du morceau : bouton « Partition » (`#score`, adulte seulement) vers la route plein écran `#partition-ID` (`screens/partition.js`, classe `.app.score`, sans aurore). Pas de jugement : on joue sur le Casio.
+  - **Pages** : papier ivoire, lignes de N mesures, autant de lignes que la hauteur permet ; on tourne avec ‹ ›, le bord gauche/droit de la page, un balayage, ou le clavier (flèches, Page suivante/précédente, Espace : les pédales tourne-page Bluetooth). Métronome libre (bouton ♩ BPM).
+  - **Défilement** : lecture / pause / recommencer, décompte, curseur au tempo, la ligne en cours remonte au tiers haut ; la reprise repart du début de la mesure.
+  - **`play/sheet.js`** : `beatUnits`, `perLineFor(width, tl, zoom)`, `layout`, `lineBox`, `lineSvg` (via `Music.staff`), `paginate`, `linesPerPage`, `cursorAt`.
+  - **Métronome** : `start(atMs, beatMs, perBar, { count, accent, volume })` (décompte 0 à 4 mesures ; anciens appels inchangés).
+  - **Réglages** (`ui/sheet-settings.js`) : lecture, version, tempo (30–200, par morceau), métronome, décompte, accent, volume, noms, taille. Sauvegarde `profile.sheet` (`store.sheetPrefs` / `setSheetPrefs`, sans migration).
+  - Dans le navigateur de Claude, requestAnimationFrame peut s'arrêter quand le volet est en arrière-plan : le défilement se vérifie sur le téléphone ou la tablette.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

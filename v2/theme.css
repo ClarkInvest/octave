@@ -19,7 +19,7 @@ body { background: var(--ink); }
     radial-gradient(30% 30% at 60% 70%, rgba(255, 182, 72, 0.16), transparent 70%);
   animation: breathe 16s ease-in-out infinite alternate; }
 @keyframes breathe { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(4%, 3%, 0) scale(1.08); opacity: 0.9; } }
-body:has(.app.lesson) .aurora { display: none; }
+body:has(.app.lesson) .aurora, body:has(.app.score) .aurora { display: none; }
 
 /* ---------- Verre dépoli au bord lumineux ---------- */
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); position: relative; }

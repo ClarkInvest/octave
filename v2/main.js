@@ -6,6 +6,7 @@ import { ICON } from './ui/dom.js';
 import * as welcome from './screens/welcome.js';
 import * as home from './screens/home.js';
 import * as lesson from './screens/lesson.js';
+import * as partition from './screens/partition.js';
 import * as result from './screens/result.js';
 import * as play from './screens/play.js';
 import * as me from './screens/me.js';
@@ -25,7 +26,7 @@ import { setupReport, reportProblem } from './ui/report.js';
 import { library } from './songs/library.js';
 import { syncMissing } from './songs/catalog.js';
 
-export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, boucle: loop, ecoute, progres, parcours };
+export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, boucle: loop, ecoute, progres, parcours, partition };
 /* l'onglet allumé pour les écrans qui ne sont pas des onglets */
 const TAB_OF = { cable: 'moi', catalogue: 'morceaux', parcours: 'accueil' };
 /* le petit bouton « Signaler un problème », sur les écrans à onglets seulement (jamais pendant un essai) */
@@ -36,7 +37,7 @@ export const TABS = [
   { name: 'famille', label: 'Famille', icon: 'famille' },
   { name: 'moi', label: 'Moi', icon: 'moi' }
 ];
-const FULLSCREEN = ['bienvenue', 'nouveau', 'lecon', 'jeu', 'morceau', 'apprendre', 'jouer', 'resultat', 'boucle', 'ecoute', 'progres'];
+const FULLSCREEN = ['bienvenue', 'nouveau', 'lecon', 'jeu', 'morceau', 'apprendre', 'jouer', 'resultat', 'boucle', 'ecoute', 'progres', 'partition'];
 
 export function parse(hash) {
   const s = String(hash || '').replace(/^#/, '');
@@ -88,7 +89,7 @@ export function start() {
     document.documentElement.dataset.kind = p?.kind || 'adulte';
     voice.setEnabled(p ? p.voice !== false : true);
     const full = FULLSCREEN.includes(target);
-    app.className = 'app' + (target === 'lecon' || target === 'jeu' || target === 'apprendre' || target === 'jouer' || target === 'boucle' ? ' lesson' : '');
+    app.className = 'app' + (target === 'lecon' || target === 'jeu' || target === 'apprendre' || target === 'jouer' || target === 'boucle' ? ' lesson' : target === 'partition' ? ' score' : '');
     app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + BUG + tabbar(TAB_OF[target] || target);
     app.querySelector('.bug')?.addEventListener('click', ctx.report);
     const root = full ? app : app.querySelector('#page');

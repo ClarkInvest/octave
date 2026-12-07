@@ -38,6 +38,7 @@ export function render(root, ctx, id) {
       '<button class="btn choice-btn" id="learn"><b>Apprendre</b><small>' + esc(learnState(prog, kind, learnPlan(song, kind))) + '</small></button>' +
       '<button class="btn quiet choice-btn" id="play"><b>Jouer</b><small>' +
         (kid ? 'Pour le plaisir, en version facile ou normale' : 'Tu choisis la version, la vitesse et les aides') + '</small></button>' +
+      (kid ? '' : '<button class="btn quiet choice-btn" id="score"><b>Partition</b><small>En pages ou en défilement, avec le métronome</small></button>') +
       '<button class="link" id="tools">Travailler</button>' +
       (ctx.store.mine().includes(id) ? '<button class="link" id="remove">Retirer de mes morceaux</button>'
         : '<button class="link" id="add">Ajouter à mes morceaux</button>') +
@@ -47,6 +48,7 @@ export function render(root, ctx, id) {
 
   root.querySelector('#learn').addEventListener('click', () => ctx.go('#apprendre-' + id));
   root.querySelector('#play').addEventListener('click', () => ctx.go('#jouer-' + id));
+  root.querySelector('#score')?.addEventListener('click', () => ctx.go('#partition-' + id));
   root.querySelector('#tools').addEventListener('click', () => openTools(ctx, id));
   root.querySelector('#close').addEventListener('click', () => ctx.go('#morceaux'));
   /* retirer ne touche pas à la progression : si on le remet, on retrouve tout */
