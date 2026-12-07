@@ -404,3 +404,19 @@ a.song.mastered .s-state { color: var(--amber); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* outils d'un morceau : réécoute, progression, boucle */
+.tools-page { display: grid; gap: 16px; padding: 18px 18px 28px; align-content: start; }
+.tool-btns { display: grid; gap: 10px; }
+.tools-page .kbd-wrap { margin-top: 8px; }
+.progress-sum { font-size: 17px; line-height: 1.5; margin: 0; text-wrap: pretty; }
+.progress-fig { margin: 0; display: grid; gap: 8px; }
+.progress-chart { width: 100%; height: auto; overflow: visible; }
+.progress-chart .axis { stroke: rgba(244, 236, 221, 0.22); stroke-width: 1; }
+.progress-chart .ref { stroke: rgba(244, 236, 221, 0.18); stroke-width: 1; stroke-dasharray: 3 4; }
+.progress-chart .ref-label { fill: var(--mute); font-size: 11px; font-family: var(--body); }
+.progress-chart .line { fill: none; stroke: var(--lilac); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.progress-chart circle { fill: var(--lilac); stroke: var(--ink); stroke-width: 2; }
+.loop-setup { display: grid; gap: 12px; padding: 18px; align-content: start; }
+.loop-setup p { margin: 0; line-height: 1.5; }
+.sheet button[disabled] { opacity: 0.45; }

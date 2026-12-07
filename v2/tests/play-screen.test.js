@@ -81,7 +81,7 @@ test('jeu : enfant, boss deux fois', async () => {
   const s = setup('enfant', { stage: 1 });
   ok(!s.root.querySelector('#listen.btn'), 'pas d’écoute imposée');
   s.click('go'); s.last().finish(res('rythme', 0.9));
-  eq(s.store.lesson('LT').passes, 1); ok(/Pas mal… Encore une fois !/.test(s.root.textContent), 'encore');
+  eq(s.store.lesson('LT').passes, 1); ok(/Touché ! Encore une manche/.test(s.root.textContent), 'encore');
   ok(s.root.querySelector('.tcard .kaze.m-defi'), 'Kaze relance le duel');
   /* Kaze à côté du bilan, pas en dessous : sinon la carte déborde sur le clavier du téléphone */
   ok(s.root.querySelector('.tcard.duel > .kaze + .t-body .t-acc'), 'Kaze à gauche, bilan à droite');
@@ -94,7 +94,9 @@ test('jeu enfant : Kaze te défie avant le boss', () => {
   ok(s.root.querySelector('.tcard.duel .kaze.m-defi'), 'carte de duel');
   ok(/Kaze te défie : joue le morceau deux fois sans faute !/.test(s.root.textContent), 'texte');
   s.click('go');
-  ok(!s.root.querySelector('.duel') && !s.root.querySelector('.char'), 'rien pendant l’essai'); s.end();
+  ok(!s.root.querySelector('.duel'), 'plus de carte pendant l’essai');
+  /* seul reste le portrait fixe de Kaze, dans le bandeau du haut (loin du clavier) */
+  eq([...s.root.querySelectorAll('.char')].every((c) => c.closest('.play-head .boss')), true, 'aucun personnage ailleurs'); s.end();
 });
 test('jeu enfant : pas de duel à la première étape', () => {
   const s = setup('enfant');

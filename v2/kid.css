@@ -54,6 +54,18 @@
 .tcard.duel .t-body { flex: 1; min-width: 0; }
 .tcard.duel .t-stars { justify-content: flex-start; }
 .tcard.duel .kaze { width: 92px; flex: none; }
+
+/* le boss pendant le duel : bandeau fixe en haut (rien ne bouge pendant l'essai) */
+.boss { display: flex; align-items: center; gap: 8px; flex: none; }
+.boss .kaze { width: 38px; height: 42px; }
+.boss .kaze, .boss .kaze * { animation: none !important; }
+.boss-body { display: grid; gap: 5px; width: 92px; }
+.boss-life { height: 8px; border-radius: 4px; background: rgba(244, 236, 221, 0.14); overflow: hidden; }
+.boss-life i { display: block; height: 100%; border-radius: 4px; background: var(--coral); }
+.boss-wins { display: flex; gap: 6px; }
+.boss-wins i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(244, 236, 221, 0.45); }
+.boss-wins i.on { background: var(--amber); border-color: var(--amber); }
+.play-head:has(.boss) .ph-dots { display: none; }
 .tcard .kaze { width: 84px; margin: 4px auto 0; }
 
 /* ——— résultat enfant : la fête ——— */

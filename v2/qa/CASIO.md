@@ -98,3 +98,20 @@ Vérifie que « Moi » affiche 2.0.0-a6.2 (ou plus récent).
 - [ ] **51. Muettes.** En jouant un morceau, les touches du Casio s'allument presque sans son. Si plus rien ne s'allume, « Moi › Câble MIDI › Son des lumières › Avec le son », et note-le.
 - [ ] **52. La note suivante clignote.** En mode « en attente », la touche clignote pendant que la note tombe, puis reste allumée quand la note touche la ligne.
 - [ ] **53. À l'heure.** En rythme, la touche s'allume au moment où la note touche la ligne (un tout petit peu avant), pas un temps avant, et reste allumée tant que la note dure.
+
+# Morceaux, étape 3b (2.0.0-a7)
+
+Vérifie que « Moi » affiche 2.0.0-a7 (ou plus récent).
+
+**En adulte (Axel)**
+- [ ] **54. Travailler.** Sur l'écran d'un morceau, le lien « Travailler » ouvre trois choix : « Boucle sur un passage », « Réécouter » (grisé tant que tu n'as joué aucun essai en rythme) et « Ma progression ».
+- [ ] **55. La boucle.** Choisis deux mesures : la partition montre le passage. « Jouer en boucle » le rejoue tout seul, sans pause ; la vitesse monte de 5 % après chaque passage réussi et redescend après deux ratés de suite. « Arrêter » affiche le bilan (passages, réussis, meilleure précision, vitesse atteinte).
+- [ ] **56. Les lumières en boucle.** Sur le Casio, les touches du passage s'allument à chaque tour, à l'heure.
+- [ ] **57. Réécouter.** Après un essai en rythme, « Réécouter mon essai » rejoue tes notes (au son de l'appli, touches allumées à l'écran). « Le modèle puis moi » joue le morceau à ta vitesse, puis ton essai.
+- [ ] **58. Ma progression.** La courbe montre un point par essai, du plus ancien au plus récent, avec les lignes 80 et 95. Le résumé donne ton record et ta moyenne récente.
+- [ ] **59. Rien perdu.** Étoiles, étapes et essais des morceaux sont toujours là après la mise à jour.
+
+**En enfant (Léonard)**
+- [ ] **60. Kaze en direct.** Pendant le défi, en haut à droite : Kaze (immobile), sa barre de vie qui baisse à chaque bonne note, et deux ronds pour les deux manches. Rien d'autre ne bouge pendant l'essai.
+- [ ] **61. Les manches.** Après une manche gagnée : « Touché ! Encore une manche. » ; après la deuxième : « Kaze s'incline. Bravo ! » avec Kaze qui salue.
+- [ ] **62. Entraînement en boucle.** Quelques pièces après plusieurs passages réussis (une pièce tous les trois, cinq au plus).

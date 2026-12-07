@@ -5,10 +5,10 @@ const DEF_INPUT = { source: 'auto', channel: 1, leftChannel: 1, lights: true, vo
 
 test('sauvegarde : neuve', () => {
   const st = createStore(fakeStorage());
-  eq(st.data, { schema: 4, current: null, profiles: {}, input: DEF_INPUT });
+  eq(st.data, { schema: 5, current: null, profiles: {}, input: DEF_INPUT });
   eq(st.notice, null);
   eq(st.current(), null);
-  eq([KEY, SCHEMA], ['octave2', 4]);
+  eq([KEY, SCHEMA], ['octave2', 5]);
 });
 
 test('sauvegarde : aller-retour', () => {
@@ -45,15 +45,15 @@ test('sauvegarde : abîmée, copie gardée et départ à neuf', () => {
 
 test('sauvegarde : venue du futur, jamais écrasée', () => {
   const s = fakeStorage();
-  const raw = JSON.stringify({ schema: 5, profiles: { x: {} } });
+  const raw = JSON.stringify({ schema: 6, profiles: { x: {} } });
   s.setItem('octave2', raw);
   const st = createStore(s);
   eq(st.notice, 'corrupt');
   eq(s.getItem('octave2.corrupt'), raw);
 });
 
-test('sauvegarde : migrate schéma 4 et futur', () => {
-  const d = { schema: 4, current: null, profiles: {}, input: DEF_INPUT };
+test('sauvegarde : migrate schéma 5 et futur', () => {
+  const d = { schema: 5, current: null, profiles: {}, input: DEF_INPUT };
   eq(migrate(d), d);
   let threw = false;
   try { migrate({ schema: 9 }); } catch (e) { threw = e.message === 'schema-futur'; }
@@ -78,7 +78,7 @@ test('sauvegarde : réglages d’entrée', () => {
 test('migration 1 → 2 : étoiles gardées, champs ajoutés', () => {
   const v1 = { schema: 1, current: 'p1', input: {}, profiles: { p1: { id: 'p1', name: 'Axel', kind: 'adulte', voice: true, lessons: { L1: { stars: 3, best: 1, at: 5 } } } } };
   const d = migrate(JSON.parse(JSON.stringify(v1)));
-  eq(d.schema, 4);
+  eq(d.schema, 5);
   eq(d.profiles.p1.lessons.L1, { stars: 3, best: 1, at: 5, stage: 0, passes: 0, part: 0 });
   eq(d.profiles.p1.coins, 0); eq(d.profiles.p1.weak, []);
   eq(d.profiles.p1.songs, {});
@@ -88,7 +88,7 @@ test('migration 2 → 3 : leçons intactes, morceaux ajoutés', () => {
   const v2 = { schema: 2, current: 'p1', input: DEF_INPUT, profiles: { p1: { id: 'p1', name: 'Axel', kind: 'adulte', voice: true, coins: 4, weak: [{ lesson: 'L3', bar: 2, misses: 3, at: 1 }], lessons: { L3: L } } } };
   const s = fakeStorage(); s.setItem('octave2', JSON.stringify(v2));
   const st = createStore(s);
-  eq(st.notice, null); eq(st.data.schema, 4);
+  eq(st.notice, null); eq(st.data.schema, 5);
   eq(st.current().lessons.L3, L); eq(st.current().coins, 4); eq(st.current().weak.length, 1);
   eq(st.current().songs, {});
 });
@@ -111,7 +111,7 @@ test('migration : une sauvegarde v1 rechargée garde L1', () => {
   s.setItem('octave2', JSON.stringify({ schema: 1, current: 'p1', input: {}, profiles: { p1: { id: 'p1', name: 'Axel', kind: 'adulte', voice: true, lessons: { L1: { stars: 3, best: 1, at: 5 } } } } }));
   const st = createStore(s);
   eq(st.notice, null); eq(st.lesson('L1').stars, 3); eq(st.lesson('L1').stage, 0);
-  st.save(); eq(JSON.parse(s.getItem('octave2')).schema, 4);
+  st.save(); eq(JSON.parse(s.getItem('octave2')).schema, 5);
 });
 test('progression : valeurs par défaut', () => {
   const st = createStore(fakeStorage()); st.addProfile('Axel', 'adulte');
@@ -148,7 +148,7 @@ test('profils : passer de l’un à l’autre sans rien perdre', () => {
   eq(st.current().name, 'Axel'); eq(st.lesson('L1').stars, 3);
   eq(createStore(s).current().id, axel.id); /* gardé après rechargement */
   eq(st.switchProfile('inconnu'), false); eq(st.current().id, axel.id);
-  eq(st.data.schema, 4);
+  eq(st.data.schema, 5);
 });
 test('migration 3 → 4 : lumières sur le canal 1, comme l’ancienne appli', () => {
   const v3 = (input) => ({ schema: 3, current: null, profiles: {}, input });
@@ -157,5 +157,20 @@ test('migration 3 → 4 : lumières sur le canal 1, comme l’ancienne appli', (
   /* un réglage choisi à la main (autre que 4 et 3) est gardé */
   eq(migrate(v3({ channel: 2, leftChannel: 2 })).input, { channel: 2, leftChannel: 2 });
   eq(migrate(v3({ channel: 4, leftChannel: 4 })).input, { channel: 4, leftChannel: 4 });
-  eq(migrate(v3({ channel: 4, leftChannel: 3 })).schema, 4);
+  eq(migrate(v3({ channel: 4, leftChannel: 3 })).schema, 5);
+});
+test('migration 4 → 5 : les essais des morceaux restent intacts', () => {
+  const tries = [{ at: 9, acc: 0.8, stage: 1 }, { at: 5, acc: 0.6, stage: 0 }];
+  const v4 = { schema: 4, current: 'p1', input: DEF_INPUT, profiles: { p1: { id: 'p1', name: 'Axel', kind: 'adulte', voice: true, coins: 0, weak: [], lessons: {}, songs: { lune: { stage: 1, passes: 0, stars: 1, best: 0.8, at: 9, tries } } } } };
+  const s = fakeStorage(); s.setItem('octave2', JSON.stringify(v4));
+  const st = createStore(s);
+  eq(st.notice, null); eq(st.data.schema, 5);
+  eq(st.song('lune').tries, tries);
+});
+test('morceaux : chaque essai garde sa vitesse', () => {
+  const st = createStore(fakeStorage()); st.addProfile('Axel', 'adulte');
+  st.addTry('lune', { acc: 0.82, stage: 1, f: 0.75 });
+  eq(st.song('lune').tries[0].f, 0.75);
+  st.addTry('lune', { acc: 0.9, stage: 1 });
+  ok(!('f' in st.song('lune').tries[0]), 'sans vitesse connue, pas de champ');
 });

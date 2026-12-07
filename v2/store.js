@@ -2,7 +2,7 @@
    Une sauvegarde illisible (ou venue d'une version plus récente) n'est jamais écrasée en silence :
    son texte brut est copié sous « octave2.corrupt » et l'appli repart à neuf en le signalant. */
 export const KEY = 'octave2';
-export const SCHEMA = 4;
+export const SCHEMA = 5;
 
 const defaultInput = () => ({ source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false });
 const fresh = () => ({ schema: SCHEMA, current: null, profiles: {}, input: defaultInput() });
@@ -38,6 +38,12 @@ function to4(data) {
   return data;
 }
 
+/* schéma 4 → 5 : chaque essai d'un morceau peut garder sa vitesse (f, facultatif) ; les anciens essais restent tels quels */
+function to5(data) {
+  data.schema = 5;
+  return data;
+}
+
 /** Passe une sauvegarde d'un schéma au suivant, jusqu'au schéma actuel. */
 export function migrate(data) {
   if (!data || typeof data !== 'object' || typeof data.schema !== 'number') throw new Error('schema-inconnu');
@@ -45,12 +51,13 @@ export function migrate(data) {
   if (data.schema < 2) data = to2(data);
   if (data.schema < 3) data = to3(data);
   if (data.schema < 4) data = to4(data);
+  if (data.schema < 5) data = to5(data);
   return data;
 }
 
 /**
  * @typedef {{stars:number, best:number, at:number, stage:number, passes:number, part:number}} LessonProgress
- * @typedef {{stage:number, passes:number, stars:number, best:number, at:number, tries:{at:number, acc:number, stage:number}[]}} SongProgress
+ * @typedef {{stage:number, passes:number, stars:number, best:number, at:number, tries:{at:number, acc:number, stage:number, f?:number}[]}} SongProgress
  * @typedef {{ id:string, name:string, kind:'adulte'|'enfant', createdAt:number, voice:boolean, coins:number,
  *             weak:{lesson:string, bar:number, misses:number, at:number}[], lessons: Object<string, LessonProgress>,
  *             songs: Object<string, SongProgress> }} Profile
@@ -133,9 +140,9 @@ export function createStore(storage = localStorage) {
       store.putSong(id, { ...s, stars: Math.max(s.stars, stars), best: Math.max(s.best, best), at: Date.now() });
     },
     /** un essai de plus (le plus récent en premier, 30 au plus) */
-    addTry(id, { acc, stage }) {
+    addTry(id, { acc, stage, f }) {
       const s = store.song(id);
-      s.tries = [{ at: Date.now(), acc, stage }, ...s.tries].slice(0, TRIES_MAX);
+      s.tries = [{ at: Date.now(), acc, stage, ...(typeof f === 'number' ? { f } : {}) }, ...s.tries].slice(0, TRIES_MAX);
       store.putSong(id, s);
     },
     addWeak({ lesson, bar, misses }) {

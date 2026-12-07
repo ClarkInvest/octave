@@ -47,6 +47,7 @@ test('morceau : étape validée dans songs, pas dans lessons, essai noté', () =
   s.click('go'); s.last().finish(res('attente', 0.9));
   eq(s.store.song('ST').stage, 1); eq(s.store.current().lessons.ST, undefined, 'aucune leçon touchée');
   eq(s.store.song('ST').tries.length, 1); eq(s.store.song('ST').tries[0].acc, 0.9); eq(s.store.song('ST').tries[0].stage, 0);
+  eq(typeof s.store.song('ST').tries[0].f, 'number', 'la vitesse de l’essai');
   s.end();
 });
 test('morceau : les lumières s’éteignent petit à petit', () => {
@@ -83,6 +84,29 @@ test('morceau : le retravail ne compte pas comme un essai', () => {
 test('morceau enfant : deux étapes, puis le boss deux fois', () => {
   const s = setup('enfant');
   ok(/Étape 1 sur 2/.test(s.root.querySelector('#sub').textContent), 'deux étapes'); s.end();
+});
+test('morceau enfant : le boss vit pendant le duel (barre de vie de Kaze)', () => {
+  const s = setup('enfant', { stage: 1 });
+  s.click('go');
+  const boss = s.root.querySelector('.play-head .boss');
+  ok(boss, 'bandeau de Kaze en haut'); eq(boss.querySelector('.boss-life i').style.width, '100%');
+  s.last().opts.onNote('hit'); s.last().opts.onNote('hit'); s.last().opts.onNote('wrong');
+  eq(boss.querySelector('.boss-life i').style.width, (100 - 200 / 12).toFixed(2).replace(/\.?0+$/, '') + '%', 'deux crans, la fausse note ne compte pas');
+  s.last().finish(res('rythme', 0.9));
+  ok(/Touché/.test(s.root.querySelector('.tcard').textContent), 'manche gagnée');
+  s.click('again');
+  eq(s.root.querySelectorAll('.play-head .boss-wins i.on').length, 1, 'une manche cochée');
+  eq(s.root.querySelector('.play-head .boss-life i').style.width, '100%', 'barre pleine pour la manche suivante');
+  s.end();
+});
+test('morceau enfant : manche perdue = « Pas encore… »', () => {
+  const s = setup('enfant', { stage: 1 });
+  s.click('go'); s.last().finish(res('rythme', 0.5, { 3: { hit: false, grade: 'miss' } }));
+  ok(/Pas encore/.test(s.root.querySelector('.tcard').textContent)); s.end();
+});
+test('morceau adulte : pas de boss', () => {
+  const s = setup('adulte', { stage: 1 }); s.click('go');
+  ok(!s.root.querySelector('.boss'), 'aucun bandeau'); s.end();
 });
 test('morceau enfant : défi bonus, une lumière par mesure, étoiles inchangées', () => {
   const s = setup('enfant', { stage: 2, passes: 2 }, { bonus: true });

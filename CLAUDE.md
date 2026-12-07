@@ -102,7 +102,7 @@ Le détail est dans `docs/superpowers/specs/`.
 - **Plan.** `refonte.md` § 7.1, revu le 3 décembre 2026 et complété le 4 décembre avec les idées tirées de Piano LED (§ 9) :
   1. socle et leçon 1 (fait, 2.0.0-a1) ;
   2. chapitre 1 et écran de jeu (fait, 2.0.0-a2, 4 décembre 2026) ;
-  3. Morceaux, en deux livraisons : 3a (fait, 2.0.0-a5, 7 décembre 2026) catalogue, chants de Noël, lumières éteintes petit à petit ; 3b boucle sur un passage, enregistrement, courbe de progression ;
+  3. Morceaux, en deux livraisons : 3a (fait, 2.0.0-a5, 7 décembre 2026) catalogue, chants de Noël, lumières éteintes petit à petit ; 3b (fait, 2.0.0-a7, 7 décembre 2026) boucle sur un passage, enregistrement, courbe de progression, boss en direct ;
   4. mode enfant et Famille, avec le mode Studio (jeu libre) et une couleur par main ;
   5. chapitres suivants ;
   6. bascule à la racine.
@@ -145,6 +145,13 @@ Le détail est dans `docs/superpowers/specs/`.
   - **Écrans.** `screens/songs.js` (onglet, route `#morceaux`), `screens/song-play.js` (route `#morceau-ID`). `screens/play.js` exporte `renderPiece(root, ctx, piece)`, partagé par les leçons et les morceaux. `result.js` distingue un morceau par `last.song`.
   - **Vue.** Options `lightsMode` (`all`, `first`, `none`) et `fall`. Sans chute, la partition glisse d'une mesure à la fois et montre la levée.
   - **Sauvegarde.** Schéma 3 : `songs[id] = { stage, passes, stars, best, at, tries }` (30 essais au plus). Les mesures ratées d'un morceau ont la clé `morceau:ID`.
+- **Lumières à la façon du Casio (2.0.0-a6.2).** `ui/lights.js` `show(notes, hand, soon, blink)` n'envoie que les changements. En attente, la note suivante clignote (300 ms) puis reste allumée à son arrivée ; en rythme, la touche s'allume 0,25 temps avant la note et reste allumée tant qu'elle dure (`play/view.js` `guide`). Le Casio joue les notes qu'il reçoit : les lumières partent en vélocité 1 (presque muettes), réglage `input.lightSound` (écran Câble, « Son des lumières »). Sur le Casio, le clignotement n'a lieu qu'en lumières muettes. Limite connue : en rythme, deux notes identiques de suite gardent la touche allumée sans coupure.
+- **Morceaux, étape 3b (2.0.0-a7).** Spec `docs/superpowers/specs/2026-12-07-octave2-morceaux-3b-design.md`, plan `docs/superpowers/plans/2026-12-07-octave2-morceaux-3b.md`.
+  - **Travailler** (lien de l'écran de morceau, `screens/song-tools.js`) : feuille avec trois routes plein écran, chacune son module (main.js ne passe que l'id) : `#boucle-ID` (`screens/loop.js`), `#ecoute-ID` et `#progres-ID` (exports `ecoute`, `progres`).
+  - **Boucle** (`play/loop.js`) : départ à 70 %, +5 % après une réussite (2 étoiles), −5 % après deux ratés de suite, entre 50 et 100 %. Ne change ni étoiles ni étapes ; les mesures ratées vont dans `weak` avec le vrai numéro de mesure. Enfant : une pièce tous les 3 passages réussis, 5 au plus.
+  - **Enregistrement** (`play/recorder.js`) : chaque essai en rythme du morceau entier, `[[midi, débutMs, finMs]]`, rangé à part dans localStorage, clé `octave2.rec` (`{ pid: { sid: { last, best } } }`, 40 au plus ; une clé abîmée repart à vide sans toucher `octave2`). Réécoute au son de l'appli, jamais sur le Casio.
+  - **Courbe** (`ui/progress-chart.js`) : un point par essai, lilas, repères 80 et 95, échelle à partir de 50 %. Les essais gardent la vitesse `f` (schéma 5, `to5` ne fait que monter le numéro).
+  - **Boss en direct** (`ui/boss.js`) : pendant le duel, dans l'en-tête, Kaze immobile, sa vie (corail) qui baisse à chaque bonne note et les manches gagnées. Rien d'autre ne bouge pendant l'essai.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

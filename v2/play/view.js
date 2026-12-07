@@ -174,6 +174,8 @@ export function mountPlayView(el, opts) {
 
   return {
     kb, start,
+    /** instant (horloge now) du premier temps de l'essai en rythme */
+    t0: () => t0,
     factor: () => factor,
     running: () => running,
     /** −10 % de tempo (50 % au plus bas) ; l'essai en cours repart du début, sans résultat */
