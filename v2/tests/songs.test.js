@@ -39,8 +39,9 @@ test('étapes d’un morceau : les lumières s’éteignent, les notes tombent t
   eq(songStagesFor('enfant').map((s) => s.id), ['attente', 'r85']);
   const f = STAGES.first85, l = STAGES.lecture;
   eq([f.mode, f.factor, f.lights, f.fingers], ['rythme', 0.85, 'first', false]);
-  eq([l.mode, l.factor, l.lights, l.names, l.fingers], ['rythme', 1, 'none', false, false]);
-  ok(l.fall !== false, 'l’étape 4 garde les notes qui tombent'); eq(l.label, 'en rythme, sans aides');
+  eq([l.mode, l.factor, l.lights, l.names, l.fingers], ['rythme', 1, 'none', true, false]);
+  ok(l.fall !== false, 'l’étape 4 garde les notes qui tombent'); eq(l.label, 'en rythme, sans lumières');
+  ok(Object.values(STAGES).every((s) => s.names), 'les noms des notes restent à toutes les étapes (2.13.1)');
   eq(STAGES.r85.lights || 'all', 'all');
 });
 test('aides en plus que l’étape : lumières ou noms', () => {
@@ -48,7 +49,7 @@ test('aides en plus que l’étape : lumières ou noms', () => {
   eq(helped(l, { lights: 'none', names: false }), false);
   eq(helped(l, { lights: 'first', names: false }), true, 'une lumière par mesure, c’est plus que rien');
   eq(helped(f, { lights: 'all', names: true }), true, 'toutes les lumières, c’est plus qu’une par mesure');
-  eq(helped(l, { lights: 'none', names: true }), true, 'les noms');
+  eq(helped(l, { lights: 'none', names: true }), false, 'les noms ne sont plus une aide en plus');
   eq(helped(r, { lights: 'none', names: false }), false, 'moins d’aides : jamais bloquant');
   eq(helped(r, { lights: 'all', names: true }), false);
 });

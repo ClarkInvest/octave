@@ -140,13 +140,13 @@ test('jeu : pause, quitter', () => {
   const s = setup(); s.click('go'); s.click('pause'); tapSheet('#p-quit');
   eq(s.went, ['#accueil']); s.end();
 });
-test('jeu : avec des aides en plus, essai d’entraînement', () => {
-  const s = setup('adulte', { stage: 2 }); /* r100 : sans les noms */
-  s.click('go'); s.click('pause'); tapSheet('[data-names="1"]');
-  ok(sheet().querySelector('.p-helped'), 'avertissement'); tapSheet('#p-restart');
-  eq(s.last().opts.names, true, 'les noms affichés');
-  s.last().finish(res('rythme', 1));
-  eq(s.store.lesson('LT').stage, 2, 'étape pas validée'); ok(/Essai d’entraînement/.test(s.root.textContent), 'message'); s.end();
+test('jeu : à 100 %, les noms restent ; les enlever ne bloque rien', () => {
+  const s = setup('adulte', { stage: 2 }); /* r100 : les noms restent (2.13.1) */
+  s.click('go'); eq(s.last().opts.names, true, 'les noms affichés');
+  s.click('pause'); tapSheet('[data-names="0"]');
+  ok(!sheet().querySelector('.p-helped'), 'moins d’aides : pas d’avertissement'); tapSheet('#p-restart');
+  eq(s.last().opts.names, false, 'sans les noms, au choix');
+  s.end();
 });
 test('jeu : entre deux essais, le même bouton ouvre les réglages', () => {
   const s = setup('adulte', { stage: 1 });

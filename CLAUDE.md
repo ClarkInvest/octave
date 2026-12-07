@@ -111,7 +111,7 @@ Le détail est dans `docs/superpowers/specs/`.
 - **Specs.** Une par étape, dans `docs/superpowers/specs/2026-12-03-octave2-*`. Plans dans `docs/superpowers/plans/`.
 - **Étape 2, ce qui existe.**
   - Un seul programme, deux traitements :
-    - adulte, exigeant : Découvrir, puis Essayer (technique, lecture, rythme, théorie), puis Jouer en 3 étapes (attente, 85 %, 100 % sans les noms) ;
+    - adulte, exigeant : Découvrir, puis Essayer (technique, lecture, rythme, théorie), puis Jouer en 3 étapes (attente, 85 %, 100 %) ; les noms des notes restent affichés partout depuis 2.13.1 (demande d'Axel) : seules les lumières diminuent ;
     - enfant (Léonard, TDAH) : des défis courts, puis le boss (attente, puis 85 % réussi deux fois), avec des pièces. On garde les vrais termes.
   - **Leçons.** `v2/lessons/ch1/L1.js` à `L7.js`, écrites avec les fabriques de `v2/lessons/kit.js`. Les notes restent entre 48 et 72 pour le clavier du téléphone. `tests/lessons.test.js` vérifie le contenu.
   - **Jeu.** Dans `v2/play/` : la timeline, le juge de rythme (±150 / ±300 ms, +100 ms au micro), le métronome, la chute et la partition. Le professeur est `v2/teacher.js`.
@@ -142,7 +142,7 @@ Le détail est dans `docs/superpowers/specs/`.
     - **Cause trouvée (2.0.0-a6.1)** grâce au Relevé d'Axel : « Autorisation : pas encore demandée », « aucun appareil ». La demande d'autorisation partait au pointerdown : la fenêtre de Chrome s'ouvrait sous le doigt et se fermait quand on le levait. Elle part maintenant au click. Sans autorisation, etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la question, et l'écran le dit (« La fenêtre d'autorisation de Chrome s'est fermée avant ta réponse »). À confirmer sur le téléphone (points 45 à 50 de CASIO.md).
 - **Morceaux, étape 3a (2.0.0-a5).** Spec `docs/superpowers/specs/2026-12-07-octave2-morceaux-design.md`, plan `docs/superpowers/plans/2026-12-07-octave2-morceaux.md`.
   - **Catalogue.** `v2/songs/index.js` (`allSongs`, `songById`, `advice`, `listSections`) réunit `Music.SONGS` (intact) et `v2/songs/noel.js` (6 chants du domaine public, arrangements de Claude, main droite entre 55 et 76). Noël en tête du 1er novembre au 6 janvier.
-  - **Étapes** (`lessons/stages.js`, `songStagesFor`) : adulte attente, 85 %, `first85` (une lumière par mesure, `firstOfBars`), `lecture` (ni lumières ni noms ; sans chute jusqu'à 2.0.0-a8, avec chute depuis) ; enfant attente puis boss 85 % deux fois, défi bonus `first85` (+5 pièces, étoiles inchangées).
+  - **Étapes** (`lessons/stages.js`, `songStagesFor`) : adulte attente, 85 %, `first85` (une lumière par mesure, `firstOfBars`), `lecture` (« en rythme, sans lumières » ; les noms restent depuis 2.13.1 ; sans chute jusqu'à 2.0.0-a8, avec chute depuis) ; enfant attente puis boss 85 % deux fois, défi bonus `first85` (+5 pièces, étoiles inchangées).
   - **Écrans.** `screens/songs.js` (onglet, route `#morceaux`), `screens/song-play.js` (route `#morceau-ID`). `screens/play.js` exporte `renderPiece(root, ctx, piece)`, partagé par les leçons et les morceaux. `result.js` distingue un morceau par `last.song`.
   - **Vue.** Options `lightsMode` (`all`, `first`, `none`) et `fall`. Sans chute, la partition glisse d'une mesure à la fois et montre la levée.
   - **Sauvegarde.** Schéma 3 : `songs[id] = { stage, passes, stars, best, at, tries }` (30 essais au plus). Les mesures ratées d'un morceau ont la clé `morceau:ID`.

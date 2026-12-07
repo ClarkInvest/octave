@@ -1,6 +1,6 @@
 /* « Apprendre » un morceau de l'onglet Morceaux (#apprendre-ID), ouvert depuis sa page (#morceau-ID).
    Un morceau long commence par ses parties (songs/parts.js), puis le morceau entier :
-   Adulte : en rythme à 85 %, une lumière par mesure, puis sans aides (lent en attente d'abord s'il n'a pas de parties).
+   Adulte : en rythme à 85 %, une lumière par mesure, puis sans lumières, les noms restent (lent en attente d'abord s'il n'a pas de parties).
    Enfant : lent en attente, puis le boss en rythme (deux fois) ; défi bonus : une lumière par mesure.
    « Travailler » : boucle sur un passage, réécoute, progression (screens/song-tools.js, screens/loop.js). */
 import { renderPiece, takeBonus } from './play.js';

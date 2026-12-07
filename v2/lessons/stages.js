@@ -1,15 +1,16 @@
 /* Les étapes du morceau : l'appli choisit le mode, la vitesse et les aides.
-   Adulte : lent en attente, puis en rythme à 85 %, puis à 100 % sans les noms.
+   Adulte : lent en attente, puis en rythme à 85 %, puis à 100 %.
+   Les noms des notes restent affichés partout (2.13.1, demande d'Axel) : seules les lumières diminuent.
    Enfant : lent en attente, puis en rythme à 85 %, à réussir deux fois (le boss). */
 
 export const STAGES = {
   attente: { id: 'attente', label: 'lent, en attente', mode: 'attente', factor: 0.7, names: true, fingers: true },
   r85: { id: 'r85', label: 'en rythme, 85 %', mode: 'rythme', factor: 0.85, names: true, fingers: true },
-  r100: { id: 'r100', label: 'en rythme, 100 %', mode: 'rythme', factor: 1, names: false, fingers: false },
+  r100: { id: 'r100', label: 'en rythme, 100 %', mode: 'rythme', factor: 1, names: true, fingers: false },
   /* onglet Morceaux : les lumières s'éteignent petit à petit (Casio et clavier à l'écran) */
   first85: { id: 'first85', label: 'en rythme, une lumière par mesure', mode: 'rythme', factor: 0.85, names: true, fingers: false, lights: 'first' },
   /* les notes tombent toujours ; « partition seule » est un réglage (input.fall), au choix */
-  lecture: { id: 'lecture', label: 'en rythme, sans aides', mode: 'rythme', factor: 1, names: false, fingers: false, lights: 'none' }
+  lecture: { id: 'lecture', label: 'en rythme, sans lumières', mode: 'rythme', factor: 1, names: true, fingers: false, lights: 'none' }
 };
 
 const LIGHTS = { none: 0, first: 1, all: 2 };

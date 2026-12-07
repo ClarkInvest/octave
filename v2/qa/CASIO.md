@@ -28,7 +28,7 @@ Vérifie d'abord, en bas de l'écran « Moi », que la version affichée est bie
 - [ ] **13. Blanches et rondes tenues.** Morceau de la leçon 3, étape en rythme : lâche exprès deux blanches trop tôt. Le professeur doit dire « Tiens les blanches deux temps entiers… ». Si tu les tiens, il ne dit rien sur la durée.
 - [ ] **14. Main gauche.** Leçon 6 : la lumière du Casio fonctionne aussi pour la main gauche (canal de guidage gauche), et les doigtés sont 5-4-3-2-1.
 - [ ] **15. Reprendre.** Quitte une leçon au milieu (croix, puis « Quitter »). L'accueil affiche « Reprendre », et la leçon repart au bloc où tu étais.
-- [ ] **16. Morceau en trois étapes.** Lent en attente, puis en rythme à 85 %, puis à 100 % sans les noms. « Plus lent » ralentit sans valider l'étape.
+- [ ] **16. Morceau en trois étapes.** Lent en attente, puis en rythme à 85 %, puis à 100 % (les noms restent, 2.13.1). « Plus lent » ralentit sans valider l'étape.
 
 **En enfant (Léonard), sans les visuels prévus pour plus tard**
 - [ ] **17. Défis.** La barre du haut montre les défis puis le Boss. Une pièce est gagnée à chaque défi.
@@ -125,7 +125,7 @@ Vérifie que « Moi » affiche 2.0.0-a8 (ou plus récent).
 - [ ] **64. Reprendre en rythme.** En rythme, « Reprendre » repart au début de la mesure d'avant, avec le décompte du métronome. Les notes déjà jouées ne se rallument pas sur le Casio.
 - [ ] **65. Changer un réglage.** Dans la pause, change la vitesse (de 50 à 120 %), les lumières (Toutes, Une par mesure, Aucune) ou les noms des notes : « Reprendre » devient « Recommencer avec ces réglages ».
 - [ ] **66. Plus d'aides = entraînement.** Avec plus d'aides que l'étape (par exemple « Toutes » les lumières à l'étape 4), la feuille le dit ; à la fin, le résultat affiche « Essai d'entraînement » et l'étape n'est pas validée.
-- [ ] **67. Étape 4.** L'étape 4 (« en rythme, sans aides ») garde les notes qui tombent, sans lumières ni noms.
+- [ ] **67. Étape 4.** L'étape 4 (« en rythme, sans lumières ») garde les notes qui tombent et les noms, sans lumières (2.13.1).
 - [ ] **68. Partition seule.** Réglages › « Notes qui tombent » coupé : la partition glisse seule, et le réglage reste au prochain lancement.
 - [ ] **69. Métronome.** Réglages › « Métronome » coupé : plus de clic, ni au départ ni pendant l'essai.
 - [ ] **70. Appli en arrière-plan.** Pendant un essai en rythme, passe sur une autre appli puis reviens : l'essai est en pause, pas perdu.

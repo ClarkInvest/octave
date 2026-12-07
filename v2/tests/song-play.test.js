@@ -110,8 +110,8 @@ test('morceau : les lumières s’éteignent petit à petit', () => {
   eq(a.last().opts.lightsMode, 'first'); ok(a.last().opts.fall !== false, 'notes qui tombent');
   a.end();
   const b = setup('adulte', { stage: 3 });
-  eq(b.last().opts.lightsMode, 'none'); ok(b.last().opts.fall !== false, 'les notes tombent encore'); eq(b.last().opts.names, false);
-  ok(/Étape 4 sur 4 · en rythme, sans aides/.test(b.root.querySelector('#sub').textContent), 'en-tête');
+  eq(b.last().opts.lightsMode, 'none'); ok(b.last().opts.fall !== false, 'les notes tombent encore'); eq(b.last().opts.names, true);
+  ok(/Étape 4 sur 4 · en rythme, sans lumières/.test(b.root.querySelector('#sub').textContent), 'en-tête');
   b.end();
 });
 test('morceau : « partition seule » est un réglage, à toutes les étapes', () => {
