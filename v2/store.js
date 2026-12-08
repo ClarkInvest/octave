@@ -7,7 +7,7 @@ export const SCHEMA = 8;
 export const STARTER = ['gamme', 'lune', 'cinq', 'marche', 'riff', 'jacques', 'lune2', 'joie', 'jingle', 'joie2', 'nuit', 'elise',
   'ilestne', 'anges', 'sapin', 'wish', 'doucenuit', 'doucenuit2'];
 
-const defaultInput = () => ({ source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true });
+const defaultInput = () => ({ source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true, latency: {} });
 const fresh = () => ({ schema: SCHEMA, current: null, profiles: {}, input: defaultInput() });
 const LESSON = { stars: 0, best: 0, at: 0, stage: 0, passes: 0, part: 0 };
 const SONG = { stage: 0, passes: 0, stars: 0, best: 0, at: 0, part: 0 };
@@ -235,7 +235,15 @@ export function createStore(storage = localStorage) {
       data.profiles[p.id] = blank(p);
       store.save();
     },
-    setInput(patch) { Object.assign(data.input, patch); store.save(); }
+    setInput(patch) { Object.assign(data.input, patch); store.save(); },
+    /** décalage du jeu d'une source (midi, micro, ecran), en ms ; 0 si absent ou abîmé (2.18.1) */
+    latency(src) { const v = data.input.latency?.[src]; return Number.isFinite(v) ? v : 0; },
+    setLatency(src, ms) {
+      const all = data.input.latency && typeof data.input.latency === 'object' ? { ...data.input.latency } : {};
+      const v = Math.max(-250, Math.min(250, Math.round(ms || 0)));
+      if (v) all[src] = v; else delete all[src];
+      data.input.latency = all; store.save();
+    }
   };
   return store;
 }

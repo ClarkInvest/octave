@@ -249,3 +249,9 @@ Vérifie que « Moi » affiche 2.18 (ou plus récent).
 - [ ] **135. Main droite, main gauche, puis les deux (L16 à L19).** Le morceau commence par « main droite seule, lent », puis « main gauche seule, lent » (seule la portée de la main concernée a des notes), puis les deux mains. Léonard commence par la main gauche seule.
 - [ ] **136. Les croches (L18, L19).** Les croches s'affichent reliées par une barre et le juge en rythme les accepte au tempo du morceau.
 - [ ] **137. Sur le Casio.** Aux étapes à une main, seules les touches de cette main s'allument ; aux deux mains, chaque main sur son canal.
+
+## 2.18.1 : le réglage du décalage
+Vérifie que « Moi » affiche 2.18.1 (ou plus récent).
+- [ ] **138. Mesurer.** Moi → Décalage du jeu → Régler → Commencer : 4 clics de décompte, puis une note sur le Casio à chaque clic, 8 fois. Les 8 points s'allument, puis « Tu joues en moyenne N ms en retard (ou en avance) ». Note le chiffre ici : ____ ms.
+- [ ] **139. Garder.** « Garder ce réglage » : « Réglage actuel » l'affiche, et « Moi » aussi. Le réglage du Casio n'est pas celui du clavier à l'écran (un réglage par source).
+- [ ] **140. Jouer.** Rejoue un morceau que tu connais bien, en rythme : la précision doit monter (avant : 90 à 96 %). Sinon, « Remettre à zéro » et dis-le-moi.

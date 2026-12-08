@@ -74,7 +74,7 @@ export function render(root, ctx, id) {
 
   function mountPlay(st, intro) {
     lights.clear();
-    view = renderPlay(stage, st, { intro, kid, mount: ctx.playView, src: () => ctx.input?.source?.() || 'ecran',
+    view = renderPlay(stage, st, { intro, kid, mount: ctx.playView, src: () => ctx.input?.source?.() || 'ecran', latency: (x) => ctx.store.latency?.(x) || 0,
       lightsOn: () => input().lights !== false, fall: input().fall !== false, metroOn: () => input().metro !== false,
       onNote: (v) => { if (v === 'hit') { touched = true; cheer(); } else if (v === 'wrong') streak = 0; },
       onDone: (res) => { mark(false); return runner.complete(res) === 'ok' ? progressed() : retry(res); },

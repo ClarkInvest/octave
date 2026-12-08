@@ -12,6 +12,7 @@ import * as play from './screens/play.js';
 import * as me from './screens/me.js';
 import * as soon from './screens/soon.js';
 import * as cable from './screens/cable.js';
+import * as latency from './screens/latency.js';
 import * as songPlay from './screens/song-play.js';
 import * as songPage from './screens/song-page.js';
 import * as free from './screens/free.js';
@@ -26,9 +27,9 @@ import { setupReport, reportProblem } from './ui/report.js';
 import { library } from './songs/library.js';
 import { syncMissing } from './songs/catalog.js';
 
-export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, boucle: loop, ecoute, progres, parcours, partition };
+export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, decalage: latency, boucle: loop, ecoute, progres, parcours, partition };
 /* l'onglet allumé pour les écrans qui ne sont pas des onglets */
-const TAB_OF = { cable: 'moi', catalogue: 'morceaux', parcours: 'accueil' };
+const TAB_OF = { cable: 'moi', decalage: 'moi', catalogue: 'morceaux', parcours: 'accueil' };
 /* le petit bouton « Signaler un problème », sur les écrans à onglets seulement (jamais pendant un essai) */
 const BUG = '<button class="bug" data-nocapture aria-label="Signaler un problème">' + ICON.bug + '</button>';
 export const TABS = [

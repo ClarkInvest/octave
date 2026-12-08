@@ -276,6 +276,13 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - `songs/index.js` `advice` : « Conseillé après le chapitre N » va jusqu'à 3. Pas de changement de sauvegarde.
   - Tests : `tests/chapitre3.test.js` (étapes, mesures pleines, mains de même longueur, mains qui jouent ensemble, clé de fa, croches, étape `mg`) ; `lessons.test.js` couvre les 19 leçons.
 
+- **Réglage du décalage (2.18.1).** Spec `docs/superpowers/specs/2026-12-08-octave2-decalage-design.md`. Axel jouait pile mais plafonnait à 90–96 % en rythme.
+  - Écran `#decalage` (`screens/latency.js`, depuis « Moi », onglet Moi) : métronome à 80 BPM, une mesure de décompte, 8 notes ; au clavier à l'écran, un pavé « Touche ici ». « Garder ce réglage », « Recommencer », « Remettre à zéro ».
+  - `play/latency.js` : `measureOffset` (médiane des écarts à 350 ms au plus, 5 notes au moins, bornée à ±250 ms, `spread`), `latencyLabel`.
+  - Sauvegarde : `input.latency = { midi?, micro?, ecran? }` (un réglage par source), ajouté aux valeurs par défaut sans migration ; `store.latency(src)`, `store.setLatency(src, ms)`.
+  - `mountPlayView({ latency })` : en rythme, le juge reçoit `now() - t0 - latency` (appuis, relâchés, fermeture, fin). Chute, lumières et métronome inchangés. Branché dans play, free, loop et lesson (via `renderPlay`).
+- **Suite : 2.19, le dojo de Kaze** (validé dans l'esprit, à brainstormer) : notes `docs/superpowers/specs/2026-12-08-octave2-dojo-idees.md` (mode jeu à shurikens, la ferme de Mathurin complète, notation plus douce pour l'enfant, ligne de défense remontée, avatar coach qui suit les touches, décompte 3-2-1-Go). Puis le mode Studio et Famille.
+
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.
 - **Git et publication.** Le dépôt est cloné dans `Desktop\Cowork IA\Octave`. Git vient de GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`) .

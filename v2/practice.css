@@ -180,3 +180,14 @@
 .sheet.score-set .p-row input[type="range"] { width: 55%; }
 .sheet.score-set #ss-bpm-v { font: 600 22px var(--display); }
 .sheet.score-set .seg button { min-width: 44px; }
+
+/* Décalage du jeu (2.18.1) */
+.lat { display: grid; gap: 16px; }
+.lat-body { display: grid; gap: 14px; justify-items: stretch; }
+.lat-say { font-size: 1.6rem; text-align: center; margin: 8px 0 0; }
+.lat-dots { display: flex; justify-content: center; gap: 10px; }
+.lat-dots span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line, rgba(255,255,255,.25)); }
+.lat-dots span.on { background: var(--amber, #FFB547); border-color: var(--amber, #FFB547); }
+.lat-pad { min-height: 160px; border-radius: 24px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06);
+  color: inherit; font: inherit; font-size: 1.3rem; touch-action: none; user-select: none; }
+.lat-pad:active { background: rgba(255,181,71,.25); }

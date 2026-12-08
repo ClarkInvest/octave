@@ -45,7 +45,7 @@ export function mountPlayView(el, opts) {
   const { tl, mode, names = true, fingers = true, engine: E = window.Engine, now = () => performance.now(),
     raf = (f) => requestAnimationFrame(f), caf = (id) => cancelAnimationFrame(id), doc = document,
     hidden = () => doc.hidden, onDone = () => {}, onPause = () => {}, onNote = () => {}, src = () => 'ecran', lightsOn = () => true,
-    metroOn = () => true, lightsMode = 'all', fall: withFall = true } = opts;
+    metroOn = () => true, lightsMode = 'all', fall: withFall = true, latency = () => 0 } = opts;
   const tempo = opts.tempo || tl.tempo;
   let factor = opts.factor ?? 1;
   const firsts = lightsMode === 'first' ? firstOfBars(tl) : null;
@@ -56,6 +56,8 @@ export function mountPlayView(el, opts) {
   const score = createScoreView(ui.score, tl, { names, fingers, slide: !withFall });
   score.show(0);   /* la partition se lit avant de jouer */
   const fall = withFall ? createFall(ui.canvas, { lane: kb.lane, bar: tl.bar, names }) : NO_FALL;
+  /* décalage du jeu (2.18.1) : le juge reçoit l'instant corrigé ; la chute et le métronome ne bougent pas */
+  const lat = () => { const v = latency(src()); return Number.isFinite(v) ? v : 0; };
   const metro = opts.metronome || createMetronome({ engine: E, now });
   let judge = null, running = false, paused = false, frameId = null, t0 = 0, last = 0, tBeats = 0, beat = 1000, litKey = '';
   const marked = new Set();
@@ -162,9 +164,9 @@ export function mountPlayView(el, opts) {
     if (!running) return;
     const t = now();
     if (mode === 'rythme') {
-      const ms = t - t0;
-      tBeats = ms / beat; judge.close(ms);
-      if (judge.done(ms)) return finish();
+      const ms = t - t0, j = ms - lat();
+      tBeats = ms / beat; judge.close(j);
+      if (judge.done(j)) return finish();
     } else {
       const exp = judge.expected();
       tBeats = Math.min(exp.length ? exp[0].t : tl.beats, tBeats + (t - last) / beat); last = t;
@@ -176,7 +178,7 @@ export function mountPlayView(el, opts) {
   function onInput(ev) {
     if (!running || !judge) return;
     if (mode === 'rythme') {
-      const ms = now() - t0;
+      const ms = now() - t0 - lat();
       if (ev.type === 'off') return judge.release(ev.midi, ms);
       react(ev.midi, judge.press(ev.midi, ms));
     } else if (ev.type === 'on') {

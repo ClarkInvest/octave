@@ -80,7 +80,7 @@ export function render(root, ctx, id) {
     view = mount(host, {
       tl: S.seg, mode: 'rythme', tempo: tl.tempo, factor: pace.factor(), names: a.names, fingers: st.fingers, kid,
       lightsMode: a.lights, fall: st.fall !== false && input().fall !== false, metroOn: () => input().metro !== false,
-      src: () => ctx.input?.source?.() || 'ecran', lightsOn: () => input().lights !== false,
+      src: () => ctx.input?.source?.() || 'ecran', latency: (x) => ctx.store.latency?.(x) || 0, lightsOn: () => input().lights !== false,
       onDone: done, onPause: showPause, onNote() {}
     });
     view.start();
