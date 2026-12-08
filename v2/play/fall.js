@@ -3,6 +3,9 @@
 
 /* 2.15 : des faisceaux de lumière, ambre pour la main droite, cyan glacier pour la gauche */
 const COLORS = { d: '#FFB648', g: '#62E6E8', miss: '#FF8F7A', line: 'rgba(245, 238, 226, 0.08)', text: '#05040A' };
+/* 2.19 : la ligne de frappe est remontée au-dessus du clavier (18 % de la chute, au moins 36 px) ;
+   une note non jouée continue dans cette marge en s'effaçant */
+export const lineOf = (H) => H - Math.max(36, Math.round(H * 0.18));
 const alpha = (hex, a) => 'rgba(' + [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ') + ', ' + a + ')';
 
 /**
@@ -11,12 +14,14 @@ const alpha = (hex, a) => 'rgba(' + [1, 3, 5].map((i) => parseInt(hex.slice(i, i
  */
 export function createFall(canvas, { lane, ahead = 4, bar = 4, names = false }) {
   const g = canvas.getContext('2d');
-  let W = 0, H = 0, dpr = 1;
+  let W = 0, H = 0, dpr = 1, L = 0;
+  /** y du bas d'une note au temps t (en temps), au temps actuel tBeats */
+  const yOf = (t, tBeats) => L - ((t - tBeats) / ahead) * L;
 
   function resize() {
     dpr = window.devicePixelRatio || 1;
     W = canvas.clientWidth; H = canvas.clientHeight;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); L = lineOf(H);
   }
 
   function roundRect(x, y, w, h, r) {
@@ -29,15 +34,17 @@ export function createFall(canvas, { lane, ahead = 4, bar = 4, names = false }) 
   function barLines(tBeats) {
     g.fillStyle = COLORS.line;
     const first = Math.ceil(tBeats / bar) * bar;
-    for (let b = first; b <= tBeats + ahead; b += bar) g.fillRect(0, H - ((b - tBeats) / ahead) * H, W, 1);
+    for (let b = first; b <= tBeats + ahead; b += bar) g.fillRect(0, yOf(b, tBeats), W, 1);
   }
 
   function noteBar(n, st, tBeats) {
     const ln = lane(n.m); if (!ln) return;
-    const yEnd = H - ((n.t - tBeats) / ahead) * H, h = Math.max(10, (n.d / ahead) * H - 4);
+    const yEnd = yOf(n.t, tBeats), h = Math.max(10, (n.d / ahead) * L - 4);
     if (yEnd < 0 || yEnd - h > H) return;
     const x = (ln.left / 100) * W + 2, w = (ln.width / 100) * W - 4;
-    g.globalAlpha = st?.hit ? 0.22 : 1;
+    /* sous la ligne, la note s'efface en descendant dans la marge */
+    const fade = yEnd > L ? Math.max(0, 1 - (yEnd - L) / Math.max(1, H - L)) : 1;
+    g.globalAlpha = (st?.hit ? 0.22 : 1) * fade;
     const c = st?.grade === 'miss' ? COLORS.miss : COLORS[n.h] || COLORS.d, beam = g.createLinearGradient(0, yEnd - h, 0, yEnd);
     beam.addColorStop(0, alpha(c, 0.28)); beam.addColorStop(1, c);
     g.fillStyle = beam; g.shadowColor = c; g.shadowBlur = st?.hit ? 0 : 14;
@@ -60,7 +67,9 @@ export function createFall(canvas, { lane, ahead = 4, bar = 4, names = false }) 
       notes.forEach((n) => noteBar(n, states && states[n.i], tBeats));
       /* ligne de frappe */
       g.fillStyle = 'rgba(255, 182, 72, 0.75)'; g.shadowColor = '#FFB648'; g.shadowBlur = 10;
-      g.fillRect(0, H - 2, W, 2); g.shadowBlur = 0;
-    }
+      g.fillRect(0, L - 1, W, 2); g.shadowBlur = 0;
+    },
+    lineY: () => L,
+    yOf
   };
 }

@@ -13,6 +13,7 @@ import * as me from './screens/me.js';
 import * as soon from './screens/soon.js';
 import * as cable from './screens/cable.js';
 import * as latency from './screens/latency.js';
+import * as dojo from './screens/dojo.js';
 import * as songPlay from './screens/song-play.js';
 import * as songPage from './screens/song-page.js';
 import * as free from './screens/free.js';
@@ -27,7 +28,7 @@ import { setupReport, reportProblem } from './ui/report.js';
 import { library } from './songs/library.js';
 import { syncMissing } from './songs/catalog.js';
 
-export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, decalage: latency, boucle: loop, ecoute, progres, parcours, partition };
+export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, decalage: latency, dojo, boucle: loop, ecoute, progres, parcours, partition };
 /* l'onglet allumé pour les écrans qui ne sont pas des onglets */
 const TAB_OF = { cable: 'moi', decalage: 'moi', catalogue: 'morceaux', parcours: 'accueil' };
 /* le petit bouton « Signaler un problème », sur les écrans à onglets seulement (jamais pendant un essai) */
@@ -38,7 +39,7 @@ export const TABS = [
   { name: 'famille', label: 'Famille', icon: 'famille' },
   { name: 'moi', label: 'Moi', icon: 'moi' }
 ];
-const FULLSCREEN = ['bienvenue', 'nouveau', 'lecon', 'jeu', 'morceau', 'apprendre', 'jouer', 'resultat', 'boucle', 'ecoute', 'progres', 'partition'];
+const FULLSCREEN = ['bienvenue', 'nouveau', 'lecon', 'jeu', 'morceau', 'apprendre', 'jouer', 'resultat', 'boucle', 'ecoute', 'progres', 'partition', 'dojo'];
 
 export function parse(hash) {
   const s = String(hash || '').replace(/^#/, '');
@@ -90,7 +91,7 @@ export function start() {
     document.documentElement.dataset.kind = p?.kind || 'adulte';
     voice.setEnabled(p ? p.voice !== false : true);
     const full = FULLSCREEN.includes(target);
-    app.className = 'app' + (target === 'lecon' || target === 'jeu' || target === 'apprendre' || target === 'jouer' || target === 'boucle' ? ' lesson' : target === 'partition' ? ' score' : '');
+    app.className = 'app' + (target === 'lecon' || target === 'jeu' || target === 'apprendre' || target === 'jouer' || target === 'boucle' ? ' lesson' : target === 'partition' ? ' score' : target === 'dojo' ? ' lesson dojo-app' : '');
     app.innerHTML = full ? '' : '<main class="page" id="page"></main>' + BUG + tabbar(TAB_OF[target] || target);
     app.querySelector('.bug')?.addEventListener('click', ctx.report);
     const root = full ? app : app.querySelector('#page');

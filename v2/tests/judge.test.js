@@ -7,7 +7,7 @@ const tl = () => buildTimeline({ rh: 'C4 D4 E4:2', tempo: 60 });
 const rj = (src) => createRhythmJudge(tl(), { beatMs: 1000, src });
 
 test('juge : fenêtres', () => {
-  eq(WINDOWS, { good: 150, near: 300, mic: 100 });
+  eq(WINDOWS, { good: 150, near: 300, mic: 100, kid: { good: 200, near: 350 } });
   eq(grade(-150, 'midi'), 'good'); eq(grade(-151, 'midi'), 'early'); eq(grade(300, 'midi'), 'late'); eq(grade(301, 'midi'), 'miss');
 });
 test('juge : micro élargi de 100 ms', () => { eq(grade(250, 'micro'), 'good'); eq(grade(400, 'micro'), 'late'); eq(grade(401, 'micro'), 'miss'); });

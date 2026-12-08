@@ -77,6 +77,11 @@ export function checkSong(raw) {
   if (Array.isArray(raw.parts) && raw.parts.every((n) => Number.isInteger(n) && n > 0)) song.parts = raw.parts.slice();
   if (raw.full !== undefined) { const f = checkFull(raw.full, bar, song.pickup || 0); if (f) song.full = f; }
   if (Number.isInteger(raw.rev) && raw.rev > 0) song.rev = raw.rev;
+  /* 2.19 : annonces lues à voix haute au dojo, au début d'une mesure */
+  if (Array.isArray(raw.cues)) {
+    const cues = raw.cues.filter((c) => c && Number.isInteger(c.bar) && c.bar >= 1 && str(c.text, 60)).slice(0, 40).map((c) => ({ bar: c.bar, text: c.text }));
+    if (cues.length) song.cues = cues;
+  }
   return { ok: true, song };
 }
 

@@ -35,7 +35,7 @@ test('complète : une partie par section à sa première apparition, la levée a
 test('complète : une variante (A2) ne refait pas de partie', () => {
   eq(spansOf({ A: 2, A2: 2, B: 2 }, ['A', 'A2', 'B', 'A2'], 1), [{ from: 0, to: 2 }, { from: 5, to: 6 }]);
 });
-test('vraies Complètes : 12 morceaux, deux mains, plus longues, mesures pleines, tessitures, rev', async () => {
+test('vraies Complètes : 13 morceaux (2.19 : la ferme), deux mains, plus longues, mesures pleines, tessitures, rev', async () => {
   const real = async (f) => (await fetch('catalogue/' + f, { cache: 'no-store' })).json();
   const idx = await real('index.json'), lib = createLibrary(fakeStorage()), withFull = [];
   for (const e of idx.songs) {
@@ -45,7 +45,7 @@ test('vraies Complètes : 12 morceaux, deux mains, plus longues, mesures pleines
     lib.put(s);
   }
   withFull.push(...M.SONGS.filter((s) => FULL[s.id]).map((s) => s.id));
-  eq(withFull.sort(), ['amazing', 'boulevard', 'claque', 'elise', 'greensleeves', 'jingle', 'joie', 'korobeiniki', 'lune', 'menuet', 'neon', 'wish']);
+  eq(withFull.sort(), ['amazing', 'boulevard', 'claque', 'elise', 'ferme', 'greensleeves', 'jingle', 'joie', 'korobeiniki', 'lune', 'menuet', 'neon', 'wish']);
   for (const id of withFull) {
     const o = songById(id, lib), c = songById(id + '~c', lib), bar = c.bar || 4;
     ok(c && c.rh && c.lh, id + ' : deux mains');

@@ -44,6 +44,8 @@ export function checkFull(raw, bar = 4, pickup = 0) {
   }
   if (typeof raw.tempo === 'number' && raw.tempo >= 30 && raw.tempo <= 240) out.tempo = raw.tempo;
   if (Number.isInteger(raw.level) && raw.level >= 1 && raw.level <= 4) out.level = raw.level;
+  /* 2.19 : une annonce par apparition de la première section (un couplet), lue au dojo */
+  if (Array.isArray(raw.say) && raw.say.every((t) => typeof t === 'string' && t.length <= 60) && raw.say.length <= MAX_FORM) out.say = raw.say.slice();
   return out;
 }
 
@@ -84,7 +86,9 @@ export function expand(song) {
   const form = formOf(f.form), size = {};
   Object.entries(f.sections).forEach(([k, s]) => { size[k] = Math.round(lengthOf(s.rh) / bar); });
   const join = (hand) => [...(f.lead ? [f.lead[hand]] : []), ...form.map((k) => f.sections[k][hand])].join(' ');
-  return { rh: join('rh'), lh: join('lh'), spans: spansOf(size, form, pickup), def: f };
+  const cues = [];
+  if (f.say) { let b = 1, n = 0; form.forEach((k) => { if (k === form[0] && f.say[n] !== undefined) cues.push({ bar: b, text: f.say[n++] }); else if (k === form[0]) n++; b += size[k]; }); }
+  return { rh: join('rh'), lh: join('lh'), spans: spansOf(size, form, pickup), def: f, cues };
 }
 
 const memo = new WeakMap();
@@ -95,9 +99,10 @@ export function fullOf(song) {
   const x = expand(song);
   let c = null;
   if (x) {
-    const { full, rev, parts, simple, ...rest } = song;
+    const { full, rev, parts, simple, cues, ...rest } = song;
     c = { ...rest, id: song.id + '~c', base: song.id, complete: true, title: song.title + ' · Complète', rh: x.rh, lh: x.lh, spans: x.spans,
       form: x.def.form, tempo: x.def.tempo || song.tempo, level: x.def.level || Math.min(4, (song.level || 1) + 1) };
+    if (x.cues.length) c.cues = x.cues;
     ['fing', 'desc', 'notes', 'length', 'hand'].forEach((k) => delete c[k]);
   }
   memo.set(song, c);

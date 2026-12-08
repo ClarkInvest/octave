@@ -1,0 +1,36 @@
+/* Le dojo de Kaze (2.19) : en-tête avec score et vie de Kaze, réglages, décompte, fin de partie ; carte de l'accueil enfant. */
+.dojo { display: flex; flex-direction: column; min-height: 100dvh; }
+.dojo .dj-head { gap: 10px; }
+.dj-score { display: grid; justify-items: end; line-height: 1.05; min-width: 70px; }
+.dj-score b { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; color: #FFE27A; text-shadow: 0 0 14px rgba(255, 226, 122, .45); }
+.dj-score small { font-size: .78rem; color: #FF3DCB; font-weight: 600; min-height: 1em; }
+.dj-boss:empty, .dj-score[hidden] { display: none; }
+.dj-boss { padding: 0 16px 6px; }
+.dj-boss .boss { margin: 0; }
+.dojo .play-host { position: relative; flex: 1; }
+.dj-setup { display: grid; gap: 14px; padding: 8px 16px 16px; }
+.dj-intro { display: flex; align-items: center; gap: 14px; }
+.dj-intro svg { width: 88px; height: 88px; flex: none; }
+.dj-intro p { margin: 0; font-size: 1.02rem; }
+.dj-best { margin: 0; color: #FFE27A; }
+.dj-count { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 5;
+  font-family: Fraunces, Georgia, serif; font-weight: 800; font-size: clamp(4rem, 26vw, 9rem); color: #F5EEE2;
+  text-shadow: 0 0 30px #FF3DCB, 0 0 60px rgba(255, 61, 203, .5); }
+.dj-end { display: grid; justify-items: center; gap: 10px; padding: 20px 16px; text-align: center; }
+.dj-end svg { width: 120px; height: 120px; }
+.dj-end h2 { margin: 0; font-size: 1.6rem; }
+.dj-end.won h2 { color: #FFE27A; text-shadow: 0 0 18px rgba(255, 226, 122, .5); }
+.dj-record { margin: 0; color: #FF3DCB; font-weight: 700; letter-spacing: .02em; }
+.dj-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: min(420px, 100%); margin-top: 6px; }
+.dj-stats div { display: grid; padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.dj-stats b { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; }
+.dj-stats small { color: var(--mist, #A9A3B8); }
+.dojo-btn b::after { content: ' ✦'; color: #FF3DCB; }
+.dojo-card { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 12px 14px; border-radius: 20px; text-decoration: none; color: inherit;
+  background: linear-gradient(120deg, rgba(255, 61, 203, .16), rgba(123, 92, 255, .12)); border: 1px solid rgba(255, 61, 203, .35); }
+.dojo-card > svg:first-child { width: 64px; height: 64px; flex: none; }
+.dojo-card > svg:last-child { width: 22px; height: 22px; flex: none; color: #FF3DCB; }
+.dojo-card div { display: grid; flex: 1; line-height: 1.25; }
+.dojo-card small { color: #FF3DCB; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+.dojo-card b { font-family: Fraunces, Georgia, serif; font-size: 1.15rem; }
+.dojo-card span { color: var(--mist, #A9A3B8); font-size: .88rem; }

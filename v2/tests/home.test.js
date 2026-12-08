@@ -50,9 +50,9 @@ test('accueil enfant : la scène suit la tournée dans le chapitre (tablette : c
   ok(root.querySelector('.chapter.kid > .tour + .scene'), 'scène juste après la tournée');
 });
 test('accueil enfant : Kaze après une leçon réussie', () => {
-  ok(!show('enfant').root.querySelector('.kaze'), 'profil neuf : pas de Kaze');
+  ok(!show('enfant').root.querySelector('.scene .kaze'), 'profil neuf : pas de Kaze');
   ok(show('enfant', (s) => pass(s, 'L1')).root.querySelector('.scene .kaze'), 'après L1 réussie');
-  ok(!show('enfant', (s) => s.recordLesson('L1', { stars: 1, best: 0.6 })).root.querySelector('.kaze'), '1 étoile ne suffit pas');
+  ok(!show('enfant', (s) => s.recordLesson('L1', { stars: 1, best: 0.6 })).root.querySelector('.scene .kaze'), '1 étoile ne suffit pas');
 });
 test('accueil adulte : inchangé', () => {
   const { root } = show('adulte', (s) => pass(s, 'L1'));

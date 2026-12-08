@@ -281,7 +281,15 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - `play/latency.js` : `measureOffset` (médiane des écarts à 350 ms au plus, 5 notes au moins, bornée à ±250 ms, `spread`), `latencyLabel`.
   - Sauvegarde : `input.latency = { midi?, micro?, ecran? }` (un réglage par source), ajouté aux valeurs par défaut sans migration ; `store.latency(src)`, `store.setLatency(src, ms)`.
   - `mountPlayView({ latency })` : en rythme, le juge reçoit `now() - t0 - latency` (appuis, relâchés, fermeture, fin). Chute, lumières et métronome inchangés. Branché dans play, free, loop et lesson (via `renderPlay`).
-- **Suite : 2.19, le dojo de Kaze** (validé dans l'esprit, à brainstormer) : notes `docs/superpowers/specs/2026-12-08-octave2-dojo-idees.md` (mode jeu à shurikens, la ferme de Mathurin complète, notation plus douce pour l'enfant, ligne de défense remontée, avatar coach qui suit les touches, décompte 3-2-1-Go). Puis le mode Studio et Famille.
+- **Le dojo de Kaze (2.19).** Spec `docs/superpowers/specs/2026-12-08-octave2-dojo-design.md`. Léonard s'ennuyait dans les exercices et voulait 100 % : un morceau devient un jeu.
+  - **Ligne de frappe remontée, partout** (`play/fall.js` `lineOf(H)` = H − max(36, 18 % de H)) : les notes tombent jusqu'à la ligne, puis s'effacent dans la marge du bas.
+  - **Notation douce pour l'enfant** (`play/judge.js`) : fenêtres ±200 / ±350 ms (`WINDOWS.kid`), la durée tenue ne compte pas. `mountPlayView({ kid })`, passé par play, free, loop et lesson.
+  - **Dojo** (route `#dojo-ID`, `screens/dojo.js`, plein écran, `dojo.css`) : bouton « Dojo » de la page du morceau, carte « Le dojo de Kaze » à l'accueil enfant (`dojoPick` : dernier morceau joué au dojo, sinon la ferme, sinon le premier non-exercice). Réglages : version, mains (Droite / Les deux), Entraînement (attente, décompte 3-2-1-Go à l'écran) ou Combat (rythme, vitesse 50–120 %, décompte du métronome écrit sur le canvas).
+  - `play/dojo-fall.js` (`createDojoFall`, branché par l'option `makeFall` de la vue) : cibles en losange (ambre / cyan), une bonne note lance un shuriken puis un éclat ; tir doré = « juste » en rythme, du premier coup en attente. Annonces des couplets (`cues`) dites à voix haute.
+  - `play/dojo-score.js` : 100 points (150 doré) × multiplicateur de série (×2 dès 10, ×3 dès 20, ×4 dès 30) ; Kaze est vaincu à 60 % des cibles (sa vie dans l'en-tête). Ni pourcentage ni étoiles ; la progression du morceau ne change pas.
+  - Sauvegarde, sans migration : `profile.dojo = { prefs, best: { id: { points, combo, won } } }` (`store.dojoPrefs`, `setDojoPrefs`, `dojoBest`, `recordDojo`).
+  - **« Dans la ferme de Mathurin »** (`catalogue/ferme.json`, traditionnel) : la version de base = premier couplet (la vache) ; la Complète enchaîne les quatre couplets cumulatifs (vache, cochon, canard, mouton, 88 mesures). `full.say` donne les annonces, `expand` les place, `checkSong` garde `cues`.
+  - **Mis de côté** (demande d'Axel) : le compagnon / avatar coach qui suit les touches. Puis le mode Studio et Famille.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

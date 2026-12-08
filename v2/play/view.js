@@ -45,7 +45,7 @@ export function mountPlayView(el, opts) {
   const { tl, mode, names = true, fingers = true, engine: E = window.Engine, now = () => performance.now(),
     raf = (f) => requestAnimationFrame(f), caf = (id) => cancelAnimationFrame(id), doc = document,
     hidden = () => doc.hidden, onDone = () => {}, onPause = () => {}, onNote = () => {}, src = () => 'ecran', lightsOn = () => true,
-    metroOn = () => true, lightsMode = 'all', fall: withFall = true, latency = () => 0 } = opts;
+    metroOn = () => true, lightsMode = 'all', fall: withFall = true, latency = () => 0, kid = false, makeFall = createFall } = opts;
   const tempo = opts.tempo || tl.tempo;
   let factor = opts.factor ?? 1;
   const firsts = lightsMode === 'first' ? firstOfBars(tl) : null;
@@ -55,7 +55,7 @@ export function mountPlayView(el, opts) {
   const lights = opts.lights || createLights({ midi: E.midi, kb, enabled: lightsOn });
   const score = createScoreView(ui.score, tl, { names, fingers, slide: !withFall });
   score.show(0);   /* la partition se lit avant de jouer */
-  const fall = withFall ? createFall(ui.canvas, { lane: kb.lane, bar: tl.bar, names }) : NO_FALL;
+  const fall = withFall ? makeFall(ui.canvas, { lane: kb.lane, bar: tl.bar, names, mode }) : NO_FALL;
   /* décalage du jeu (2.18.1) : le juge reçoit l'instant corrigé ; la chute et le métronome ne bougent pas */
   const lat = () => { const v = latency(src()); return Number.isFinite(v) ? v : 0; };
   const metro = opts.metronome || createMetronome({ engine: E, now });
@@ -76,7 +76,7 @@ export function mountPlayView(el, opts) {
   function start() {
     halt();
     beat = beatMs(tempo, factor);
-    judge = mode === 'rythme' ? createRhythmJudge(tl, { beatMs: beat, src: src() }) : createWaitJudge(tl);
+    judge = mode === 'rythme' ? createRhythmJudge(tl, { beatMs: beat, src: src(), kid }) : createWaitJudge(tl);
     marked.clear(); judged.clear();
     running = true; paused = false;
     if (mode === 'rythme') { t0 = now() + tl.bar * beat; tBeats = -tl.bar; count(-tl.bar); }
@@ -205,6 +205,9 @@ export function mountPlayView(el, opts) {
     kb, start, pause, resume,
     /** instant (horloge now) du premier temps de l'essai en rythme */
     t0: () => t0,
+    /** temps actuel de l'essai, en temps (négatif pendant le décompte) */
+    beats: () => tBeats,
+    fall: () => fall,
     factor: () => factor,
     running: () => running,
     paused: () => paused,

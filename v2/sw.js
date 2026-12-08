@@ -9,13 +9,13 @@ const FILES = ['./', './index.html', './version.js', './engine.js', './music.js'
   './lessons/ch1/L1.js', './lessons/ch1/L2.js', './lessons/ch1/L3.js', './lessons/ch1/L4.js', './lessons/ch1/L5.js', './lessons/ch1/L6.js', './lessons/ch1/L7.js',
   './lessons/ch2/L8.js', './lessons/ch2/L9.js', './lessons/ch2/L10.js', './lessons/ch2/L11.js', './lessons/ch2/L12.js', './lessons/ch2/L13.js',
   './lessons/ch3/L14.js', './lessons/ch3/L15.js', './lessons/ch3/L16.js', './lessons/ch3/L17.js', './lessons/ch3/L18.js', './lessons/ch3/L19.js',
-  './play/timeline.js', './play/judge.js', './play/metronome.js', './play/fall.js', './play/score-view.js', './play/view.js', './play/loop.js', './play/recorder.js', './play/latency.js',
+  './play/timeline.js', './play/judge.js', './play/metronome.js', './play/fall.js', './play/score-view.js', './play/view.js', './play/loop.js', './play/recorder.js', './play/latency.js', './play/dojo-score.js', './play/dojo-fall.js',
   './ui/keyboard.js', './ui/lights.js', './ui/dom.js', './ui/step-views.js', './ui/kid.js', './ui/characters.js', './ui/tour.js', './ui/boss.js', './ui/progress-chart.js', './ui/pause.js',
   './screens/welcome.js', './screens/home.js', './screens/lesson.js', './screens/play.js',
-  './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', './screens/latency.js', './screens/song-play.js', './screens/songs.js', './screens/loop.js', './screens/song-tools.js', './screens/song-page.js', './screens/free.js', './songs/index.js', './songs/simplify.js', './songs/parts.js',
+  './screens/result.js', './screens/me.js', './screens/soon.js', './screens/cable.js', './screens/latency.js', './screens/dojo.js', './screens/song-play.js', './screens/songs.js', './screens/loop.js', './screens/song-tools.js', './screens/song-page.js', './screens/free.js', './songs/index.js', './songs/simplify.js', './songs/parts.js',
   './songs/library.js', './songs/catalog.js', './screens/catalogue.js', './catalogue/index.json',
   './signal/journal.js', './signal/snapshot.js', './signal/reports.js', './ui/report.js', './screens/parcours.js',
-  './theme.css', './ui/cover.js', './songs/sort.js', './songs/full.js', './songs/full-builtin.js',
+  './theme.css', './dojo.css', './ui/cover.js', './songs/sort.js', './songs/full.js', './songs/full-builtin.js',
   './play/sheet.js', './screens/partition.js', './ui/sheet-settings.js', '../icons/icon.svg', '../icons/icon-192.png', '../icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

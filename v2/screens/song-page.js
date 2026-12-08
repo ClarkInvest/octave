@@ -24,6 +24,9 @@ export function learnState(prog, kind, plan = null) {
   return n + ' étapes';
 }
 
+/* le dojo de Kaze (2.19) : record de points, ou l'invitation */
+const dojoLine = (b) => (b.points ? 'Record ' + b.points.toLocaleString('fr-FR') + ' points' + (b.won ? ' · Kaze vaincu' : '') : 'Des shurikens sur les cibles, et Kaze à vaincre');
+
 export function render(root, ctx, id) {
   const song = (ctx.songById || lookup)(id);
   if (!song) { ctx.go('#morceaux'); return null; }
@@ -43,7 +46,8 @@ export function render(root, ctx, id) {
       '<div class="page-stars" role="img" aria-label="' + prog.stars + ' étoile' + (prog.stars > 1 ? 's' : '') + ' sur 3">' + stars + '</div>' +
       '<button class="btn choice-btn" id="learn"><b>Apprendre</b><small>' + esc(learnState(prog, kind, learnPlan(song, kind))) + '</small></button>' +
       '<button class="btn quiet choice-btn" id="play"><b>Jouer</b><small>' +
-        (kid ? 'Pour le plaisir, en version facile ou normale' : 'Tu choisis la version, la vitesse et les aides') + '</small></button>' + fullBtn +
+        (kid ? 'Pour le plaisir, en version facile ou normale' : 'Tu choisis la version, la vitesse et les aides') + '</small></button>' +
+      '<button class="btn quiet choice-btn dojo-btn" id="dojo"><b>Dojo</b><small>' + esc(dojoLine(ctx.store.dojoBest(id))) + '</small></button>' + fullBtn +
       (kid ? '' : '<button class="btn quiet choice-btn" id="score"><b>Partition</b><small>En pages ou en défilement, avec le métronome</small></button>') +
       '<button class="link" id="tools">Travailler</button>' +
       (ctx.store.mine().includes(id) ? '<button class="link" id="remove">Retirer de mes morceaux</button>'
@@ -54,6 +58,7 @@ export function render(root, ctx, id) {
 
   root.querySelector('#learn').addEventListener('click', () => ctx.go('#apprendre-' + id));
   root.querySelector('#play').addEventListener('click', () => ctx.go('#jouer-' + id));
+  root.querySelector('#dojo').addEventListener('click', () => ctx.go('#dojo-' + id));
   root.querySelector('#learn-full')?.addEventListener('click', () => ctx.go('#apprendre-' + full.id));
   root.querySelector('#score')?.addEventListener('click', () => ctx.go('#partition-' + id));
   root.querySelector('#tools').addEventListener('click', () => openTools(ctx, id));

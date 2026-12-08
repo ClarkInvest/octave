@@ -86,7 +86,7 @@ export function render(root, ctx, id) {
     view = mount(host, {
       tl, mode: P.mode, tempo: tl.tempo, factor: factor(), names, fingers: names, kid,
       lightsMode: kid ? 'all' : P.lights, fall: input().fall !== false, metroOn: () => input().metro !== false,
-      src: () => ctx.input?.source?.() || 'ecran', latency: (x) => ctx.store.latency?.(x) || 0, lightsOn: () => input().lights !== false,
+      src: () => ctx.input?.source?.() || 'ecran', latency: (x) => ctx.store.latency?.(x) || 0, kid, lightsOn: () => input().lights !== false,
       onDone: card, onPause: showPause, onNote() {}
     });
     sub.textContent = versionLabel(P.lvl, kid) + ' · ' + (P.mode === 'attente' ? 'en attente' : 'en rythme') + (kid ? '' : ' · ' + pct(factor()));

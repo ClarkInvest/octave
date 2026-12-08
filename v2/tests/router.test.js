@@ -29,6 +29,6 @@ test('routeur : ajouter un profil quand il y en a déjà un', () => {
 });
 
 test('routeur : écrans et onglets', () => {
-  eq(Object.keys(ROUTES).sort(), ['accueil', 'apprendre', 'bienvenue', 'boucle', 'cable', 'catalogue', 'decalage', 'ecoute', 'famille', 'jeu', 'jouer', 'lecon', 'moi', 'morceau', 'morceaux', 'nouveau', 'parcours', 'partition', 'progres', 'resultat']);
+  eq(Object.keys(ROUTES).sort(), ['accueil', 'apprendre', 'bienvenue', 'boucle', 'cable', 'catalogue', 'decalage', 'dojo', 'ecoute', 'famille', 'jeu', 'jouer', 'lecon', 'moi', 'morceau', 'morceaux', 'nouveau', 'parcours', 'partition', 'progres', 'resultat']);
   eq(TABS.map((t) => t.name), ['accueil', 'morceaux', 'famille', 'moi']);
 });

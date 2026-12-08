@@ -8,29 +8,31 @@
  */
 
 /* fenêtres en millisecondes ; au micro, la détection est plus lente : on élargit les deux */
-export const WINDOWS = { good: 150, near: 300, mic: 100 };
+/* 2.19 : l'enfant a des fenêtres plus larges (notation douce) */
+export const WINDOWS = { good: 150, near: 300, mic: 100, kid: { good: 200, near: 350 } };
+const win = (kid) => (kid ? WINDOWS.kid : WINDOWS);
 
 /** @returns {'good'|'early'|'late'|'miss'} */
-export function grade(deltaMs, src) {
-  const extra = src === 'micro' ? WINDOWS.mic : 0;
+export function grade(deltaMs, src, kid = false) {
+  const extra = src === 'micro' ? WINDOWS.mic : 0, w = win(kid);
   const a = Math.abs(deltaMs);
-  if (a <= WINDOWS.good + extra) return 'good';
-  if (a <= WINDOWS.near + extra) return deltaMs < 0 ? 'early' : 'late';
+  if (a <= w.good + extra) return 'good';
+  if (a <= w.near + extra) return deltaMs < 0 ? 'early' : 'late';
   return 'miss';
 }
 
-/** 1 = juste et à temps ; 0,5 = juste mais décalée ou écourtée ; 0 = fausse ou ratée */
-export function noteScore(r) {
+/** 1 = juste et à temps ; 0,5 = juste mais décalée ou écourtée ; 0 = fausse ou ratée. L'enfant n'est pas jugé sur la durée tenue. */
+export function noteScore(r, kid = false) {
   if (!r.hit) return 0;
-  if (r.grade === 'good' && (r.held == null || r.held >= 0.6)) return 1;
+  if (r.grade === 'good' && (kid || r.held == null || r.held >= 0.6)) return 1;
   return 0.5;
 }
 
 const fresh = (n) => ({ i: n.i, m: n.m, bar: n.bar, hit: false, wrong: [] });
 const copy = (rs) => rs.map((r) => ({ ...r, wrong: r.wrong.slice() }));
 
-export function createRhythmJudge(tl, { beatMs, src = 'midi' }) {
-  const near = WINDOWS.near + (src === 'micro' ? WINDOWS.mic : 0);
+export function createRhythmJudge(tl, { beatMs, src = 'midi', kid = false }) {
+  const near = win(kid).near + (src === 'micro' ? WINDOWS.mic : 0);
   const res = tl.notes.map(fresh);
   const at = (n) => n.t * beatMs;
   const hitAt = new Map();
@@ -46,7 +48,7 @@ export function createRhythmJudge(tl, { beatMs, src = 'midi' }) {
       const same = nearest(cands.filter((n) => n.m === midi), ms);
       if (same) {
         const r = res[same.i], delta = Math.round(ms - at(same));
-        Object.assign(r, { hit: true, delta, grade: grade(delta, src), held: src === 'micro' ? null : undefined });
+        Object.assign(r, { hit: true, delta, grade: grade(delta, src, kid), held: src === 'micro' ? null : undefined });
         hitAt.set(same.i, ms);
         return 'hit';
       }
@@ -67,7 +69,7 @@ export function createRhythmJudge(tl, { beatMs, src = 'midi' }) {
     /** @returns {JudgeResult} */
     result() {
       const notes = copy(res);
-      const accuracy = notes.length ? notes.reduce((s, r) => s + noteScore(r), 0) / notes.length : 1;
+      const accuracy = notes.length ? notes.reduce((s, r) => s + noteScore(r, kid), 0) / notes.length : 1;
       return { mode: 'rythme', notes, extras, accuracy };
     }
   };

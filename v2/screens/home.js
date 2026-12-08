@@ -4,6 +4,7 @@ import { LESSONS, CHAPTERS, nextLesson, chapterOf, chapterLessons } from '../les
 import { boule, kaze } from '../ui/characters.js';
 import { tourMap } from '../ui/tour.js';
 import { tourClicks } from './parcours.js';
+import { songById } from '../songs/index.js';
 
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const NAME = ['Do', '', 'Ré', '', 'Mi', 'Fa', '', 'Sol', '', 'La', '', 'Si'];
@@ -18,6 +19,22 @@ function miniKeyboard(lit) {
     ? '<span class="b" style="width:' + bw.toFixed(2) + '%;left:calc(' + ((i + 1) * 100 / n).toFixed(2) + '% - ' + (bw / 2).toFixed(2) + '%)"></span>' : '')).join('');
   return '<div class="mini-kbd" aria-hidden="true">' + whites.map((m) =>
     '<span class="w' + (lit.includes(m) ? ' on' : '') + '">' + (lit.includes(m) ? NAME[m % 12] : '') + '</span>').join('') + blacks + '</div>';
+}
+
+/* 2.19 : l'accueil enfant propose aussi le dojo de Kaze, sur le dernier morceau joué au dojo, sinon la ferme, sinon le premier morceau de sa liste (pas un exercice) */
+export function dojoPick(store, find = songById) {
+  const best = store.current()?.dojo?.best || {};
+  const recent = Object.entries(best).filter(([sid]) => find(sid)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0))[0];
+  if (recent) return recent[0];
+  if (find('ferme')) return 'ferme';
+  const mine = (store.mine?.() || []).filter((sid) => find(sid));
+  return mine.find((sid) => !/^exerc/.test(find(sid).kind || '')) || mine[0] || null;
+}
+function dojoCard(ctx) {
+  const sid = dojoPick(ctx.store, ctx.songById || songById); if (!sid) return '';
+  const song = (ctx.songById || songById)(sid), b = ctx.store.dojoBest(sid);
+  return '<a class="dojo-card" id="dojo-card" href="#dojo-' + esc(sid) + '">' + kaze('defi') + '<div><small>Le dojo de Kaze</small><b>' + esc(song.title) + '</b>' +
+    '<span>' + (b.points ? 'Record ' + b.points.toLocaleString('fr-FR') + ' points' : 'Shurikens et cibles : à toi de jouer !') + '</span></div>' + ICON.arrow + '</a>';
 }
 
 const starsRow = (n) => '<div class="stars-mini" aria-label="' + n + ' étoiles sur 3">' + [1, 2, 3].map((k) => ICON.star.replace('<svg', '<svg class="' + (k <= n ? 'on' : '') + '"')).join('') + '</div>';
@@ -70,6 +87,7 @@ export function render(root, ctx) {
       '<p class="muted">' + (doneCount ? doneCount + ' leçon' + (doneCount > 1 ? 's' : '') + ' réussie' + (doneCount > 1 ? 's' : '') + ' sur ' + ch.size : 'Leçon 1 sur ' + ch.size) + '</p>' +
       steps + scene + '<a class="btn quiet to-path" href="#parcours">' + ICON.route + '<span>Voir tout le parcours</span>' + ICON.arrow + '</a></section>' +
     (todo ? card(todo, ctx.store.lesson(todo.id), kid) : doneCard(ch, mine)) +
+    (kid ? dojoCard(ctx) : '') +
     (after ? '<p class="next muted">' + esc(after) + '</p>' : '') +
     '<div class="status ' + ctx.input.source() + '"><i></i>' + esc(ctx.input.label()) +
       (ctx.input.source() === 'midi' ? '' : '<a href="#cable">Le câble ne marche pas ?</a>') + '</div>');

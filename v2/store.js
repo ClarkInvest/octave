@@ -199,6 +199,38 @@ export function createStore(storage = localStorage) {
     addMine(id) { const p = store.current(); if (!p) return; p.mine = p.mine || []; if (!p.mine.includes(id)) { p.mine.push(id); store.save(); } },
     /** retire de la liste ; la progression du morceau est gardée */
     removeMine(id) { const p = store.current(); if (!p) return; p.mine = (p.mine || []).filter((x) => x !== id); store.save(); },
+    /** dojo de Kaze (2.19) : réglages et records, dans profile.dojo, lus avec des valeurs par défaut (sans migration) */
+    dojoPrefs() {
+      const p = store.current(), d = p?.dojo?.prefs || {};
+      const out = { lvl: 0, hands: 'd', mode: 'rythme', factor: p?.kind === 'enfant' ? 0.8 : 1 };
+      if (Number.isInteger(d.lvl) && d.lvl >= -1 && d.lvl <= 2) out.lvl = d.lvl;
+      if (d.hands === 'd' || d.hands === 'both') out.hands = d.hands;
+      if (d.mode === 'rythme' || d.mode === 'attente') out.mode = d.mode;
+      if (Number.isFinite(d.factor)) out.factor = Math.round(Math.min(1.2, Math.max(0.5, d.factor)) * 100) / 100;
+      return out;
+    },
+    setDojoPrefs(patch) {
+      const p = store.current(); if (!p) return;
+      const cur = store.dojoPrefs(), next = { ...cur };
+      if (Number.isInteger(patch.lvl) && patch.lvl >= -1 && patch.lvl <= 2) next.lvl = patch.lvl;
+      if (patch.hands === 'd' || patch.hands === 'both') next.hands = patch.hands;
+      if (patch.mode === 'rythme' || patch.mode === 'attente') next.mode = patch.mode;
+      if (Number.isFinite(patch.factor)) next.factor = Math.round(Math.min(1.2, Math.max(0.5, patch.factor)) * 100) / 100;
+      p.dojo = { ...(p.dojo || {}), prefs: next }; store.save();
+    },
+    dojoBest(id) {
+      const b = store.current()?.dojo?.best?.[id] || {};
+      return { points: Number.isFinite(b.points) ? b.points : 0, combo: Number.isFinite(b.combo) ? b.combo : 0, won: b.won === true, at: Number.isFinite(b.at) ? b.at : 0 };
+    },
+    /** garde le meilleur score et la meilleure série ; won reste vrai une fois gagné. @returns {boolean} nouveau record de points */
+    recordDojo(id, { points = 0, combo = 0, won = false }) {
+      const p = store.current(); if (!p) return false;
+      const b = store.dojoBest(id), record = points > b.points;
+      const best = { ...(p.dojo?.best || {}) };
+      best[id] = { points: Math.max(b.points, points), combo: Math.max(b.combo, combo), won: b.won || !!won, at: Date.now() };
+      p.dojo = { ...(p.dojo || {}), best }; store.save();
+      return record;
+    },
     freePrefs() { return { ...FREE, ...(store.current()?.free || {}) }; },
     setFreePrefs(patch) { const p = store.current(); if (p) { p.free = { ...store.freePrefs(), ...patch }; store.save(); } },
     sheetPrefs() { const s = { ...SHEET, ...(store.current()?.sheet || {}) }; s.bpm = { ...s.bpm }; return s; },

@@ -147,9 +147,9 @@ test('vrai catalogue : l’index et chaque fichier se lisent', async () => {
   eq(new Set(ids).size, ids.length, 'ids uniques');
   STARTER.forEach((id) => ok(ids.includes(id), 'morceau de départ ' + id));
 });
-test('vrai catalogue (2.13) : 32 morceaux, mesures pleines, tessitures, versions, licences', async () => {
+test('vrai catalogue (2.13) : 33 morceaux (2.19 : la ferme), mesures pleines, tessitures, versions, licences', async () => {
   const idx = await real('index.json');
-  eq(idx.songs.length + M.SONGS.length, 32);
+  eq(idx.songs.length + M.SONGS.length, 33);
   for (const e of idx.songs) {
     const s = checkSong(await real(e.file)).song;
     const r = M.parse(s.rh), l = s.lh ? M.parse(s.lh) : null;

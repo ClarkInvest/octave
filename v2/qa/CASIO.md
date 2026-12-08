@@ -255,3 +255,12 @@ Vérifie que « Moi » affiche 2.18.1 (ou plus récent).
 - [ ] **138. Mesurer.** Moi → Décalage du jeu → Régler → Commencer : 4 clics de décompte, puis une note sur le Casio à chaque clic, 8 fois. Les 8 points s'allument, puis « Tu joues en moyenne N ms en retard (ou en avance) ». Note le chiffre ici : ____ ms.
 - [ ] **139. Garder.** « Garder ce réglage » : « Réglage actuel » l'affiche, et « Moi » aussi. Le réglage du Casio n'est pas celui du clavier à l'écran (un réglage par source).
 - [ ] **140. Jouer.** Rejoue un morceau que tu connais bien, en rythme : la précision doit monter (avant : 90 à 96 %). Sinon, « Remettre à zéro » et dis-le-moi.
+
+## 2.19 : le dojo de Kaze
+Vérifie que « Moi » affiche 2.19 (ou plus récent).
+- [ ] **141. La ligne remontée.** Partout (leçons, morceaux, Jouer), la ligne de frappe est un peu au-dessus du bas de la zone des notes : on joue quand la note touche la ligne, pas quand elle sort de l'écran.
+- [ ] **142. Notation de Léonard.** Dans son profil, une note un peu en avance ou en retard compte encore « juste », et relâcher trop tôt ne fait plus perdre de points.
+- [ ] **143. La ferme.** Catalogue → Traditionnel → « Dans la ferme de Mathurin » → Ajouter. Jouer → version Complète : les quatre couplets (vache, cochon, canard, mouton).
+- [ ] **144. Le dojo, Entraînement.** Page d'un morceau → Dojo (ou la carte à l'accueil de Léonard) → Entraînement : « 3, 2, 1, Go ! », puis chaque bonne note lance un shuriken sur sa cible.
+- [ ] **145. Le dojo, Combat.** En rythme : le décompte s'affiche sur les clics du métronome, score, série (×2 dès 10), vie de Kaze. À la fin : « Kaze est vaincu ! » à 60 % des cibles, record gardé.
+- [ ] **146. Sur le Casio.** Les lumières suivent les cibles ; le son des éclats ne gêne pas. Note la réaction de Léonard : ____
