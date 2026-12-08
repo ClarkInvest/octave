@@ -106,3 +106,21 @@ test('rig : chaque cheveu et chaque pièce sur une figure', () => {
     ok(wellFormed(s) && !s.includes(' id='), slot + ':' + name);
   }
 });
+
+test('rig : une silhouette ne dit jamais le nom', () => {
+  const s = figure(LOOK, { locked: true, label: 'Hurlo' });
+  ok(!s.includes('Hurlo'), 'nom caché');
+  eq(parse(s).documentElement.getAttribute('aria-label'), 'Personnage à découvrir');
+});
+
+test('rig : noms hérités inconnus', () => {
+  eq(unknownParts({ head: ['constructor', {}], hand: ['toString', {}] }), ['head:constructor', 'hand:toString']);
+  const s = figure({ head: ['constructor', {}], top: ['hasOwnProperty', {}] });
+  ok(s.startsWith('<svg class="fig m-calme"') && wellFormed(s), 'pièce par défaut');
+});
+
+test('rig : silhouette sans autre couleur', () => {
+  const s = figure(LOOK, { locked: true });
+  const vals = [...s.matchAll(/(?:fill|stroke)="([^"]*)"/g)].map((m) => m[1].toLowerCase());
+  eq([...new Set(vals.filter((v) => !['#2a2545', '#17132b', 'none'].includes(v)))], []);
+});

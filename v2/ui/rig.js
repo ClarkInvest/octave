@@ -9,13 +9,15 @@ export const SLOTS = ['head', 'hat', 'top', 'legs', 'shoes', 'back', 'hand'];
 const MOODS = ['calme', 'content', 'salut'];
 const DEFAULTS = { head: ['humain', {}], top: ['tee', {}], legs: ['pantalon', {}], shoes: ['baskets', {}] };
 const LOCK = '#2A2545';
+/* La pièce nommée, seulement si c'est une propriété propre (« constructor » n'est pas une pièce). */
+const partFn = (slot, name) => (PARTS[slot] && Object.hasOwn(PARTS[slot], name) && typeof PARTS[slot][name] === 'function' ? PARTS[slot][name] : null);
 
 /** Les « slot:nom » du look qui n'existent pas dans PARTS. */
 export function unknownParts(look) {
   const out = [];
   for (const slot of SLOTS) {
     const v = look && look[slot];
-    if (v && !(PARTS[slot] && typeof PARTS[slot][v[0]] === 'function')) out.push(slot + ':' + v[0]);
+    if (v && !partFn(slot, v[0])) out.push(slot + ':' + v[0]);
   }
   return out;
 }
@@ -23,8 +25,8 @@ export function unknownParts(look) {
 /* La pièce d'un emplacement : [fonction, opts], la pièce par défaut si besoin, ou null. */
 function pick(look, slot) {
   const v = look[slot];
-  const fn = v && PARTS[slot] && PARTS[slot][v[0]];
-  if (typeof fn === 'function') return [fn, v[1] || {}];
+  const fn = v && partFn(slot, v[0]);
+  if (fn) return [fn, v[1] || {}];
   const d = DEFAULTS[slot];
   return d ? [PARTS[slot][d[0]], d[1]] : null;
 }
@@ -111,8 +113,9 @@ export function figure(look, { mood = 'calme', locked = false, label = '' } = {}
   body += '<g class="tete">' + box(52, 57, 10, 11, neck, 3) + rect(52, 64.5, 10, 3.5, shade(neck, -0.25), 0) +
     (topFn.collar ? topFn.collar(topO, ctx) : '') + headFn(headO, ctx) + (hat ? hat[0](hat[1], ctx) : '') + '</g>';
   if (locked) body = silhouette(body);
-  const name = label || (locked ? 'Personnage à découvrir' : 'Personnage');
+  /* une silhouette ne dit jamais le nom, même aux lecteurs d'écran */
+  const name = locked ? 'Personnage à découvrir' : label || 'Personnage';
   return '<svg class="fig m-' + m + (locked ? ' locked' : '') + '" viewBox="0 0 120 220" role="img" aria-label="' + esc(name) + '">' +
-    '<ellipse class="ombre" cx="60" cy="208" rx="30" ry="4.5" fill="#000000" opacity=".45"/>' +
+    '<ellipse class="ombre" cx="60" cy="208" rx="30" ry="4.5" fill="' + (locked ? INK : '#000000') + '" opacity=".45"/>' +
     '<g class="corps">' + body + '</g></svg>';
 }

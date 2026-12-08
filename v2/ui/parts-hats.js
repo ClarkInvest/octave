@@ -119,3 +119,82 @@ export function casque(o = {}) {
     line('M42.6 44V35Q42.6 20.6 58.4 20.6Q75.6 20.6 75.6 33V42', b, 3) +
     box(73, 38, 6, 12, b, 3) + rect(74.6, 41.4, 2.8, 5.2, c, 0.8) + box(39.4, 41, 6, 12, b, 3) + rect(40.6, 43.6, 3.6, 6.8, c, 0.8);
 }
+
+/** Foulard de voyante, frange de pièces. opts : color, coin. */
+export function foulard(o = {}) {
+  const c = o.color || '#6B2F7A', p = o.coin || GOLD;
+  let s = poly([[70, 31], [77, 24], [80.6, 52], [74, 60]], shade(c, -0.35)) + box(43.6, 28.4, 26.8, 8.6, c, 7) +
+    line('M46 31.4q11 -3.4 22 0', shade(c, 0.3), 1) + poly([[70.4, 33], [76.6, 30.6], [79, 37], [74.4, 38]], shade(c, 0.1));
+  for (let x = 45.4; x < 69; x += 3.6) s += poly([[x, 37], [x + 1.4, 35.6], [x + 2.8, 37], [x + 1.4, 38.4]], p, 0.6);
+  return s + box(55, 27.6, 4, 4, '#62E6E8', 2);
+}
+
+/** Capuche qui encadre le visage. opts : color. */
+export function capuche(o = {}) {
+  const c = o.color || '#33405A', k = shade(c, -0.5);
+  return poly([[70.6, 30], [79, 21.6], [81, 58], [73, 66]], shade(c, -0.32)) + poly([[40.6, 30], [49, 21.6], [79, 21.6], [70.6, 30]], shade(c, 0.22)) +
+    path('M40.6 30H70.6V66H67.2V38.6Q57 33 46.8 38.6V66H40.6Z', c) + line('M46.8 38.6Q57 33 67.2 38.6', k, 1.6) +
+    line('M43.4 36v26M69 37v26', shade(c, 0.25), 0.9) + path('M40.6 64L46.8 61Q57 71 67.2 61L73 64L70 71Q57 77 43.4 71Z', c, 1.4);
+}
+
+/** Feutre à large bord et plume. opts : color, band, plume. */
+export function feutre(o = {}) {
+  const c = o.color || '#24366E', b = o.band || GOLD, p = o.plume || '#E2554B';
+  return path('M61 22Q72 4 92 10Q84 12 80 18Q74 14 64 25Z', p) + line('M63 22.6Q73 9 89 10.4', shade(p, 0.4), 0.9) +
+    box(37, 31, 40, 3.4, c, 9) + box(47.6, 18, 19.4, 13, c, 5) + rect(47.6, 26, 19.4, 3.6, b, 1.2) +
+    poly([[67, 26], [72, 21], [72, 24.6], [67, 29.6]], shade(b, -0.32), 1.2) + line('M39 32.6h36', shade(c, 0.3), 0.8);
+}
+
+/** Toque de cuisinier. opts : color. */
+export function toque(o = {}) {
+  const c = o.color || '#F4F1FF', k = shade(c, -0.12);
+  return poly([[70.6, 26], [76.4, 20], [77, 8], [71.4, 12]], shade(c, -0.28)) +
+    path('M43 26V13Q43 7 49 7.4Q51 2 57.6 3Q63 0.6 66.6 5.4Q72.4 5.6 71.4 12.6L70.6 26Z', c) +
+    line('M50 10q-1.6 7 0 15M57.6 7q-1 9 0 18M64.6 9q1 8 0 16', k, 1) + box(45, 25, 24, 7.4, shade(c, -0.06), 6) + line('M45 28.6h24', k, 0.9);
+}
+
+/** Haut-de-forme. opts : color, band. */
+export function haut(o = {}) {
+  const c = o.color || '#C8243C', b = o.band || GOLD;
+  return box(39.6, 30.4, 35, 3.4, c, 8) + box(48, 7, 18, 23.4, c, 5) + rect(48, 23.6, 18, 4.6, b, 1.2) +
+    poly([[66, 23.6], [71, 18.6], [71, 23.2], [66, 28.2]], shade(b, -0.32), 1.2) + line('M51.4 10v12', shade(c, 0.4), 1.2) +
+    line('M41.6 31.8h31', shade(c, 0.3), 0.8);
+}
+
+/** Turban à bijou et plume. opts : color, gem, plume. */
+export function turban(o = {}) {
+  const c = o.color || '#F4E6CC', g = o.gem || '#C8243C', p = o.plume || '#1F8A8A';
+  return path('M57.4 22Q53 9 59 1Q63 10 60.6 22Z', p) + line('M58.4 20Q56.6 10 59 4', shade(p, 0.4), 0.8) +
+    box(42.6, 23.4, 28.8, 12.4, c, 7) + line('M42.6 30Q56 21 71.4 27M42.6 34.4Q58 27 71.4 31.6', shade(c, -0.3), 1.1) +
+    box(54, 25.4, 6.4, 7, GOLD, 2.4) + rect(55.4, 26.8, 3.6, 4.2, g, 0.8) + rect(55.8, 27.2, 1.2, 1.2, '#FFFFFF', 0);
+}
+
+/** Casque de chantier, avec ou sans lampe. opts : color, lamp. */
+export function chantier(o = {}) {
+  const c = o.color || '#FFB547';
+  let s = box(41.6, 30.8, 30.8, 3.4, shade(c, -0.08), 7) + box(46, 20.4, 22, 10.6, c, 6) +
+    rect(55.4, 18.4, 3.2, 12.6, shade(c, 0.25), 1) + line('M48.4 23.6l2.6-2.6', shade(c, 0.5), 1);
+  if (o.lamp) s += box(53.2, 22, 7.6, 6.6, '#3A3A48', 2) + rect(54.4, 23.2, 5.2, 4.2, '#FFF2A8', 0.8) + rect(54.8, 23.6, 1.6, 1.4, '#FFFFFF', 0);
+  return s;
+}
+
+/** Couronne de cristaux lumineux (le golem). opts : color. */
+export function cristaux(o = {}) {
+  const c = o.color || '#62E6E8';
+  const cr = (x, h, w) => {
+    const pts = [[x, 29], [x, 29 - h], [x + w / 2, 29 - h - w * 0.8], [x + w, 29 - h], [x + w, 29]];
+    return poly(pts, c) + poly([[x + w / 2, 29 - h - w * 0.8], [x + w, 29 - h], [x + w, 29], [x + w / 2, 29]], shade(c, -0.3), 0) +
+      line('M' + (x + 1.2) + ' ' + (28 - h * 0.2) + 'V' + (29.6 - h), '#FFFFFF', 0.9);
+  };
+  return path('M46 29L50 14L56 8L63 12L68 22L68 29Z', c, 0).replace('/>', ' opacity=".25"/>') +
+    cr(46, 6, 5) + cr(51.4, 12, 6) + cr(58.4, 8, 5.4) + cr(64.2, 4.4, 4.4);
+}
+
+/** Bicorne d'amirale. opts : color, trim, cockade. */
+export function bicorne(o = {}) {
+  const c = o.color || '#1B2550', t = o.trim || GOLD, k = o.cockade || '#F4F1FF';
+  return poly([[71, 31.6], [81, 26.4], [83, 29], [74.6, 35]], shade(c, -0.3)) +
+    poly([[35, 32], [44, 21.6], [57, 17.6], [70, 21.6], [81, 26.4], [71, 31.6], [57, 29], [42, 35]], c) +
+    line('M36.4 31.4L44.4 22.6L57 18.8L69.6 22.6L80 26.8', t, 1.5) + rect(54, 20.4, 6, 6, k, 1) + rect(55.6, 22, 2.8, 2.8, t, 0.6) +
+    line('M57 26.4V30', t, 1.6);
+}

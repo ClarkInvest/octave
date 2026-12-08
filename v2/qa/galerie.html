@@ -1,48 +1,50 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Octave : galerie du mannequin</title>
+<title>Octave : galerie de la collection</title>
 <style>
 body{margin:0;background:#05040A;font-family:system-ui,sans-serif;color:#EDEAFF}
-.g{max-width:760px;margin:0 auto;padding:14px}
+.g{max-width:1000px;margin:0 auto;padding:14px}
 h1{font-size:19px;margin:2px 0 4px}
-.note{font-size:13px;color:#A8A2C8;margin:0 0 14px}
-h3{font-size:15px;margin:14px 0 6px;font-weight:600}
-h3 small{color:#A8A2C8;font-weight:400}
+.note{font-size:13px;color:#A8A2C8;margin:0 0 10px}
+h3{font-size:16px;margin:18px 0 8px;font-weight:650}
+h3 small{color:#A8A2C8;font-weight:400;font-size:13px}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.cd{background:#12101F;border:1px solid #2A2545;border-radius:14px;padding:6px 4px 4px;text-align:center}
-.cd svg{width:100%;height:auto;display:block}
-.cd p{margin:0 0 2px;font-size:11px;color:#A8A2C8}
+@media (min-width:700px){.row{grid-template-columns:repeat(6,1fr)}}
+.cd{background:#12101F;border:1px solid #2A2545;border-radius:14px;padding:6px 5px 7px;text-align:center;display:flex;flex-direction:column}
+.cd.legendaire{border-color:#6B5320;box-shadow:inset 0 0 18px rgba(255,181,71,.12)}
+.cd.rare{border-color:#235A62}
+.cd svg{width:100%;height:auto;display:block;aspect-ratio:120/220}
+.cd .char{aspect-ratio:auto}
+.cd b{font-size:12px;margin:2px 0 1px;line-height:1.2}
+.cd i{font-style:normal;font-size:10.5px;font-weight:650;letter-spacing:.02em}
+.cd small{font-size:10px;color:#A8A2C8;margin-top:1px}
+.cd q{font-size:10.5px;color:#C9C4E4;margin-top:4px;line-height:1.25;quotes:"« " " »"}
 </style></head><body>
 <div class="g">
-<h1>Le mannequin et ses pièces</h1>
-<p class="note">Page d'essai, hors de l'appli. Chaque look en calme, content et salut.</p>
+<h1>La collection de Léonard</h1>
+<p class="note">Page d'essai, hors de l'appli : les 36 personnages par série (rareté, façon de l'obtenir, réplique).</p>
 <div id="out"></div>
 </div>
 <script type="module">
-import { figure } from '../ui/rig.js';
-const LOOKS = [
-  ['Mannequin nu', { skin: '#CFC6E6', head: ['humain', { hair: 'aucun' }], top: ['tee', { color: '#B7AED3' }], legs: ['pantalon', { color: '#9E95BE' }], shoes: ['souliers', { color: '#8C84AD' }] }],
-  ['Le grand de la famille', { skin: '#E0AE86', head: ['humain', { hair: 'houppe', color: '#3B2A20' }], hat: ['casque', {}],
-    top: ['sweat', { color: '#7B5CFF' }], legs: ['pantalon', { color: '#1B1830', stripe: '#FF3DCB' }], shoes: ['baskets', { color: '#FF3DCB', accent: '#1B1830' }], hand: ['baton', {}] }],
-  ['Loup-garou guitariste', { head: ['loup', {}], top: ['veste', { color: '#3A2E5A', inner: '#C98AA8' }], legs: ['pantalon', { color: '#2A2140' }],
-    shoes: ['pattes', {}], back: ['queue', {}], hand: ['guitare', {}] }],
-  ['Capitaine', { skin: '#C68B62', head: ['humain', { hair: 'long', color: '#1E1610', beard: '#1E1610', patch: true }], hat: ['tricorne', {}],
-    top: ['manteau', {}], legs: ['bouffant', { color: '#2B2640' }], shoes: ['bottes', {}], hand: ['longue-vue', {}] }],
-  ['Robot bâtisseur', { head: ['robot', {}], top: ['armure', { color: '#9AA7C2', accent: '#FF8A3D', emblem: '#62E6E8' }],
-    legs: ['pantalon', { color: '#4A5470' }], shoes: ['bottes', { color: '#3A4258' }], hand: ['pioche', {}] }],
-  ['Acrobate', { skin: '#8D5A3B', head: ['humain', { hair: 'court', color: '#120C0A', eyes: '#2A1A10' }], hat: ['chignon', { color: '#120C0A' }],
-    top: ['etoiles', {}], legs: ['pantalon', { color: '#5A3FD0' }], shoes: ['souliers', { color: '#FFB547' }], back: ['cape', { color: '#E2554B' }], hand: ['quilles', {}] }],
-  ['Roi blanc', { skin: '#F0C9A6', head: ['humain', { hair: 'court', color: '#C9C2DE', beard: '#E9E4D4' }], hat: ['couronne-croix', {}],
-    top: ['damier', {}], legs: ['jupe', { color: '#E9E4D4' }], shoes: ['souliers', {}], back: ['cape', { color: '#7B5CFF' }], hand: ['sceptre', {}] }]
-];
+import { SERIES, RARITY, charactersOf, characterById, portrait } from '../rewards/collection.js';
+const EARN = {
+  depart: 'Offert au départ', 'kaze-dojo': 'Vaincre Kaze au dojo', 'chapitre-1': 'Finir le chapitre 1', 'chapitre-2': 'Finir le chapitre 2',
+  'chapitre-3': 'Finir le chapitre 3', 'boss-5': '5 morceaux validés', 'etoiles-30': '30 étoiles', 'serie-dojo': 'Série de 30 au dojo',
+  echecs: 'Mini-jeu d\'échecs (bientôt)'
+};
+const how = (g) => (g.buy ? g.buy + ' pièces' : EARN[g.earn] || g.earn);
+const card = (c, opts = {}, sub) => '<div class="cd ' + c.rarity + '">' + portrait(c, opts) +
+  '<b>' + (opts.locked ? '???' : c.name) + '</b><i style="color:' + RARITY[c.rarity].color + '">' + RARITY[c.rarity].label + '</i>' +
+  '<small>' + (sub || how(c.get)) + '</small>' + (opts.locked || sub ? '' : '<q>' + c.line + '</q>') + '</div>';
 let h = '';
-for (const [name, look] of LOOKS) {
-  h += '<h3>' + name + '</h3><div class="row">';
-  for (const mood of ['calme', 'content', 'salut']) h += '<div class="cd">' + figure(look, { mood, label: name }) + '<p>' + mood + '</p></div>';
-  h += '</div>';
+for (const s of SERIES) {
+  const list = charactersOf(s.id);
+  h += '<h3>' + s.name + ' <small>' + list.length + ' personnages</small></h3><div class="row">' + list.map((c) => card(c)).join('') + '</div>';
 }
-h += '<h3>À découvrir <small>(silhouette)</small></h3><div class="row">' +
-  LOOKS.slice(2, 5).map(([, look]) => '<div class="cd">' + figure(look, { locked: true }) + '<p>???</p></div>').join('') + '</div>';
+h += '<h3>Humeurs <small>calme, content, salut</small></h3><div class="row">' +
+  ['alpha', 'fakir'].flatMap((id) => ['calme', 'content', 'salut'].map((mood) => card(characterById(id), { mood }, mood))).join('') + '</div>';
+h += '<h3>À découvrir <small>(silhouettes)</small></h3><div class="row">' +
+  ['hurlo', 'amirale', 'golem', 'swing', 'cavaliern', 'fakir'].map((id) => card(characterById(id), { locked: true }, '???')).join('') + '</div>';
 document.getElementById('out').innerHTML = h;
 </script>
 </body></html>

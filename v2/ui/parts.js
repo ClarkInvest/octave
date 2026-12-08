@@ -5,6 +5,8 @@ import { INK, SKIN, WHITE, shade, box, slab, poly, path, rect, line, star, tx, b
 import * as H from './parts-heads.js';
 import * as C from './parts-hats.js';
 import * as G from './parts-gear.js';
+import * as T from './parts-tops.js';
+import * as P from './parts-props.js';
 
 const NIGHT = '#1B1830', GOLD = '#FFB547', IVORY0 = '#E9E4D4';
 const crew = (c) => line('M51 66.4q6 4.2 12 0', shade(c, -0.25), 2.4) + line('M50.6 66q6.4 5.4 12.8 0', INK, 0.9);
@@ -100,10 +102,12 @@ function armure(o = {}) {
 armure.arms = (o) => ({ color: shade(o.color || '#B9C0D4', -0.08), pad: o.color || '#B9C0D4', glove: shade(o.color || '#B9C0D4', -0.3) });
 armure.collar = (o) => box(50, 62.6, 14, 5.6, shade(o.color || '#B9C0D4', 0.1), 3);
 
+/** Chemise. opts : color, sash (ceinture d'étoffe nouée). */
 function chemise(o = {}) {
   const c = o.color || '#E8E1F5', b = shade(c, -0.4);
   return torso(c) + line('M57 70v48', shade(c, -0.25), 1) +
-    [76, 86, 96, 106].map((y) => rect(57.6, y, 1.6, 1.6, b, 0)).join('') + rect(45, 76, 7, 6, shade(c, -0.08), 1);
+    [76, 86, 96, 106].map((y) => rect(57.6, y, 1.6, 1.6, b, 0)).join('') + rect(45, 76, 7, 6, shade(c, -0.08), 1) +
+    (o.sash ? band(106, 114, o.sash, 1.1) + poly([[66, 112], [70, 112], [72.6, 128], [67.4, 126]], shade(o.sash, -0.15), 1.1) : '');
 }
 chemise.arms = (o) => ({ color: o.color || '#E8E1F5', cuff: shade(o.color || '#E8E1F5', -0.12) });
 chemise.collar = (o) => {
@@ -192,17 +196,24 @@ function pattes(o = {}) {
 }
 
 export const PARTS = {
-  head: { humain: H.humain, loup: H.loup, robot: H.robot, golem: H.golem },
+  head: { humain: H.humain, loup: H.loup, robot: H.robot, golem: H.golem, chat: H.chat },
   hat: {
     casquette: C.casquette, tricorne: C.tricorne, chapeau: C.chapeau, chignon: C.chignon, couronne: C.couronne,
-    'couronne-croix': C.couronneCroix, tour: C.tour, mitre: C.mitre, cheval: C.cheval, pion: C.pion, bandana: C.bandana, casque: C.casque
+    'couronne-croix': C.couronneCroix, tour: C.tour, mitre: C.mitre, cheval: C.cheval, pion: C.pion, bandana: C.bandana, casque: C.casque,
+    foulard: C.foulard, capuche: C.capuche, feutre: C.feutre, toque: C.toque, haut: C.haut, turban: C.turban,
+    chantier: C.chantier, cristaux: C.cristaux, bicorne: C.bicorne
   },
-  top: { tee, sweat, veste, mariniere, etoiles, damier, tablier, dj, armure, chemise, manteau },
+  top: {
+    tee, sweat, veste, mariniere, etoiles, damier, tablier, dj, armure, chemise, manteau,
+    uniforme: T.uniforme, gilet: T.gilet, secu: T.secu, salopette: T.salopette, roc: T.roc, scene: T.scene
+  },
   legs: { pantalon, short, jupe, bouffant },
   shoes: { baskets, bottes, souliers, pattes },
-  back: { cape: G.cape, queue: G.queue },
+  back: { cape: G.cape, queue: G.queue, tapis: P.tapis },
   hand: {
     guitare: G.guitare, baton: G.baton, epee: G.epee, sceptre: G.sceptre, baguettes: G.baguettes, platine: G.platine,
-    'longue-vue': G.longueVue, pioche: G.pioche, quilles: G.quilles, fouet: G.fouet, micro: G.micro, metronome: G.metronome
+    'longue-vue': G.longueVue, pioche: G.pioche, quilles: G.quilles, fouet: G.fouet, micro: G.micro, metronome: G.metronome,
+    filet: P.filet, keytar: P.keytar, sabre: P.sabre, cerceau: P.cerceau, bloc: P.bloc, plan: P.plan, marteau: P.marteau,
+    canne: P.canne, radio: P.radio, bouclier: P.bouclier, lance: P.lance, crosse: P.crosse, torche: P.torche
   }
 };

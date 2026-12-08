@@ -44,6 +44,10 @@ function face(mood, o, sk) {
     s += '<path d="M48.3 42.5h7.2v5.6h-7.2zM58.9 42.5h7.2v5.6h-7.2zM55.5 44.4h3.4M48.3 44h-3.3M66.1 44l3.3-.6" fill="none" stroke="' +
       o.glasses + '" stroke-width="1.3" stroke-linejoin="round"/>';
   }
+  if (o.shades) {
+    s += path('M47.2 42.2H66.8V46.2L62.6 48.4H59.4L57 46.2L54.6 48.4H51.4L47.2 46.2Z', o.shades, 1.2) +
+      line('M49 43.6l3.4 3M60.6 43.6l3.4 3', '#FFFFFF', 0.8).replace('/>', ' opacity=".6"/>');
+  }
   if (o.patch) s += line('M45 40.6L59 43M66 43.6L69 44.6l6-6', '#1B1830', 1.2) + rect(58.8, 42.3, 7.2, 6, '#1B1830', 1);
   return s;
 }
@@ -98,7 +102,7 @@ function front(style, c, hat) {
 }
 
 /** Tête humaine. opts : hair (court, ras, houppe, long, queue, boucles, pics, aucun), color, eyes, brow,
- *  beard, moustache, glasses, patch. */
+ *  beard, moustache, glasses, shades (lunettes noires), patch. */
 export function humain(o = {}, c = {}) {
   const sk = c.skin || SKIN, hair = o.color || HAIR, style = o.hair || 'court', mood = c.mood || 'calme';
   return behind(style, hair) + box(HX, HY, HW, HH, sk, HD) + ears(sk) + face(BROWS[mood] ? mood : 'calme', o, sk) +
@@ -167,3 +171,30 @@ export function golem(o = {}, c = {}) {
   return s;
 }
 golem.neck = (o) => shade(o.stone || '#8C8478', -0.2);
+
+/* ——— Chat (le clan de Kaze, pour les pièces noires) ——— */
+/** Tête de chat. opts : fur, muzzle, eyes. Oreilles écartées : elles dépassent d'une couronne. */
+export function chat(o = {}, c = {}) {
+  const fur = o.fur || '#2E2A48', muz = o.muzzle || '#B9C0D4', eye = o.eyes || '#E2554B', mood = c.mood || 'calme';
+  const dark = shade(fur, -0.45), light = shade(muz, 0.3), pink = '#C77A92';
+  let s = poly([[44.6, 36], [40.6, 17.6], [54, 32]], fur) + poly([[45.8, 31.6], [43.2, 22.6], [50.6, 30.6]], pink, 0) +
+    poly([[71.4, 17], [76.4, 20.6], [75.6, 30.6], [72.6, 34]], shade(fur, -0.32)) + poly([[60.4, 32], [71.4, 17], [72.6, 34]], fur) +
+    poly([[63.6, 31.6], [70.2, 22.4], [70.4, 31]], pink, 0) +
+    box(HX, HY, HW, HH, fur, HD) + poly([[45, 48], [40.6, 51.6], [43.8, 52.6], [41, 56.4], [45, 57.6]], fur) +
+    line('M54 34.6v3.4M57 34.2v4.6M60 34.6v3.4', dark, 1.3);
+  const b = mood === 'calme' ? ['M48.4 41.2L54.4 40', 'M59.6 40L65.6 41.2'] : ['M48.4 39.6L54.4 38.4', 'M59.6 38.4L65.6 39.6'];
+  s += line(b[0], dark, 2.2, 'square') + line(b[1], dark, 2.2, 'square');
+  if (mood === 'content') s += line('M48.8 45.4q2.8-2.8 5.6 0M59.6 45.4q2.8-2.8 5.6 0', eye, 1.8);
+  else {
+    const h = mood === 'salut' ? 4 : 3.4;
+    s += poly([[48.6, 46], [49.6, 46 - h], [54.4, 46 - h], [54.4, 46]], eye, 1) + poly([[59.6, 46], [59.6, 46 - h], [64.4, 46 - h], [65.4, 46]], eye, 1) +
+      rect(51.1, 46 - h, 1.3, h, INK, 0) + rect(61.6, 46 - h, 1.3, h, INK, 0) + rect(52.6, 46.4 - h, 0.8, 0.8, '#FFFFFF', 0) + rect(63.1, 46.4 - h, 0.8, 0.8, '#FFFFFF', 0);
+  }
+  s += box(51.6, 49, 11, 7, muz, 2.4) + poly([[55.2, 48.4], [58.8, 48.4], [57, 50.8]], pink, 0.8) +
+    line('M51 51H40.6M51 53.2L41.6 55.6M63 51H74.4M63 53.2L73.4 55.6', light, 0.8);
+  s += mood === 'calme' ? line('M54.2 52.6q1.4 1.3 2.8 0q1.4 1.3 2.8 0', INK, 1)
+    : path('M54 52.4h6l-.8 3.2h-4.4z', MOUTH, 0.9) + poly([[54.6, 52.4], [55.8, 52.4], [55.2, 54.2]], '#FFFFFF', 0.4) +
+      poly([[58.2, 52.4], [59.4, 52.4], [58.8, 54.2]], '#FFFFFF', 0.4);
+  return s;
+}
+chat.neck = (o) => o.fur || '#2E2A48';
