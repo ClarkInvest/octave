@@ -9,6 +9,11 @@
   --hair: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 html[data-kind="enfant"] { --uv: #FF3DCB; --ice: #3DF2FF; }
+/* 2.21 : couleurs de l'appli achetées en boutique (enfant seulement ; magenta = sans attribut) */
+html[data-kind="enfant"][data-accent="lave"] { --uv: #FF6B35; --ice: #FFC23D; }
+html[data-kind="enfant"][data-accent="glacier"] { --uv: #4DA8FF; --ice: #B4F0FF; }
+html[data-kind="enfant"][data-accent="jungle"] { --uv: #3DDC84; --ice: #C8F25B; }
+html[data-kind="enfant"][data-accent="or"] { --uv: #F2C037; --ice: #FFF0B3; }
 body { background: var(--ink); }
 /* 2.19.1 : « hidden » cache toujours, même un élément en grille ou en flex (groupes repliés, score du dojo…) */
 [hidden] { display: none !important; }

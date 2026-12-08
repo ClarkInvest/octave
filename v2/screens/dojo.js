@@ -11,6 +11,7 @@ import { createDojoFall } from '../play/dojo-fall.js';
 import { createTally } from '../play/dojo-score.js';
 import { bossBar, setLife } from '../ui/boss.js';
 import { kaze } from '../ui/characters.js';
+import { dojoReward } from '../rewards/shop.js';
 
 const MIN = 0.5, MAX = 1.2, STEP = 0.1, COUNT_MS = 600;
 const pct = (x) => Math.round(x * 100) + ' %';
@@ -136,11 +137,13 @@ export function render(root, ctx, id) {
   function finish() {
     pauseBtn.hidden = true;
     const s = tally.summary();
+    const coins = dojoReward(store, id, s, kid); // avant recordDojo : la prime lit « déjà gagné »
     const record = store.recordDojo(id, { points: s.points, combo: s.combo, won: s.won });
     view?.stop(); view = null;
     host.innerHTML = '<div class="dj-end' + (s.won ? ' won' : '') + '">' + kaze(s.won ? 'salut' : 'defi') +
       '<h2 class="display" id="dj-verdict">' + (s.won ? 'Kaze est vaincu !' : 'Kaze t’attend : reviens t’entraîner !') + '</h2>' +
       (record ? '<p class="dj-record">Nouveau record !</p>' : '') +
+      (coins ? '<p class="dj-coins">+' + coins + (coins === 1 ? ' pièce' : ' pièces') + '</p>' : '') +
       '<div class="dj-stats"><div><b>' + fmt(s.points) + '</b><small>points</small></div><div><b>' + s.combo + '</b><small>meilleure série</small></div>' +
       '<div><b>' + s.golden + '</b><small>tirs dorés</small></div><div><b>' + s.hits + '/' + s.total + '</b><small>cibles</small></div></div></div>';
     if (s.won) ctx.say?.(kid ? 'Bravo, tu as vaincu Kaze !' : 'Kaze est vaincu.');
