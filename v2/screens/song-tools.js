@@ -1,7 +1,7 @@
 /* Outils d'un morceau (onglet Morceaux) : la feuille « Travailler », la réécoute (#ecoute-ID) et la progression (#progres-ID).
    La boucle sur un passage a son écran : screens/loop.js (#boucle-ID). */
 import { h, esc, ICON } from '../ui/dom.js';
-import { songById as lookup } from '../songs/index.js';
+import { songById as lookup, songPage } from '../songs/index.js';
 import { createRecordings, scheduleNotes } from '../play/recorder.js';
 import { buildTimeline, beatMs } from '../play/timeline.js';
 import { renderKeyboard } from '../ui/keyboard.js';
@@ -33,7 +33,7 @@ function shell(root, ctx, id, title, sub) {
   h(root, '<header class="lbar play-head"><button class="icon-btn" id="close" aria-label="Retour au morceau">' + ICON.close + '</button>' +
     '<div class="ph-text"><b class="display">' + esc(title) + '</b><span id="sub">' + esc(sub) + '</span></div></header>' +
     '<section class="tools-page" id="body"></section>');
-  root.querySelector('#close').addEventListener('click', () => ctx.go('#morceau-' + id));
+  root.querySelector('#close').addEventListener('click', () => ctx.go(songPage(id)));
   return root.querySelector('#body');
 }
 
@@ -90,7 +90,7 @@ export const progres = {
     body.innerHTML = '<p class="progress-sum">' + esc(progressSummary(tries, { kid: ctx.kid() }).text) + '</p>' +
       (tries.length ? '<figure class="progress-fig"><figcaption class="muted">Précision de chaque essai, du plus ancien au plus récent. Les lignes : 2 et 3 étoiles.</figcaption>' +
         progressChart(tries) + '</figure>' : '') +
-      '<a class="btn" href="#morceau-' + esc(id) + '">Jouer le morceau</a>';
+      '<a class="btn" href="' + esc(songPage(id)) + '">Jouer le morceau</a>';
     return null;
   }
 };

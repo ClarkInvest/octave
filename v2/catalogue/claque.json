@@ -11,5 +11,23 @@
   "rh": "C4:0.5 r:0.5 C4:0.5 E4:0.5 r:0.5 G4 r:0.5 F4:0.5 E4:0.5 D4 C4 r C4:0.5 r:0.5 C4:0.5 E4:0.5 r:0.5 G4 r:0.5 F4:0.5 E4:0.5 D4:0.5 E4:0.5 C4:2 G4 r:0.5 G4:0.5 F4 E4 D4:0.5 E4:0.5 F4:0.5 E4:0.5 D4:2 C4:0.5 r:0.5 C4:0.5 E4:0.5 r:0.5 G4 r:0.5 F4:0.5 E4:0.5 D4:0.5 E4:0.5 C4:2",
   "source": "Écrit pour Octave",
   "licence": "Création Octave",
-  "arrangement": "Octave"
+  "arrangement": "Octave",
+  "rev": 2,
+  "full": {
+    "form": "A R A R2",
+    "sections": {
+      "A": {
+        "rh": "C4:0.5 r:0.5 C4:0.5 E4:0.5 r:0.5 G4 r:0.5 F4:0.5 E4:0.5 D4 C4 r C4:0.5 r:0.5 C4:0.5 E4:0.5 r:0.5 G4 r:0.5 F4:0.5 E4:0.5 D4:0.5 E4:0.5 C4:2 G4 r:0.5 G4:0.5 F4 E4 D4:0.5 E4:0.5 F4:0.5 E4:0.5 D4:2 C4:0.5 r:0.5 C4:0.5 E4:0.5 r:0.5 G4 r:0.5 F4:0.5 E4:0.5 D4:0.5 E4:0.5 C4:2",
+        "lh": "C3 r G2 r F2 r G2 r C3 r G2 r G2 r C3 r C3 r A2 r D3 r G2 r C3 r G2 r G2 r C3:2"
+      },
+      "R": {
+        "rh": "E4 E4 r:0.5 G4:0.5 E4 D4 D4 r:0.5 F4:0.5 D4 C4 E4 G4 A4 G4:2 r:2",
+        "lh": "C3 r G2 r D3 r G2 r C3 r F2 r G2 r G2:0.5 A2:0.5 B2:0.5 D3:0.5"
+      },
+      "R2": {
+        "rh": "E4 E4 r:0.5 G4:0.5 E4 D4 D4 r:0.5 F4:0.5 D4 C4 E4 G4 A4 C4:4",
+        "lh": "C3 r G2 r D3 r G2 r C3 r F2 r C3+G3:4"
+      }
+    }
+  }
 }

@@ -1,7 +1,9 @@
 /* Versions plus simples d'un morceau, reprises de l'ancien simplify.js :
    « Facile » (ID~f1) : une note par temps à droite (la plus haute), une basse par mesure à gauche (la plus basse) ;
    « Très facile » (ID~f2) : une seule main, deux notes par mesure (une en 3/4).
-   Le résultat est un morceau au format texte (rh / lh), lu par buildTimeline comme les autres. */
+   Le résultat est un morceau au format texte (rh / lh), lu par buildTimeline comme les autres.
+   La version Complète (2.17, songs/full.js) passe en tête de versions(), avec lvl -1. */
+import { fullOf } from './full.js';
 
 const EPS = 1e-6;
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -77,15 +79,17 @@ export function simplify(song, lvl) {
 
 const count = (song) => (song.rh ? window.Music.parse(song.rh).notes.length : 0) + (song.lh ? window.Music.parse(song.lh).notes.length : 0);
 
-/** Les versions qui valent la peine : chacune a au plus 85 % des notes de la précédente.
- *  @returns {{lvl:number, song:object}[]} l'original d'abord */
+/** Les versions qui valent la peine : la Complète s'il y en a une (lvl -1), l'original,
+ *  puis les simplifiées qui ont au plus 85 % des notes de la précédente.
+ *  @returns {{lvl:number, song:object}[]} */
 export function versions(song) {
   const out = [{ lvl: 0, song, n: count(song) }];
   [1, 2].forEach((lvl) => {
     const s = simplify(song, lvl), n = count(s);
     if (n && n <= out[out.length - 1].n * 0.85) out.push({ lvl, song: s, n });
   });
-  return out.map(({ lvl, song: s }) => ({ lvl, song: s }));
+  const full = song.base ? null : fullOf(song);
+  return [...(full ? [{ lvl: -1, song: full }] : []), ...out.map(({ lvl, song: s }) => ({ lvl, song: s }))];
 }
 
-export const versionLabel = (lvl, kid = false) => (lvl === 2 ? 'Très facile' : lvl === 1 ? 'Facile' : kid ? 'Normal' : 'Original');
+export const versionLabel = (lvl, kid = false) => (lvl === -1 ? 'Complète' : lvl === 2 ? 'Très facile' : lvl === 1 ? 'Facile' : kid ? 'Normal' : 'Original');

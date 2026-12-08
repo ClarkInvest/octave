@@ -2,7 +2,7 @@
    un peu plus vite à chaque réussite (play/loop.js). Ne change ni les étoiles ni les étapes ;
    les mesures ratées vont dans les points faibles. Enfant : « Entraînement en boucle », avec quelques pièces. */
 import { h, esc, ICON } from '../ui/dom.js';
-import { songById as lookup } from '../songs/index.js';
+import { songById as lookup, songPage } from '../songs/index.js';
 import { buildTimeline, slice } from '../play/timeline.js';
 import { mountPlayView } from '../play/view.js';
 import { createScoreView } from '../play/score-view.js';
@@ -132,12 +132,12 @@ export function render(root, ctx, id) {
     host.innerHTML = '<div class="tcard" role="status"><p class="remark">Mesures ' + S.from + ' à ' + S.to + '</p>' +
       lines.map((l) => '<p>' + esc(l) + '</p>').join('') + '</div>';
     sub.textContent = song.title;
-    buttons([{ id: 'back', html: 'Retour au morceau', on: () => ctx.go('#morceau-' + id) },
+    buttons([{ id: 'back', html: 'Retour au morceau', on: () => ctx.go(songPage(id)) },
       { id: 'again', cls: 'link', html: 'Changer de passage', on: setup }]);
   }
 
   pauseBtn.addEventListener('click', showPause);
-  root.querySelector('#close').addEventListener('click', () => ctx.go('#morceau-' + id));
+  root.querySelector('#close').addEventListener('click', () => ctx.go(songPage(id)));
   setup();
   return () => { view?.stop(); document.querySelector('.sheet')?.remove(); try { window.Engine?.midi?.allOff(); } catch (e) { /* câble débranché */ } };
 }

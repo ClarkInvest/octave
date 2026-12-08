@@ -1,5 +1,7 @@
 /* Le catalogue (2.12) : les morceaux de music.js (dans l'appli) et ceux du site, un fichier par morceau dans v2/catalogue/.
-   Un fichier n'est rangé dans le téléphone (songs/library.js) qu'après vérification (checkSong). */
+   Un fichier n'est rangé dans le téléphone (songs/library.js) qu'après vérification (checkSong).
+   2.17 : un morceau peut porter sa version Complète (full, songs/full.js) et un numéro rev ; un rev plus grand dans l'index le fait retélécharger. */
+import { checkFull } from './full.js';
 
 export const GENRES = ['Classique', 'Traditionnel', 'Noël', 'Électro', 'Groove pop', 'Exercices'];
 export const LEVELS = ['Débutant', 'Intermédiaire', 'Avancé', 'Expert'];
@@ -73,6 +75,8 @@ export function checkSong(raw) {
   if (str(raw.kind, 20)) song.kind = raw.kind;
   if (raw.key && Number.isInteger(raw.key.tonic) && (raw.key.mode === 'maj' || raw.key.mode === 'min')) song.key = { tonic: raw.key.tonic, mode: raw.key.mode };
   if (Array.isArray(raw.parts) && raw.parts.every((n) => Number.isInteger(n) && n > 0)) song.parts = raw.parts.slice();
+  if (raw.full !== undefined) { const f = checkFull(raw.full, bar, song.pickup || 0); if (f) song.full = f; }
+  if (Number.isInteger(raw.rev) && raw.rev > 0) song.rev = raw.rev;
   return { ok: true, song };
 }
 
@@ -84,7 +88,8 @@ export function checkEntry(e) {
   if (typeof e.file !== 'string' || !/^[a-z0-9]+\.json$/.test(e.file)) return null;
   if (!str(e.source, 300) || !str(e.licence, 80)) return null;
   return { id: e.id, title: e.title, by: str(e.by, 80) ? e.by : '', author: str(e.author, 60) ? e.author : (e.by || ''), genre: e.genre,
-    level: e.level, hands: e.hands, file: e.file, source: e.source, licence: e.licence, ...(str(e.arrangement, 120) ? { arrangement: e.arrangement } : {}) };
+    level: e.level, hands: e.hands, file: e.file, source: e.source, licence: e.licence, ...(str(e.arrangement, 120) ? { arrangement: e.arrangement } : {}),
+    ...(Number.isInteger(e.rev) && e.rev > 0 ? { rev: e.rev } : {}) };
 }
 
 /* lit un fichier JSON ; « reseau » si on ne l'a pas, « fichier » s'il est illisible */
@@ -135,15 +140,17 @@ export function options(list) {
 /** les morceaux d'une liste qui ne sont ni dans l'appli ni dans le tiroir */
 export const missingIds = (ids, lib) => ids.filter((id) => !isBuiltin(id) && !lib.has(id));
 
-/** télécharge ce qui manque ; rien à faire = pas de réseau. @returns {Promise<{got:string[], failed:boolean}>} */
+/** télécharge ce qui manque, et retélécharge un morceau du tiroir plus ancien que l'index (rev) ;
+    tiroir vide et rien qui manque = pas de réseau. @returns {Promise<{got:string[], failed:boolean}>} */
 export async function syncMissing(ids, { lib, fetchFn = fetch, base = CAT_BASE }) {
   const need = missingIds(ids, lib);
-  if (!need.length) return { got: [], failed: false };
+  if (!need.length && !lib.all().length) return { got: [], failed: false };
   const got = [];
   let failed = false;
   try {
     const index = await fetchIndex({ fetchFn, base });
-    for (const e of index.filter((x) => need.includes(x.id))) {
+    const stale = (e) => lib.has(e.id) && (lib.get(e.id).rev || 1) < (e.rev || 1);
+    for (const e of index.filter((x) => need.includes(x.id) || stale(x))) {
       try { await download(e, { lib, fetchFn, base }); got.push(e.id); } catch (err) { failed = true; }
     }
   } catch (e) { failed = true; }

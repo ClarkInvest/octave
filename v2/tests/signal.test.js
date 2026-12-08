@@ -64,7 +64,7 @@ test('signalement : ce qui est joint, sans le prénom', () => {
 });
 test('signalement : deux fichiers, le JSON nomme l’image sans la contenir', async () => {
   const files = reportFiles(sample());
-  eq(files.map((f) => [f.name, f.type]), [['signalement-2026-12-07-15h30-09.json', 'application/json'], ['signalement-2026-12-07-15h30-09.jpg', 'image/jpeg']]);
+  eq(files.map((f) => [f.name, f.type]), [['signalement-2026-12-07-15h30-09.txt', 'text/plain'], ['signalement-2026-12-07-15h30-09.jpg', 'image/jpeg']]);
   const json = JSON.parse(await files[0].blob.text());
   eq(json.image, 'signalement-2026-12-07-15h30-09.jpg'); eq(json.text, 'Le Do ne s’allume pas');
   eq(await files[1].blob.text(), 'jpeg');
@@ -102,13 +102,13 @@ test('signalements : envoyer = partage de fichiers, sinon téléchargement', asy
   const reps = createReports(fakeStorage(), { nav });
   const r = sample(); reps.add(r);
   eq(await reps.share(r.id), 'share');
-  eq(shared[0].files.map((f) => f.name), ['signalement-2026-12-07-15h30-09.json', 'signalement-2026-12-07-15h30-09.jpg']);
+  eq(shared[0].files.map((f) => f.name), ['signalement-2026-12-07-15h30-09.txt', 'signalement-2026-12-07-15h30-09.jpg']);
   const clicked = [];
   const doc = { createElement: () => ({ click() { clicked.push(this.download); }, remove() {} }), body: { appendChild() {} } };
   const reps2 = createReports(fakeStorage(), { nav: {}, doc });
   reps2.add(r);
   eq(await reps2.share(r.id), 'download');
-  eq(clicked, ['signalement-2026-12-07-15h30-09.json', 'signalement-2026-12-07-15h30-09.jpg']);
+  eq(clicked, ['signalement-2026-12-07-15h30-09.txt', 'signalement-2026-12-07-15h30-09.jpg']);
   eq(await reps2.share('inconnu'), null);
 });
 

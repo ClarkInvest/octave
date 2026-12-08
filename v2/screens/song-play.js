@@ -4,7 +4,7 @@
    Enfant : lent en attente, puis le boss en rythme (deux fois) ; défi bonus : une lumière par mesure.
    « Travailler » : boucle sur un passage, réécoute, progression (screens/song-tools.js, screens/loop.js). */
 import { renderPiece, takeBonus } from './play.js';
-import { songById as lookup } from '../songs/index.js';
+import { songById as lookup, songPage } from '../songs/index.js';
 import { STAGES } from '../lessons/stages.js';
 import { learnPlan, planIndex, planProgress } from '../songs/parts.js';
 import { openTools, recordingsOf } from './song-tools.js';
@@ -20,7 +20,7 @@ export function render(root, ctx, id) {
     setProgress: ({ stage, passes }) => store.setSongProgress(id, { ...planProgress(plan, stage), passes }),
     weakKey: 'morceau:' + id,
     /* la courbe ne garde que les essais du morceau entier (stage : son étape, comme avant les parties) */
-    onTry: (acc, k, f) => { if (k >= plan.steps.length) store.addTry(id, { acc, stage: k - plan.steps.length + plan.skip, f }); }, exit: '#morceau-' + id, backTo: 'au morceau',
+    onTry: (acc, k, f) => { if (k >= plan.steps.length) store.addTry(id, { acc, stage: k - plan.steps.length + plan.skip, f }); }, exit: songPage(id), backTo: 'au morceau',
     finish(stars, accuracy) {
       store.recordSong(id, { stars, best: accuracy });
       sessionStorage.setItem('octave2.last', JSON.stringify({ id, song: true, stars, accuracy }));

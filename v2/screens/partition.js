@@ -27,7 +27,7 @@ export function render(root, ctx, id) {
 
   function build() {
     prefs = ctx.store.sheetPrefs();
-    tl = buildTimeline((list.find((v) => v.lvl === prefs.lvl) || list[0]).song);
+    tl = buildTimeline((list.find((v) => v.lvl === prefs.lvl) || list.find((v) => v.lvl === 0)).song);
     const { w, h: H } = vp(), width = Math.min(w, 1440) - 24, per = perLineFor(width, tl, prefs.zoom);
     lines = layout(tl, per); box = lineBox(tl, per);
     pages = paginate(lines.map((_, i) => i), linesPerPage(H - 150, width, box));

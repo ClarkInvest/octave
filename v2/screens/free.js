@@ -1,6 +1,6 @@
 /* « Jouer » un morceau (#jouer-ID) : tout au choix (version, mains, mode, vitesse, aides), rien à débloquer.
    Ne change ni les étapes ni les étoiles du morceau. Une version simplifiée garde son record (songs['ID~fN']) ;
-   l'original, les deux mains, en rythme, entre dans la courbe (stage 'libre') et peut se réécouter.
+   l'original (ou la Complète, 2.17), les deux mains, en rythme, entre dans la courbe de sa version (stage 'libre') et peut se réécouter.
    Enfant : la version et le mode seulement, sans pièces. */
 import { h, esc, ICON } from '../ui/dom.js';
 import { songById as lookup } from '../songs/index.js';
@@ -35,7 +35,7 @@ export function render(root, ctx, id) {
   const factor = () => (kid ? (P.mode === 'attente' ? 0.7 : 0.85) : P.factor);
   const keep = (patch) => { Object.assign(P, patch); store.setFreePrefs(patch); };
   /* l'essai qui compte pour la courbe : l'original, les deux mains, en rythme */
-  const counts = () => P.lvl === 0 && hands() === 'both' && P.mode === 'rythme';
+  const counts = () => P.lvl <= 0 && hands() === 'both' && P.mode === 'rythme';
 
   h(root, '<header class="lbar play-head"><button class="icon-btn" id="close" aria-label="Retour au morceau">' + ICON.close + '</button>' +
     '<div class="ph-text"><b class="display">' + esc(song.title) + '</b><span id="sub"></span></div>' +
@@ -109,18 +109,19 @@ export function render(root, ctx, id) {
     prev = res;
     const notes = rec ? rec.stop() : null; rec = null;
     let recorded = false;
-    if (P.lvl > 0) store.recordSong(version().id, { stars, best: res.accuracy });
+    const vid = version().id;
+    if (P.lvl > 0) store.recordSong(vid, { stars, best: res.accuracy });
     else if (counts()) {
-      store.addTry(id, { acc: res.accuracy, stage: 'libre', f: factor() });
-      weakBars(tl, res).forEach((w) => store.addWeak({ lesson: 'morceau:' + id, bar: w.bar, misses: w.misses }));
-      if (notes?.length) { recordingsOf(ctx).keep(store.current()?.id || '', id, { acc: res.accuracy, at: Date.now(), f: factor(), tempo: tl.tempo, notes }); recorded = true; }
+      store.addTry(vid, { acc: res.accuracy, stage: 'libre', f: factor() });
+      weakBars(tl, res).forEach((w) => store.addWeak({ lesson: 'morceau:' + vid, bar: w.bar, misses: w.misses }));
+      if (notes?.length) { recordingsOf(ctx).keep(store.current()?.id || '', vid, { acc: res.accuracy, at: Date.now(), f: factor(), tempo: tl.tempo, notes }); recorded = true; }
     }
     host.querySelector('.tcard')?.remove();
     host.insertAdjacentHTML('beforeend', '<div class="tcard" role="status"><div class="t-stars">' + starRow(stars) + '</div>' +
       '<b class="t-acc">Précision ' + pct(res.accuracy) + '</b><p class="remark">' + esc(t.text) + '</p></div>');
     ctx.say(t.text);
     buttons([{ id: 'again', html: 'Rejouer', on: play }, { id: 'settings', cls: 'btn quiet', html: 'Réglages', on: setup },
-      ...(recorded ? [{ id: 'replay', cls: 'link', html: 'Réécouter mon essai', on: () => ctx.go('#ecoute-' + id) }] : [])]);
+      ...(recorded ? [{ id: 'replay', cls: 'link', html: 'Réécouter mon essai', on: () => ctx.go('#ecoute-' + vid) }] : [])]);
   }
 
   /* pause : on change la vitesse ou les aides et on recommence, ou on arrête (retour aux réglages) */

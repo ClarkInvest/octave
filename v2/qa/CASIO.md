@@ -232,3 +232,12 @@ Vérifie que « Moi » affiche 2.16 (ou plus récent).
 - [ ] **124. Défilement.** Réglages → Défilement, puis ▶ : décompte au métronome, le curseur avance au tempo et la ligne en cours reste en haut. Pause, puis ▶ : reprise au début de la mesure. ↺ : retour au début.
 - [ ] **125. Métronome.** Tempo −/+ et curseur, « Tempo du morceau », décompte 0 à 4 mesures, accent sur le 1er temps, volume. Le tempo est gardé pour ce morceau.
 - [ ] **126. Taille et noms.** « Taille » Petite / Moyenne / Grande change le nombre de mesures par ligne ; « Noms des notes » les retire.
+
+## 2.17 : la version Complète
+Vérifie que « Moi » affiche 2.17 (ou plus récent). Au premier lancement avec du réseau, les morceaux du catalogue déjà téléchargés reçoivent leur Complète sans rien faire.
+- [ ] **127. La page du morceau.** Lettre à Élise, Ode à la joie, Au clair de la lune, Jingle Bells, Menuet, Greensleeves, Amazing Grace, Korobeiniki, We Wish You…, Néon, Claque et Boulevard ont un bouton « Apprendre la version Complète » (pas dans le profil de Léonard), avec « N parties, puis 3 étapes ».
+- [ ] **128. Apprendre la Complète.** Les parties suivent les sections (A, puis B…) ; une reprise ne se réapprend pas. Ses étoiles sont à part : celles de l'original ne bougent pas. La croix ramène à la page du morceau.
+- [ ] **129. Jouer.** « Complète » est la première version, les deux mains. Un essai en rythme, les deux mains, entre dans la courbe de la Complète (Travailler → Progression depuis « Apprendre la version Complète »). Léonard a aussi « Complète » dans Jouer.
+- [ ] **130. Pupitre.** Réglages → Version → Complète : la partition a les deux portées et plus de pages.
+- [ ] **131. Sur le Casio.** Les lumières des deux mains suivent la Complète (main gauche sur son canal).
+- [ ] **132. Signaler un problème.** Le partage propose maintenant Gmail, Drive… (le rapport part en .txt avec la capture .jpg).

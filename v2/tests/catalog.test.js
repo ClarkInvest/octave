@@ -113,7 +113,8 @@ test('catalogue : morceaux de la liste à télécharger', async () => {
   eq(r.got, ['essai']); eq(r.failed, false);
   eq(missingIds(['lune', 'essai'], lib), []);
   const again = await syncMissing(['lune', 'essai'], { lib, fetchFn: f });
-  eq(again.got, []); eq(f.calls.filter((u) => u.endsWith('index.json')).length, 1, 'rien à faire = pas de réseau');
+  eq(again.got, []); eq(f.calls.filter((u) => u.endsWith('essai.json')).length, 1, 'à jour : rien à retélécharger');
+  const none = fakeFetch({}); await syncMissing(['lune'], { lib: createLibrary(fakeStorage()), fetchFn: none }); eq(none.calls, [], 'tiroir vide, rien qui manque = pas de réseau');
   const off = await syncMissing(['gnoss'], { lib, fetchFn: fakeFetch({}, { offline: true }) });
   eq(off.failed, true);
 });

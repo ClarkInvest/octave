@@ -24,7 +24,9 @@ const step = (base, label, from, to, group) => ({ ...base, label: label + ' · '
 
 /** Le plan d'« Apprendre » : les pas des parties, puis les étapes du morceau entier (skip : étapes sautées au début). */
 export function learnPlan(song, kind) {
-  const tl = buildTimeline(song), parts = partsOf(tl, song.parts), whole = songStagesFor(kind);
+  /* la Complète (songs/full.js) apporte ses parties : une par section à sa première apparition */
+  const tl = buildTimeline(song), whole = songStagesFor(kind);
+  const parts = song.spans?.length >= 2 ? song.spans.map((s) => ({ ...s })) : partsOf(tl, song.parts);
   const P = parts.length, steps = [];
   parts.forEach(({ from, to }, i) => {
     const name = 'Partie ' + (i + 1) + ' sur ' + P, g = 'p' + (i + 1);

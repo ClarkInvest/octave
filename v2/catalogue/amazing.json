@@ -8,11 +8,32 @@
   "tempo": 76,
   "bar": 3,
   "pickup": 1,
-  "key": { "tonic": 7, "mode": "maj" },
+  "key": {
+    "tonic": 7,
+    "mode": "maj"
+  },
   "kind": "chanson",
   "desc": "Un chant tranquille à trois temps, avec une levée et de longues notes tenues.",
   "rh": "D4 G4:2 B4:0.5 G4:0.5 B4:2 A4 G4:2 E4 D4:2 D4 G4:2 B4:0.5 G4:0.5 B4:2 A4 D5:3 D5:2 B4 D5:1.5 B4:0.5 D5:0.5 B4:0.5 G4:2 D4 E4:1.5 G4:0.5 G4:0.5 E4:0.5 D4:2 D4 G4:2 B4:0.5 G4:0.5 B4:2 A4 G4:2",
   "source": "Air « New Britain » (1835), paroles de John Newton (1779)",
   "licence": "Domaine public",
-  "arrangement": "Octave (la mélodie en sol majeur)"
+  "arrangement": "Octave (la mélodie en sol majeur)",
+  "rev": 2,
+  "full": {
+    "lead": {
+      "rh": "D4",
+      "lh": "r"
+    },
+    "form": "V W",
+    "sections": {
+      "V": {
+        "rh": "G4:2 B4:0.5 G4:0.5 B4:2 A4 G4:2 E4 D4:2 D4 G4:2 B4:0.5 G4:0.5 B4:2 A4 D5:3 D5:2 B4 D5:1.5 B4:0.5 D5:0.5 B4:0.5 G4:2 D4 E4:1.5 G4:0.5 G4:0.5 E4:0.5 D4:2 D4 G4:2 B4:0.5 G4:0.5 B4:2 A4 G4:2 D4",
+        "lh": "G2:2 D3 G2:2 D3 C3:2 G3 G2:2 D3 G2:2 D3 G2:2 D3 D3:2 A3 G2:2 D3 G2:2 D3 G2:2 F3 C3:2 G3 G2:2 D3 G2:2 D3 D3:2 A3 G2:2 D3"
+      },
+      "W": {
+        "rh": "G4:2 B4:0.5 G4:0.5 B4:2 A4 G4:2 E4 D4:2 D4 G4:2 B4:0.5 G4:0.5 B4:2 A4 D5:3 D5:2 B4 D5:1.5 B4:0.5 D5:0.5 B4:0.5 G4:2 D4 E4:1.5 G4:0.5 G4:0.5 E4:0.5 D4:2 D4 G4:2 B4:0.5 G4:0.5 B4:2 A4 G4:3",
+        "lh": "G2 D3 G3 G2 D3 G3 C3 G3 C4 G2 D3 G3 G2 D3 G3 G2 D3 G3 D3 A3 D4 G2 D3 G3 G2 D3 G3 G2 D3 F3 C3 G3 C4 G2 D3 G3 G2 D3 G3 D3 A3 D4 G2+D3+G3:3"
+      }
+    }
+  }
 }

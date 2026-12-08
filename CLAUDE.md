@@ -247,7 +247,7 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - **`songs/sort.js`** : `SORTS`, `sortsFor(where, kid)`, `groupList(list, sort, { date, progress })` (Noël en tête du 1er novembre au 6 janvier), `searchEntries` (sans accents), `featured` (un morceau hors de la liste, stable dans la journée), `withMeta`.
   - **Écrans.** `screens/songs.js` exporte `sortBar`, `viewBar`, `groupHead`, `levelDots`, réutilisés par `screens/catalogue.js`. Les filtres du catalogue ont été remplacés par la recherche et les tris. Vues : `.cards` (grille) ou `.compact` dans Mes morceaux ; `.rail` (rangée par groupe) ou `.compact` dans le catalogue.
   - **Sauvegarde** : `profile.lists = { mine, cat }` (`sort`, `view`), lus avec des valeurs par défaut, sans migration (`store.listPrefs`, `setListPrefs` refuse une valeur inconnue). Un tri non permis à l'enfant revient à « par genre ».
-  - **Suite** : 2.16 le mode Partition et le métronome réglable (fait), puis la version Complète, l'import MIDI, le chapitre 3.
+  - **Suite** : 2.16 le mode Partition et le métronome réglable (fait), 2.17 la version Complète (fait), puis l'import MIDI, le chapitre 3.
 
 - **2.15.1 (demande d'Axel).** Groupes repliables dans Mes morceaux et le catalogue : le titre est un bouton `.g-toggle` (`groupHead(g, key, open)`, `toggleGroup` dans `screens/songs.js`), la clé « tri:titre » va dans `lists.<where>.closed` ; pendant une recherche, tout est ouvert. Catalogue : coche `#hide-mine` (« Cacher les morceaux de ma liste », `lists.cat.hideMine`). Accueil : « Voir tout le parcours » devient un bouton (`a.btn.quiet.to-path`).
 
@@ -259,6 +259,15 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - **Métronome** : `start(atMs, beatMs, perBar, { count, accent, volume })` (décompte 0 à 4 mesures ; anciens appels inchangés).
   - **Réglages** (`ui/sheet-settings.js`) : lecture, version, tempo (30–200, par morceau), métronome, décompte, accent, volume, noms, taille. Sauvegarde `profile.sheet` (`store.sheetPrefs` / `setSheetPrefs`, sans migration).
   - Dans le navigateur de Claude, requestAnimationFrame peut s'arrêter quand le volet est en arrière-plan : le défilement se vérifie sur le téléphone ou la tablette.
+
+- **Version Complète (2.17).** Spec `docs/superpowers/specs/2026-12-08-octave2-complete-design.md`, plan `docs/superpowers/plans/2026-12-08-octave2-complete.md`.
+  - **Format.** `full = { lead?, sections: { A: { rh, lh }, … }, form: 'A A B A', tempo?, level? }` : dans le fichier du catalogue, ou dans `songs/full-builtin.js` (`FULL`) pour music.js (intact). Chaque section a les deux mains, de même durée, en mesures pleines ; `lead` = la levée, jouée une fois. On garde le tempo du morceau.
+  - **`songs/full.js`** : `checkFull`, `spansOf`, `expand`, `fullOf(song)` → le morceau `ID~c` (`base`, titre « … · Complète », `spans`, level +1). Parties : une par section à sa première apparition ; une variante (A2, même lettre) n'en refait pas ; plus de 8 mesures = coupée par 4. `learnPlan` prend `song.spans`.
+  - **Partout.** `songById('ID~c')` ; `baseId`, `songPage` (songs/index.js) pour les retours ; `versions()` met `{ lvl: -1 }` en tête, libellé « Complète » ; Jouer (courbe, mesures ratées et réécoute de `ID~c`), pupitre (`sheet.lvl` -1), page du morceau : « Apprendre la version Complète » (adulte), progression `songs['ID~c']`. L'enfant l'a dans Jouer seulement.
+  - **12 Complètes** : elise, joie, lune, jingle (appli) ; menuet, greensleeves, amazing, korobeiniki, wish, neon, claque, boulevard (catalogue, `rev: 2`). « Mon beau sapin » attend : sa partie B n'était pas assez sûre.
+  - **Synchronisation.** `rev` dans l'index et le fichier ; `syncMissing` retélécharge un morceau du tiroir plus ancien que l'index (tiroir vide et rien qui manque = pas de réseau).
+  - **Sauvegarde, schéma 8** : `to8` ne fait que monter le numéro.
+  - **Signalements** : le rapport part en `.txt` (Chrome Android refuse `application/json` au partage). À lire comme les `.json` dans `debug/`.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

@@ -1,11 +1,13 @@
 /* Page d'un morceau (#morceau-ID) : « Apprendre » (les étapes, #apprendre-ID) ou « Jouer » (tout au choix, #jouer-ID).
-   Apprendre donne les étapes et les étoiles ; Jouer garde un record par version simplifiée. */
+   Apprendre donne les étapes et les étoiles ; Jouer garde un record par version simplifiée.
+   2.17 : « Apprendre la version Complète » (adulte) ouvre #apprendre-ID~c, avec sa progression et ses étoiles à elle. */
 import { h, esc, ICON } from '../ui/dom.js';
 import { songById as lookup } from '../songs/index.js';
 import { songStagesFor } from '../lessons/stages.js';
 import { learnPlan } from '../songs/parts.js';
 import { versions, versionLabel } from '../songs/simplify.js';
 import { openTools } from './song-tools.js';
+import { fullOf } from '../songs/full.js';
 
 const pct = (x) => Math.round(x * 100) + ' %';
 
@@ -30,6 +32,10 @@ export function render(root, ctx, id) {
   const records = versions(song).filter((v) => v.lvl > 0)
     .map((v) => ({ label: versionLabel(v.lvl, kid), best: ctx.store.song(v.song.id).best }))
     .filter((r) => r.best > 0);
+  const full = kid ? null : fullOf(song), fp = full && ctx.store.song(full.id);
+  const fullBtn = full ? '<button class="btn quiet choice-btn" id="learn-full"><b>Apprendre la version Complète</b><small>' +
+    esc(learnState(fp, kind, learnPlan(full, kind))) + (fp.stars ? ' · ' + '★'.repeat(fp.stars) : '') +
+    (prog.stage < songStagesFor(kind).length ? ' · Conseillé après l’original' : '') + '</small></button>' : '';
 
   h(root, '<header class="lbar play-head"><button class="icon-btn" id="close" aria-label="Retour aux morceaux">' + ICON.close + '</button>' +
     '<div class="ph-text"><b class="display">' + esc(song.title) + '</b><span>' + esc(song.by || '') + '</span></div></header>' +
@@ -37,7 +43,7 @@ export function render(root, ctx, id) {
       '<div class="page-stars" role="img" aria-label="' + prog.stars + ' étoile' + (prog.stars > 1 ? 's' : '') + ' sur 3">' + stars + '</div>' +
       '<button class="btn choice-btn" id="learn"><b>Apprendre</b><small>' + esc(learnState(prog, kind, learnPlan(song, kind))) + '</small></button>' +
       '<button class="btn quiet choice-btn" id="play"><b>Jouer</b><small>' +
-        (kid ? 'Pour le plaisir, en version facile ou normale' : 'Tu choisis la version, la vitesse et les aides') + '</small></button>' +
+        (kid ? 'Pour le plaisir, en version facile ou normale' : 'Tu choisis la version, la vitesse et les aides') + '</small></button>' + fullBtn +
       (kid ? '' : '<button class="btn quiet choice-btn" id="score"><b>Partition</b><small>En pages ou en défilement, avec le métronome</small></button>') +
       '<button class="link" id="tools">Travailler</button>' +
       (ctx.store.mine().includes(id) ? '<button class="link" id="remove">Retirer de mes morceaux</button>'
@@ -48,6 +54,7 @@ export function render(root, ctx, id) {
 
   root.querySelector('#learn').addEventListener('click', () => ctx.go('#apprendre-' + id));
   root.querySelector('#play').addEventListener('click', () => ctx.go('#jouer-' + id));
+  root.querySelector('#learn-full')?.addEventListener('click', () => ctx.go('#apprendre-' + full.id));
   root.querySelector('#score')?.addEventListener('click', () => ctx.go('#partition-' + id));
   root.querySelector('#tools').addEventListener('click', () => openTools(ctx, id));
   root.querySelector('#close').addEventListener('click', () => ctx.go('#morceaux'));

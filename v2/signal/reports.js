@@ -35,11 +35,12 @@ function dataUrlBlob(url) {
   return new Blob([bytes], { type: (head.match(/data:([^;]+)/) || [])[1] || 'image/jpeg' });
 }
 
-/** Les fichiers à envoyer : le JSON (qui nomme l'image) et le JPEG s'il y en a un. */
+/** Les fichiers à envoyer : le texte JSON (qui nomme l'image) et le JPEG s'il y en a un.
+    Le JSON part en « .txt » (text/plain) : le partage de Chrome sur Android refuse application/json (2.17). */
 export function reportFiles(r) {
   const base = baseName(r);
   const json = { ...r, image: r.image ? base + '.jpg' : null };
-  const files = [{ name: base + '.json', type: 'application/json', blob: new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' }) }];
+  const files = [{ name: base + '.txt', type: 'text/plain', blob: new Blob([JSON.stringify(json, null, 2)], { type: 'text/plain' }) }];
   if (r.image) files.push({ name: base + '.jpg', type: 'image/jpeg', blob: dataUrlBlob(r.image) });
   return files;
 }
