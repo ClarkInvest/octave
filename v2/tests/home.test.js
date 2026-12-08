@@ -7,7 +7,7 @@ function show(kind = 'adulte', prep = () => {}) {
   const store = createStore(fakeStorage());
   store.addProfile(kind === 'enfant' ? 'Léonard' : 'Axel', kind);
   prep(store);
-  const ctx = { store, kid: () => kind === 'enfant', say() {}, voice: { hush() {} }, refresh() {},
+  const ctx = { store, kid: () => kind === 'enfant', say() {}, voice: { hush() {} }, refresh() {}, reveal: async () => {},
     input: { source: () => 'ecran', label: () => 'Clavier à l’écran' } };
   const root = document.createElement('div');
   sessionStorage.setItem('octave2.greeted', '1');

@@ -11,7 +11,9 @@ const EXPECTED = ['./', './index.html', './version.js', './engine.js', './music.
   './songs/library.js', './songs/catalog.js', './screens/catalogue.js', './catalogue/index.json',
   './signal/journal.js', './signal/snapshot.js', './signal/reports.js', './ui/report.js', './screens/parcours.js',
   './theme.css', './ui/cover.js', './songs/sort.js',
-  './play/sheet.js', './screens/partition.js', './ui/sheet-settings.js'];
+  './play/sheet.js', './screens/partition.js', './ui/sheet-settings.js',
+  './store-collect.js', './ui/rig.js', './ui/parts.js', './ui/parts-kit.js', './ui/parts-heads.js', './ui/parts-hats.js', './ui/parts-gear.js', './ui/parts-tops.js', './ui/parts-props.js',
+  './rewards/collection.js', './rewards/earn.js', './rewards/shop.js', './ui/reveal.js', './screens/collection.js', './screens/shop.js', './collection.css'];
 
 const swText = async () => (await fetch('sw.js', { cache: 'no-store' })).text();
 

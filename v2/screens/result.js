@@ -44,7 +44,7 @@ export function render(root, ctx, id) {
 
   ctx.say(title + '.' + (kid ? ' ' + KAZE + ' s’incline.' : ''));
   root.querySelector('#bonus')?.addEventListener('click', () => { sessionStorage.setItem('octave2.bonus', '1'); ctx.go(replay); });
-  /* un personnage gagné par ce résultat est révélé juste après la fête, au tick suivant */
+  /* un personnage gagné par ce résultat est révélé au tick suivant, par-dessus la fête */
   const reveal = kid ? setTimeout(() => revealNew(ctx).catch(() => {}), 0) : 0;
   return () => { clearTimeout(reveal); ctx.voice.hush(); };
 }
