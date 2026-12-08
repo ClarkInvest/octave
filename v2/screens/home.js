@@ -7,7 +7,7 @@ import { tourClicks } from './parcours.js';
 import { songById } from '../songs/index.js';
 import { characterById, portrait } from '../rewards/collection.js';
 import { FOUNDERS } from '../store-collect.js';
-import { revealNew } from '../ui/reveal.js';
+import { revealNew, closeReveal } from '../ui/reveal.js';
 
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const NAME = ['Do', '', 'Ré', '', 'Mi', 'Fa', '', 'Sol', '', 'La', '', 'Si'];
@@ -112,5 +112,5 @@ export function render(root, ctx) {
   }
   /* les personnages gagnés en jouant, révélés au tick suivant (jamais pendant le montage ni un essai) */
   const reveal = kid ? setTimeout(() => revealNew(ctx).catch(() => {}), 0) : 0;
-  return () => { clearTimeout(reveal); ctx.voice.hush(); };
+  return () => { clearTimeout(reveal); closeReveal(); ctx.voice.hush(); };
 }

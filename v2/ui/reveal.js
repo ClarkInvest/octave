@@ -26,11 +26,12 @@ let active = null;
 /** Ferme la révélation ouverte, s'il y en a une (départ d'un écran). Sa promesse se résout. */
 export function closeReveal() { active?.finish(); }
 
-/** Montre les personnages l'un après l'autre. La promesse se résout quand le dernier est fermé.
+/** Montre les personnages l'un après l'autre. La promesse se résout quand le dernier est fermé, ou quand la révélation est
+    fermée de force (départ d'un écran), avec les ids réellement montrés : une carte jamais affichée n'est pas « vue ».
     Si une révélation est déjà ouverte, on la réutilise au lieu d'en empiler une seconde. */
 export function reveal(ids, { title = 'Nouveau personnage !' } = {}) {
   const list = ids.map(characterById).filter(Boolean);
-  if (!list.length) return Promise.resolve();
+  if (!list.length) return Promise.resolve([]);
   if (active) return active.promise;
   const promise = new Promise((resolve) => {
     const el = document.createElement('div');
@@ -38,11 +39,11 @@ export function reveal(ids, { title = 'Nouveau personnage !' } = {}) {
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-labelledby', 'rv-t');
-    let i = 0, timer = null;
-    const finish = () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); el.remove(); active = null; resolve(); };
+    let i = 0, timer = null, shown = 0;
+    const finish = () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); el.remove(); active = null; resolve(list.slice(0, shown).map((c) => c.id)); };
     const next = () => { i++; if (i >= list.length) finish(); else show(); };
     function show() {
-      clearTimeout(timer);
+      clearTimeout(timer); shown = i + 1;
       el.innerHTML = cardHtml(list[i], title, i, list.length);
       const card = el.querySelector('.rv-card');
       if (reduced()) card.classList.add('on');
@@ -67,6 +68,7 @@ export async function revealNew(ctx) {
   checkEarned(ctx.store);
   const ids = unseen(ctx.store);
   if (!ids.length) return;
-  await (ctx.reveal || reveal)(ids, { title: 'Nouveau personnage !' });
-  ids.forEach((id) => ctx.store.markSeen(id));
+  const shown = await (ctx.reveal || reveal)(ids, { title: 'Nouveau personnage !' });
+  /* seuls les personnages réellement montrés sont « vus » ; une révélation simulée qui ne répond rien les a tous montrés */
+  (Array.isArray(shown) ? shown : ids).forEach((id) => ctx.store.markSeen(id));
 }

@@ -14,8 +14,9 @@ const chapter = (n) => (p) => {
 };
 
 export const CONDITIONS = {
-  'kaze-dojo': (p) => dojoBests(p).some((b) => b && b.won === true),
-  'serie-dojo': (p) => dojoBests(p).some((b) => b && b.combo >= 30),
+  /* en Combat seulement : en Entraînement la cible attend, aucune note n'est ratée (2.21) */
+  'kaze-dojo': (p) => dojoBests(p).some((b) => b && b.wonCombat === true),
+  'serie-dojo': (p) => dojoBests(p).some((b) => b && b.comboCombat >= 30),
   'chapitre-1': chapter(1),
   'chapitre-2': chapter(2),
   'chapitre-3': chapter(3),

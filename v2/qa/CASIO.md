@@ -277,6 +277,8 @@ Vérifie que « Moi » affiche 2.19 (ou plus récent).
 - [ ] **144. Le dojo, Entraînement.** Page d'un morceau → Dojo (ou la carte à l'accueil de Léonard) → Entraînement : « 3, 2, 1, Go ! », puis chaque bonne note lance un shuriken sur sa cible.
 - [ ] **145. Le dojo, Combat.** En rythme : le décompte s'affiche sur les clics du métronome, score, série (×2 dès 10), vie de Kaze. À la fin : « Kaze est vaincu ! » à 60 % des cibles, record gardé.
 - [ ] **146. Sur le Casio.** Les lumières suivent les cibles ; le son des éclats ne gêne pas. Note la réaction de Léonard : ____
+- [ ] **159. Premier lancement avec la vraie sauvegarde de Léonard.** Ouvre la 2.21 sur son téléphone, sans rien effacer : ses pièces et ses étoiles sont intactes, et la révélation montre les personnages qu'il a déjà gagnés (un seul à la fois).
+- [ ] **160. Profil d'Axel inchangé.** Passe sur le profil d'Axel : pas d'onglet Collection, pas de boutique ni de pièces, la couleur de l'appli reste l'ultraviolet, et ses leçons et morceaux sont comme avant.
 
 ## 2.20 : un clavier cadré sur le morceau
 Vérifie que « Moi » affiche 2.20 (ou plus récent).
@@ -295,6 +297,8 @@ Vérifie que « Moi » affiche 2.21 (ou plus récent). Profil enfant seulement :
 - [ ] **153. Acheter un personnage.** Collection → Boutique → Personnages : acheter un commun (25 pièces) demande une confirmation, puis la révélation (la carte se retourne, le personnage salue). Les pièces baissent du prix, sans passer sous 0.
 - [ ] **154. Le compagnon.** Collection → un personnage possédé → « Mettre sur l'accueil » : il apparaît sur la scène de l'accueil, à la place de Kaze, à côté de Boule.
 - [ ] **155. La couleur.** Boutique → Couleurs : acheter « Lave » (40 pièces) ; les boutons, l'onglet allumé et les liens changent de couleur, les mains restent ambre et cyan.
-- [ ] **156. Les pièces du dojo.** Une partie de dojo rapporte des pièces (une par 1000 points, 10 au plus). La première victoire sur un morceau rapporte 5 pièces de plus, et pas une seconde fois.
+- [ ] **156. Les pièces du dojo.** En Combat, une partie rapporte des pièces (une par 1000 points, 10 au plus) ; la première victoire sur un morceau rapporte 5 pièces de plus, et pas une seconde fois. En Entraînement : 3 pièces au plus, jamais les 5 de la prime. Les personnages légendaires du dojo (Alpha, Lumen) et la prime de +5 ne viennent qu'en Combat.
 - [ ] **157. Animations réduites.** Avec le réglage d'accessibilité du téléphone qui supprime les animations, les personnages ne respirent plus et la révélation s'affiche sans se retourner.
 - [ ] **158. Fluidité sur la Tab A9+.** La scène d'accueil et la révélation restent fluides sur la tablette, sans saccade ni ralentissement à l'ouverture. Note la réaction de Léonard : ____
+- [ ] **159. Premier lancement avec la vraie sauvegarde de Léonard.** Ouvre la 2.21 sur son téléphone, sans rien effacer : ses pièces et ses étoiles sont intactes, et la révélation montre les personnages qu'il a déjà gagnés (un seul à la fois).
+- [ ] **160. Profil d'Axel inchangé.** Passe sur le profil d'Axel : pas d'onglet Collection, pas de boutique ni de pièces, la couleur de l'appli reste l'ultraviolet, et ses leçons et morceaux sont comme avant.

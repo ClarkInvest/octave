@@ -137,8 +137,8 @@ export function render(root, ctx, id) {
   function finish() {
     pauseBtn.hidden = true;
     const s = tally.summary();
-    const coins = dojoReward(store, id, s, kid); // avant recordDojo : la prime lit « déjà gagné »
-    const record = store.recordDojo(id, { points: s.points, combo: s.combo, won: s.won });
+    const coins = dojoReward(store, id, s, kid, P.mode); // avant recordDojo : la prime lit « déjà gagné en Combat »
+    const record = store.recordDojo(id, { points: s.points, combo: s.combo, won: s.won, mode: P.mode });
     view?.stop(); view = null;
     host.innerHTML = '<div class="dj-end' + (s.won ? ' won' : '') + '">' + kaze(s.won ? 'salut' : 'defi') +
       '<h2 class="display" id="dj-verdict">' + (s.won ? 'Kaze est vaincu !' : 'Kaze t’attend : reviens t’entraîner !') + '</h2>' +

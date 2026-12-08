@@ -232,14 +232,24 @@ export function createStore(storage = localStorage) {
     },
     dojoBest(id) {
       const b = store.current()?.dojo?.best?.[id] || {};
-      return { points: Number.isFinite(b.points) ? b.points : 0, combo: Number.isFinite(b.combo) ? b.combo : 0, won: b.won === true, at: Number.isFinite(b.at) ? b.at : 0 };
+      /* wonCombat et comboCombat (2.21) : champs facultatifs, lus avec des valeurs par défaut ; un vieux record n'en a pas */
+      return { points: Number.isFinite(b.points) ? b.points : 0, combo: Number.isFinite(b.combo) ? b.combo : 0, won: b.won === true, at: Number.isFinite(b.at) ? b.at : 0,
+        wonCombat: b.wonCombat === true, comboCombat: Number.isFinite(b.comboCombat) ? b.comboCombat : 0 };
     },
-    /** garde le meilleur score et la meilleure série ; won reste vrai une fois gagné. @returns {boolean} nouveau record de points */
-    recordDojo(id, { points = 0, combo = 0, won = false }) {
+    /** garde le meilleur score et la meilleure série ; won reste vrai une fois gagné. Le Combat (mode « rythme ») garde aussi
+        sa victoire et sa série à part (wonCombat, comboCombat) : en Entraînement, rien ne se rate, ça ne débloque rien.
+        @returns {boolean} nouveau record de points */
+    recordDojo(id, { points = 0, combo = 0, won = false, mode = null }) {
       const p = store.current(); if (!p) return false;
       const b = store.dojoBest(id), record = points > b.points;
       const best = { ...(p.dojo?.best || {}) };
       best[id] = { points: Math.max(b.points, points), combo: Math.max(b.combo, combo), won: b.won || !!won, at: Date.now() };
+      const old = p.dojo?.best?.[id] || {};
+      if (mode === 'rythme' || old.wonCombat !== undefined || old.comboCombat !== undefined) {
+        const fight = mode === 'rythme';
+        best[id].wonCombat = b.wonCombat || (fight && !!won);
+        best[id].comboCombat = Math.max(b.comboCombat, fight ? combo : 0);
+      }
       p.dojo = { ...(p.dojo || {}), best }; store.save();
       return record;
     },

@@ -284,6 +284,13 @@ test('collection : acheter', () => {
   eq(st.current().coins, 5); ok(!st.owns('x'), 'prix refusé');
   eq(st.buy('kaze', 1), false, 'déjà possédé');
 });
+test('collection : pièces abîmées (NaN) = on n’achète pas', () => {
+  const st = kidWith(30);
+  st.current().coins = NaN;
+  eq(st.buy('capitaine', 25), false); ok(!st.owns('capitaine'), 'pas offert'); ok(Number.isNaN(st.current().coins), 'rien changé');
+  st.current().coins = Infinity; eq(st.buy('capitaine', 25), false, 'Infinity non plus');
+  st.current().coins = undefined; eq(st.buy('capitaine', 25), false, 'sans pièces');
+});
 test('collection : pile le bon compte', () => {
   const st = kidWith(25);
   eq(st.buy('vira', 25), true); eq(st.current().coins, 0);

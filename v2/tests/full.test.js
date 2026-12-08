@@ -101,7 +101,7 @@ test('complète : Apprendre suit ses parties', () => {
   const plan = learnPlan(fullOf(FS), 'adulte');
   eq(plan.count, 2); eq(plan.steps.map((s) => [s.from, s.to]), [[0, 2], [0, 2], [5, 6], [5, 6]]);
 });
-test('complète : sauvegarde schéma 8, les morceaux ne changent pas', () => {
+test('complète : sauvegarde schéma 9, les morceaux ne changent pas', () => {
   eq(SCHEMA, 9);
   const old = { schema: 7, current: 'a', profiles: { a: { id: 'a', songs: { lune: { stage: 2, stars: 1, part: 99 } }, mine: ['lune'] } } };
   const m = migrate(JSON.parse(JSON.stringify(old)));

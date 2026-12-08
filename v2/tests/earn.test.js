@@ -14,16 +14,35 @@ test('gains : conditions connues pour chaque personnage gagné', () => {
   for (const k of used) ok(typeof CONDITIONS[k] === 'function', k);
 });
 
-test('gains : kaze-dojo', () => {
+test('gains : kaze-dojo (une victoire en Combat)', () => {
   ok(!CONDITIONS['kaze-dojo'](FRESH));
-  ok(!CONDITIONS['kaze-dojo']({ dojo: { best: { a: { won: false } } } }));
-  ok(CONDITIONS['kaze-dojo']({ dojo: { best: { a: { won: false }, b: { won: true } } } }));
+  ok(!CONDITIONS['kaze-dojo']({ dojo: { best: { a: { won: false, wonCombat: false } } } }));
+  ok(CONDITIONS['kaze-dojo']({ dojo: { best: { a: { wonCombat: false }, b: { wonCombat: true } } } }));
+  ok(!CONDITIONS['kaze-dojo']({ dojo: { best: { a: { won: true } } } }), 'une victoire en Entraînement ou de la 2.19 ne compte pas');
 });
 
-test('gains : serie-dojo', () => {
+test('gains : serie-dojo (une série de 30 en Combat)', () => {
   ok(!CONDITIONS['serie-dojo'](FRESH));
-  ok(!CONDITIONS['serie-dojo']({ dojo: { best: { a: { combo: 29 } } } }));
-  ok(CONDITIONS['serie-dojo']({ dojo: { best: { a: { combo: 5 }, b: { combo: 30 } } } }));
+  ok(!CONDITIONS['serie-dojo']({ dojo: { best: { a: { comboCombat: 29 } } } }));
+  ok(CONDITIONS['serie-dojo']({ dojo: { best: { a: { comboCombat: 5 }, b: { comboCombat: 30 } } } }));
+  ok(!CONDITIONS['serie-dojo']({ dojo: { best: { a: { combo: 45 } } } }), 'la série d’Entraînement ou de la 2.19 ne compte pas');
+});
+
+test('gains : un ancien record { won: true, combo: 40 } n’accorde rien', () => {
+  const old = { dojo: { best: { a: { won: true, combo: 40, points: 5000 } } } };
+  eq(earned(old), []);
+  const st = kid(); st.current().dojo = old.dojo; eq(checkEarned(st), []);
+  ok(!st.owns('alpha') && !st.owns('etoile'));
+});
+
+test('gains : Entraînement gagné, rien ; Combat gagné, Alpha ; série 30 en Combat, Lumen', () => {
+  const st = kid();
+  st.recordDojo('lune', { points: 9000, combo: 60, won: true, mode: 'attente' });
+  eq(checkEarned(st), []);
+  st.recordDojo('lune', { points: 2000, combo: 10, won: true, mode: 'rythme' });
+  eq(checkEarned(st), ['alpha']);
+  st.recordDojo('lune', { points: 2000, combo: 30, won: true, mode: 'rythme' });
+  eq(checkEarned(st), ['etoile']);
 });
 
 for (const n of [1, 2, 3]) {
@@ -68,7 +87,7 @@ test('gains : echecs toujours faux', () => {
 
 test('gains : earned, sans depart ni soon', () => {
   eq(earned(FRESH), []);
-  const p = { dojo: { best: { a: { won: true, combo: 31 } } } };
+  const p = { dojo: { best: { a: { won: true, combo: 31, wonCombat: true, comboCombat: 31 } } } };
   const got = earned(p);
   ok(got.includes('alpha') && got.includes('etoile'));
   ok(!got.includes('boule') && !got.includes('kaze'));
@@ -79,7 +98,7 @@ test('gains : earned, sans depart ni soon', () => {
 
 test('gains : checkEarned accorde une fois', () => {
   const st = kid();
-  st.current().dojo = { best: { lune: { won: true, combo: 3, points: 100 } } };
+  st.current().dojo = { best: { lune: { won: true, wonCombat: true, combo: 3, comboCombat: 3, points: 100 } } };
   eq(checkEarned(st), ['alpha']);
   ok(st.owns('alpha'));
   eq(checkEarned(st), []);
@@ -88,7 +107,7 @@ test('gains : checkEarned accorde une fois', () => {
 test('gains : adulte = rien', () => {
   const st = createStore(fakeStorage());
   st.addProfile('Axel', 'adulte');
-  st.current().dojo = { best: { lune: { won: true, combo: 40 } } };
+  st.current().dojo = { best: { lune: { won: true, wonCombat: true, combo: 40, comboCombat: 40 } } };
   eq(checkEarned(st), []);
   ok(!st.owns('alpha'));
   const none = createStore(fakeStorage());

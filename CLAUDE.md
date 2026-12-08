@@ -309,9 +309,13 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - **36 personnages en 7 séries** (`rewards/collection.js` : `PRICE`, `RARITY`, `SERIES`, `CHARACTERS`, `portrait`), dont les 12 pièces d'échecs, à gagner au futur mini-jeu d'échecs (« bientôt »). Prix : commune 25, rare 60, couleur 40. Les légendaires ne s'achètent jamais : on les gagne en jouant (`rewards/earn.js`, `CONDITIONS`, `checkEarned`).
   - Boule et Kaze sont les Fondateurs : toujours possédés, jamais compagnon.
   - **Révélation** (`ui/reveal.js`, `revealNew`) à l'accueil, au résultat et dans l'album ; une seule à la fois.
-  - **Compagnon** : il remplace Kaze sur la scène de l'accueil. **Couleur de l'appli** (enfant) : `data-accent` sur `<html>` (magenta, lave, glacier, jungle, or), `accentOf(store)` dans main.js, règles dans theme.css. La pastille de pièces de l'accueil mène à la boutique.
-  - **Pièces du dojo** (`rewards/shop.js`, `dojoCoins`) : min(10, points / 1000) + 5 à la première victoire sur un morceau.
-  - **Sauvegarde, schéma 9** : `profile.collect = { owned, seen, companion, accent }` (`store-collect.js`, `to9`). « Remettre à zéro » efface aussi la collection.
+  - **Compagnon** : il remplace Kaze sur la scène de l'accueil. **Couleur de l'appli** (enfant) : `data-accent` sur `<html>` (magenta, lave, glacier, jungle, or), `accentOf(store)` dans rewards/shop.js, règles dans theme.css. La pastille de pièces de l'accueil mène à la boutique.
+  - **Pièces du dojo** (`rewards/shop.js`, `dojoCoins(points, firstWin, mode)`).
+    - Combat (mode « rythme ») : `min(10, floor(points / 1000))` + 5 à la première victoire en Combat sur un morceau.
+    - Entraînement (mode « attente », rien ne se rate) : `min(3, floor(points / 1000))`, jamais la prime.
+    - `store.recordDojo(id, { …, mode })` garde `wonCombat` et `comboCombat` (champs facultatifs, lus avec des valeurs par défaut, sans migration). Alpha (`kaze-dojo`) et Lumen (`serie-dojo`, série de 30) ne se gagnent qu'en Combat : un ancien record de la 2.19 n'accorde rien.
+  - **Couleur** : `accentOf(store)` est dans `rewards/shop.js` ; la boutique l'applique sur place (`data-accent`), sans `ctx.refresh()` qui remonterait la page.
+  - **Sauvegarde, schéma 9** : `profile.collect = { owned, seen, companion, accent }` (`store-collect.js`, `to9`). « Remettre à zéro » efface aussi les pièces et la collection (l'écran Moi le dit).
   - **Respiration** des personnages seulement sur la scène, la feuille du compagnon et la révélation ; « Animations réduites » arrête tout.
 
 ## Points ouverts

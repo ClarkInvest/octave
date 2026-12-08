@@ -193,3 +193,14 @@ test('résultat adulte : sobre', () => {
   result.render(root, { ...s.ctx, go() {} }, 'LT');
   ok(!root.querySelector('.char') && !root.querySelector('.party'), 'pas de fête'); s.end();
 });
+test('résultat enfant : en partant, la révélation ouverte est fermée', async () => {
+  sessionStorage.setItem('octave2.last', JSON.stringify({ id: 'LT', stars: 2, accuracy: 0.87 }));
+  const s = setup('enfant'); s.store.grant('hurlo');
+  const root = document.createElement('div');
+  const ctx = { ...s.ctx, go() {} }; delete ctx.reveal;
+  const cleanup = result.render(root, ctx, 'LT');
+  await new Promise((r) => setTimeout(r, 5));
+  eq(document.body.querySelectorAll('.reveal').length, 1, 'la vraie révélation est ouverte');
+  cleanup();
+  eq(document.body.querySelectorAll('.reveal').length, 0, 'fermée au départ'); s.end();
+});

@@ -1,7 +1,7 @@
 import { test, eq, ok, fakeStorage } from './harness.js';
 import * as home from '../screens/home.js';
 import { createStore } from '../store.js';
-import { accentOf } from '../main.js';
+import { accentOf } from '../rewards/shop.js';
 
 function show(kind = 'adulte', prep = () => {}) {
   const store = createStore(fakeStorage());
@@ -121,7 +121,7 @@ test('accueil adulte : sans pastille de boutique ni figure', () => {
 });
 test('accueil enfant : la révélation s’ouvre au tick suivant, pas avant', async () => {
   const store = createStore(fakeStorage()); store.addProfile('Léo', 'enfant');
-  store.current().dojo = { best: { x: { points: 1, combo: 40, won: true } } }; store.save();
+  store.current().dojo = { best: { x: { points: 1, combo: 40, won: true, wonCombat: true, comboCombat: 40 } } }; store.save();
   const shown = [];
   const ctx = { store, kid: () => true, say() {}, voice: { hush() {} }, refresh() {}, reveal: async (ids) => { shown.push(ids); },
     input: { source: () => 'ecran', label: () => 'Clavier à l’écran' } };
@@ -152,4 +152,15 @@ test('accueil enfant : le compagnon a une taille (feuilles de style réelles) et
   ok(fh > bh, 'plus grand que Boule (' + Math.round(fh) + ' contre ' + Math.round(bh) + ')');
   ok(d.documentElement.scrollWidth <= d.documentElement.clientWidth, 'la page déborde : ' + d.documentElement.scrollWidth + ' pour ' + d.documentElement.clientWidth);
   cleanup(); frame.remove();
+});
+test('accueil enfant : en partant, la révélation ouverte est fermée', async () => {
+  const store = createStore(fakeStorage()); store.addProfile('Léo', 'enfant'); store.grant('hurlo');
+  const ctx = { store, kid: () => true, say() {}, voice: { hush() {} }, refresh() {},
+    input: { source: () => 'ecran', label: () => 'Clavier à l’écran' } };
+  sessionStorage.setItem('octave2.greeted', '1');
+  const cleanup = home.render(document.createElement('div'), ctx);
+  await new Promise((r) => setTimeout(r, 5));
+  eq(document.body.querySelectorAll('.reveal').length, 1, 'la vraie révélation est ouverte');
+  cleanup();
+  eq(document.body.querySelectorAll('.reveal').length, 0, 'fermée au départ');
 });

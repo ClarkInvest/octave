@@ -36,7 +36,7 @@ export function collectApi(store) {
       const p = store.current(); if (!p) return false;
       if (!Number.isInteger(price) || price <= 0) return false;
       const c = collectOf(p);
-      if (own(c, id) || (p.coins || 0) < price) return false;
+      if (own(c, id) || !Number.isFinite(p.coins) || p.coins < price) return false;
       p.coins = (p.coins || 0) - price;
       c.owned[id] = Date.now();
       store.save();

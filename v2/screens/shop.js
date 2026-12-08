@@ -3,7 +3,7 @@
    Les légendaires ne s'achètent jamais (ils se gagnent en jouant, voir l'album). */
 import { h, esc, ICON, confirmSheet, closeConfirms } from '../ui/dom.js';
 import { characterById, portrait, RARITY } from '../rewards/collection.js';
-import { ACCENTS, shelf } from '../rewards/shop.js';
+import { ACCENTS, shelf, accentOf } from '../rewards/shop.js';
 import { reveal, closeReveal } from '../ui/reveal.js';
 
 const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
@@ -51,6 +51,12 @@ export function render(root, ctx) {
         '<p class="muted soon-line">Des jeux à débloquer avec tes pièces arrivent bientôt.</p></section>');
   }
 
+  /* la couleur change tout de suite, sur place : un ctx.refresh() re-router et remonterait la page (le rayon des couleurs est en bas) */
+  function applyAccent() {
+    document.documentElement.dataset.accent = accentOf(store);
+    draw();
+  }
+
   async function buy(id) {
     if (busy) return;
     busy = true;
@@ -61,14 +67,14 @@ export function render(root, ctx) {
       if (!yes || !store.buy(id, it.price)) return;
       /* vu dès l'ouverture : si l'enfant part pendant la révélation, l'album n'en rouvre pas une seconde */
       if (perso) { store.markSeen(id); draw(); await show([id], { title: 'Il est à toi !' }); }
-      else { store.setAccent(id); draw(); ctx.refresh(); }
+      else { store.setAccent(id); applyAccent(); }
     } finally { busy = false; draw(); }
   }
 
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-buy]'), p = e.target.closest('[data-pick]');
     if (b) buy(b.dataset.buy);
-    else if (p && store.setAccent(p.dataset.pick)) { draw(); ctx.refresh(); }
+    else if (p && store.setAccent(p.dataset.pick)) applyAccent();
   });
   draw();
   /* en partant (retour Android…), on ferme la confirmation et la révélation ouvertes */

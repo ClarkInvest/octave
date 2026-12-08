@@ -27,13 +27,25 @@ export function priceOf(id) {
   return c ? (c.get ? c.get.buy : c.price) : null;
 }
 
-/** pièces d'une partie de dojo : 1 par tranche de 1000 points (10 au plus), plus 5 à la première victoire sur un morceau */
-export const dojoCoins = (points, firstWin) => Math.min(10, Math.floor(points / 1000)) + (firstWin ? 5 : 0);
+/** pièces d'une partie de dojo.
+    Combat (mode « rythme ») : 1 par tranche de 1000 points (10 au plus), plus 5 à la première victoire sur un morceau.
+    Entraînement : 1 par tranche de 1000 points, 3 au plus, jamais la prime (la cible attend : on ne rate rien). */
+export function dojoCoins(points, firstWin, mode) {
+  const n = Math.floor(points / 1000);
+  return mode === 'rythme' ? Math.min(10, n) + (firstWin ? 5 : 0) : Math.min(3, n);
+}
 
-/** verse les pièces d'une partie (enfant seulement) ; à appeler AVANT recordDojo, qui note la victoire. @returns {number} pièces versées */
-export function dojoReward(store, id, s, kid) {
+/** verse les pièces d'une partie (enfant seulement) ; à appeler AVANT recordDojo, qui note la victoire.
+    La prime du premier Combat gagné ne dépend que des victoires en Combat. @returns {number} pièces versées */
+export function dojoReward(store, id, s, kid, mode) {
   if (!kid) return 0;
-  const c = dojoCoins(s.points, !!s.won && !store.dojoBest(id).won);
+  const c = dojoCoins(s.points, !!s.won && mode === 'rythme' && !store.dojoBest(id).wonCombat, mode);
   if (c) store.addCoins(c);
   return c;
+}
+
+/** la couleur de l'appli de l'enfant. Une couleur inconnue ou plus possédée (vieille sauvegarde) retombe sur magenta. */
+export function accentOf(store) {
+  const { accent } = store.collection();
+  return accent !== 'magenta' && store.owns(accent) && ACCENTS.some((a) => a.id === accent) ? accent : 'magenta';
 }

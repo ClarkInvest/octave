@@ -4,7 +4,8 @@ import { createStore } from '../store.js';
 import { tabsFor, TABS, resolve, ROUTES } from '../main.js';
 import * as album from '../screens/collection.js';
 import * as shop from '../screens/shop.js';
-import { reveal, revealNew } from '../ui/reveal.js';
+import { reveal, revealNew, closeReveal } from '../ui/reveal.js';
+import { unseen } from '../rewards/earn.js';
 import { ICON } from '../ui/dom.js';
 import { shelf } from '../rewards/shop.js';
 
@@ -193,7 +194,11 @@ test('boutique : couleur', async () => {
   root.querySelector('[data-buy="lave"]').click();
   await tick(); await tick();
   eq(store.collection().accent, 'lave'); eq(store.current().coins, 0);
-  eq(calls.reveal.length, 0); ok(calls.refresh >= 1, 'écran rafraîchi');
+  eq(calls.reveal.length, 0);
+  eq(document.documentElement.dataset.accent, 'lave', 'la couleur est appliquée tout de suite');
+  ok(!calls.refresh, 'pas de refresh : le routeur remonterait la page');
+  ok(root.querySelector('[data-item="lave"]').textContent.includes('En cours'), 'redessinée sur place');
+  delete document.documentElement.dataset.accent;
 });
 
 test('boutique : couleur possédée = Choisir, En cours', async () => {
@@ -202,6 +207,8 @@ test('boutique : couleur possédée = Choisir, En cours', async () => {
   ok(state('lave').includes('En cours') && state('magenta').includes('Choisir'), state('lave') + ' / ' + state('magenta'));
   root.querySelector('[data-pick="magenta"]').click();
   eq(store.collection().accent, 'magenta');
+  eq(document.documentElement.dataset.accent, 'magenta', 'appliquée tout de suite');
+  delete document.documentElement.dataset.accent;
   ok(root.querySelector('[data-item="magenta"]').textContent.includes('En cours'), 'magenta en cours');
   ok(root.querySelector('[data-item="lave"]').textContent.includes('Choisir'), 'lave à choisir');
 });
@@ -284,4 +291,39 @@ test('respiration : seulement sur la scène, la feuille et la révélation, pas 
   document.body.appendChild(scene);
   eq(anim(scene.querySelector('.corps')), 'fig-souffle');
   scene.remove(); m.root.remove(); style.remove();
+});
+
+test('révélation : fermée après la première carte, seule celle-là est marquée vue', async () => {
+  clean();
+  const store = createStore(fakeStorage()); store.addProfile('Léo', 'enfant'); store.grant('hurlo'); store.grant('alpha');
+  const done = revealNew({ store, kid: () => true });
+  await tick();
+  ok(document.body.querySelector('.reveal').textContent.includes('1 sur 2'), 'deux cartes');
+  closeReveal();
+  await done;
+  eq(store.collection().seen.filter((id) => id === 'hurlo' || id === 'alpha').length, 1, 'une seule vue');
+  eq(unseen(store).length, 1, 'l’autre sera révélée une prochaine fois');
+  clean();
+});
+
+test('révélation : toutes les cartes fermées une à une, toutes marquées vues', async () => {
+  clean();
+  const store = createStore(fakeStorage()); store.addProfile('Léo', 'enfant'); store.grant('hurlo'); store.grant('alpha');
+  const done = revealNew({ store, kid: () => true });
+  await tick();
+  document.body.querySelector('[data-a="ok"]').click();
+  document.body.querySelector('[data-a="ok"]').click();
+  await done;
+  eq(unseen(store), []);
+  clean();
+});
+
+test('révélation : la promesse donne les ids montrés', async () => {
+  clean();
+  const a = reveal(['hurlo', 'alpha'], {});
+  document.body.querySelector('[data-a="ok"]').click(); document.body.querySelector('[data-a="ok"]').click();
+  eq(await a, ['hurlo', 'alpha']);
+  const b = reveal(['hurlo', 'alpha'], {}); closeReveal();
+  eq(await b, ['hurlo']);
+  eq(await reveal([], {}), []);
 });

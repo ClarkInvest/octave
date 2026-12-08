@@ -4,7 +4,7 @@ import { h, esc, ICON } from '../ui/dom.js';
 import { lessonById, nextLesson } from '../lessons/index.js';
 import { songById } from '../songs/index.js';
 import { boule, kaze, KAZE } from '../ui/characters.js';
-import { revealNew } from '../ui/reveal.js';
+import { revealNew, closeReveal } from '../ui/reveal.js';
 
 const COLORS = 4;
 /* la fête de l'enfant : confettis, Boule ravie, Kaze qui s'incline */
@@ -46,5 +46,5 @@ export function render(root, ctx, id) {
   root.querySelector('#bonus')?.addEventListener('click', () => { sessionStorage.setItem('octave2.bonus', '1'); ctx.go(replay); });
   /* un personnage gagné par ce résultat est révélé au tick suivant, par-dessus la fête */
   const reveal = kid ? setTimeout(() => revealNew(ctx).catch(() => {}), 0) : 0;
-  return () => { clearTimeout(reveal); ctx.voice.hush(); };
+  return () => { clearTimeout(reveal); closeReveal(); ctx.voice.hush(); };
 }
