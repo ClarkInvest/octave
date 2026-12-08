@@ -1,8 +1,10 @@
 /* Sauvegarde d'Octave 2 : localStorage, clé « octave2 », avec un numéro de schéma.
    Une sauvegarde illisible (ou venue d'une version plus récente) n'est jamais écrasée en silence :
    son texte brut est copié sous « octave2.corrupt » et l'appli repart à neuf en le signalant. */
+import { freshCollect, collectApi } from './store-collect.js';
+
 export const KEY = 'octave2';
-export const SCHEMA = 8;
+export const SCHEMA = 9;
 /* « Mes morceaux » de départ (schéma 7) : les 12 de music.js et les 6 chants de Noël du catalogue */
 export const STARTER = ['gamme', 'lune', 'cinq', 'marche', 'riff', 'jacques', 'lune2', 'joie', 'jingle', 'joie2', 'nuit', 'elise',
   'ilestne', 'anges', 'sapin', 'wish', 'doucenuit', 'doucenuit2'];
@@ -83,6 +85,14 @@ function to8(data) {
   return data;
 }
 
+/* schéma 8 → 9 (2.21) : la collection (boutique, album) ; chaque profil, adulte aussi, reçoit un collect frais
+   avec Boule et Kaze ; les pièces et le reste ne bougent pas */
+function to9(data) {
+  Object.values(data.profiles || {}).forEach((p) => { if (p && typeof p === 'object' && (!p.collect || typeof p.collect !== 'object')) p.collect = freshCollect(); });
+  data.schema = 9;
+  return data;
+}
+
 /** Passe une sauvegarde d'un schéma au suivant, jusqu'au schéma actuel. */
 export function migrate(data) {
   if (!data || typeof data !== 'object' || typeof data.schema !== 'number') throw new Error('schema-inconnu');
@@ -94,6 +104,7 @@ export function migrate(data) {
   if (data.schema < 6) data = to6(data);
   if (data.schema < 7) data = to7(data);
   if (data.schema < 8) data = to8(data);
+  if (data.schema < 9) data = to9(data);
   return data;
 }
 
@@ -102,7 +113,8 @@ export function migrate(data) {
  * @typedef {{stage:number, passes:number, stars:number, best:number, at:number, part:number, tries:{at:number, acc:number, stage:number, f?:number}[]}} SongProgress
  * @typedef {{ id:string, name:string, kind:'adulte'|'enfant', createdAt:number, voice:boolean, coins:number,
  *             weak:{lesson:string, bar:number, misses:number, at:number}[], lessons: Object<string, LessonProgress>,
- *             songs: Object<string, SongProgress> }} Profile
+ *             songs: Object<string, SongProgress>,
+ *             collect: {owned:Object<string, number>, seen:string[], companion:string|null, accent:string} }} Profile
  */
 export function createStore(storage = localStorage) {
   let notice = null;
@@ -121,7 +133,7 @@ export function createStore(storage = localStorage) {
     }
   }
   const blank = (p) => ({ id: p.id, name: p.name, kind: p.kind, createdAt: p.createdAt, voice: p.voice, coins: 0, weak: [], lessons: {}, songs: {},
-    mine: Array.isArray(p.mine) ? p.mine : [...STARTER] });
+    mine: Array.isArray(p.mine) ? p.mine : [...STARTER], collect: freshCollect() });
 
   const store = {
     data,
@@ -277,5 +289,6 @@ export function createStore(storage = localStorage) {
       data.input.latency = all; store.save();
     }
   };
+  Object.assign(store, collectApi(store));
   return store;
 }
