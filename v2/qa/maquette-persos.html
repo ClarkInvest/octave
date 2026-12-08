@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Octave : essai des personnages</title>
+<style>
+body{margin:0;background:#05040A;font-family:system-ui,sans-serif;color:#EDEAFF}
+.oct{max-width:760px;margin:0 auto;padding:18px}
+h1{font-size:20px;margin:4px 0 14px}
+h3{font-size:16px;margin:0 0 10px;font-weight:600}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.cd{background:#12101F;border:1px solid #2A2545;border-radius:14px;padding:8px 8px 10px;text-align:center}
+.cd svg{width:100%;height:auto;display:block}
+.nm{font-size:15px;font-weight:600;margin:2px 0 4px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid}
+.ln{font-size:12px;color:#A8A2C8;margin:6px 0 0;line-height:1.4}
+.lock{opacity:.55}
+.top{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-bottom:18px}
+.cnt{float:right;font-size:13px;color:#FF3DCB}
+</style></head><body>
+<div class="oct">
+<h1>Essai : un mannequin, des pièces à assembler</h1>
+<div class="top">
+<div class="cd"><div id="m0"></div><p class="nm">Le mannequin</p><p class="ln">La silhouette commune. Tout s'y accroche.</p></div>
+<div class="cd" style="border-color:#FF3DCB"><div id="m1"></div><p class="nm">Ton avatar</p><span class="tag" style="color:#FF3DCB;border-color:#FF3DCB">Léonard</span><p class="ln">Casquette, casque audio, sweat, bâton lumineux : tout ce qu'il gagne, il peut le porter.</p></div>
+</div>
+<h3>Mon album <span class="cnt">6 sur 30</span></h3>
+<div class="row" id="album"></div>
+</div>
+<script>
+const I='#231B3D';
+const RAR={c:['Commune','#9AA0B8'],r:['Rare','#62E6E8'],l:['Légendaire','#FFB547']};
+function fig(o){
+const sk=o.skin||'#F2C49B',out=o.out||'#5B5F7A',leg=o.leg||'#2D2A45',shoe=o.shoe||'#EDEAFF';
+let s='<svg viewBox="0 0 120 152"><ellipse cx="60" cy="146" rx="30" ry="4" fill="#000" opacity=".45"/>';
+s+='<rect x="47" y="110" width="11" height="28" rx="5" fill="'+leg+'" stroke="'+I+'" stroke-width="2.5"/><rect x="62" y="110" width="11" height="28" rx="5" fill="'+leg+'" stroke="'+I+'" stroke-width="2.5"/>';
+s+='<ellipse cx="51" cy="139" rx="9" ry="5" fill="'+shoe+'" stroke="'+I+'" stroke-width="2.5"/><ellipse cx="69" cy="139" rx="9" ry="5" fill="'+shoe+'" stroke="'+I+'" stroke-width="2.5"/>';
+s+='<path d="M41 92Q33 102 31 114" fill="none" stroke="'+I+'" stroke-width="12" stroke-linecap="round"/><path d="M41 92Q33 102 31 114" fill="none" stroke="'+out+'" stroke-width="7" stroke-linecap="round"/>';
+s+='<path d="M79 92Q87 102 89 114" fill="none" stroke="'+I+'" stroke-width="12" stroke-linecap="round"/><path d="M79 92Q87 102 89 114" fill="none" stroke="'+out+'" stroke-width="7" stroke-linecap="round"/>';
+s+='<circle cx="31" cy="116" r="5" fill="'+sk+'" stroke="'+I+'" stroke-width="2.5"/><circle cx="89" cy="116" r="5" fill="'+sk+'" stroke="'+I+'" stroke-width="2.5"/>';
+s+='<path d="M38 118Q37 84 60 80Q83 84 82 118Z" fill="'+out+'" stroke="'+I+'" stroke-width="2.5" stroke-linejoin="round"/>';
+s+=(o.pat||'');
+if(o.ears)s+=o.ears;
+if(o.cube){s+='<rect x="33" y="24" width="54" height="54" rx="7" fill="'+sk+'" stroke="'+I+'" stroke-width="2.5"/>';}
+else s+='<circle cx="60" cy="52" r="28" fill="'+sk+'" stroke="'+I+'" stroke-width="2.5"/>';
+s+=(o.under||'');
+if(o.face!==false){s+=o.eyes||'<ellipse cx="50" cy="55" rx="3.5" ry="5" fill="'+I+'"/><ellipse cx="70" cy="55" rx="3.5" ry="5" fill="'+I+'"/><circle cx="49" cy="53" r="1.3" fill="#fff"/><circle cx="69" cy="53" r="1.3" fill="#fff"/>';
+s+=(o.mouth!==undefined?o.mouth:'<path d="M54 67Q60 71 66 67" fill="none" stroke="'+I+'" stroke-width="2.5" stroke-linecap="round"/>');}
+s+=(o.hat||'')+(o.acc||'');
+return s+'</svg>';}
+const P={
+hoodie:'<path d="M52 82L60 92L68 82" fill="none" stroke="#EDEAFF" stroke-width="2"/><path d="M56 90v8M64 90v8" stroke="#EDEAFF" stroke-width="1.6"/><rect x="48" y="104" width="24" height="8" rx="3" fill="none" stroke="'+I+'" stroke-width="1.6"/>',
+stripes:'<path d="M41 96h38M39 104h42M38 112h44" stroke="#EDEAFF" stroke-width="3"/><path d="M40 100Q60 108 80 98" fill="none" stroke="#D4283C" stroke-width="5"/>',
+stars:'<path d="M60 90l2.5 5 5.5 1-4 4 1 5.5-5-2.6-5 2.6 1-5.5-4-4 5.5-1z" fill="#FFE27A"/><circle cx="47" cy="108" r="2" fill="#FFE27A"/><circle cx="73" cy="104" r="2" fill="#FFE27A"/>',
+check:'<path d="M50 86h10v10h-10zM60 96h10v10h-10zM50 106h10v10h-10zM70 86h8v10h-8zM42 96h8v10h-8z" fill="#EDEAFF" opacity=".9"/>',
+jacket:'<path d="M60 82L52 98L60 118M60 82L68 98L60 118" fill="#EDEAFF" stroke="'+I+'" stroke-width="2"/><path d="M57 86h6l-3 5z" fill="#D4283C"/>',
+bolts:'<circle cx="48" cy="100" r="2.5" fill="#62E6E8"/><circle cx="72" cy="100" r="2.5" fill="#62E6E8"/><rect x="52" y="92" width="16" height="14" rx="3" fill="#0E2A33" stroke="#62E6E8" stroke-width="1.5"/>'};
+const H={
+cap:'<path d="M31 46Q32 20 60 19Q88 20 89 46Q75 38 60 38Q45 38 31 46Z" fill="#FF3DCB" stroke="'+I+'" stroke-width="2.5"/><rect x="51" y="14" width="18" height="7" rx="3" fill="#B0228E" stroke="'+I+'" stroke-width="2"/>',
+phones:'<path d="M30 54Q28 18 60 16Q92 18 90 54" fill="none" stroke="#1B1830" stroke-width="5"/><rect x="23" y="46" width="11" height="18" rx="4" fill="#62E6E8" stroke="'+I+'" stroke-width="2"/><rect x="86" y="46" width="11" height="18" rx="4" fill="#62E6E8" stroke="'+I+'" stroke-width="2"/>',
+tricorne:'<path d="M22 38Q60 6 98 38Q78 28 60 30Q42 28 22 38Z" fill="#2A2140" stroke="'+I+'" stroke-width="2.5"/><path d="M28 36Q60 14 92 36" fill="none" stroke="#FFB547" stroke-width="2"/><circle cx="60" cy="24" r="3" fill="#FFB547"/>',
+fedora:'<ellipse cx="60" cy="32" rx="36" ry="6" fill="#1B1830" stroke="'+I+'" stroke-width="2.5"/><path d="M40 32Q41 8 60 10Q79 8 80 32Z" fill="#1B1830" stroke="'+I+'" stroke-width="2.5"/><rect x="41" y="24" width="38" height="5" fill="#7B5CFF"/>',
+bun:'<circle cx="60" cy="20" r="10" fill="#7A2E1E" stroke="'+I+'" stroke-width="2.5"/><path d="M32 50Q32 24 60 24Q88 24 88 50Q80 34 60 34Q40 34 32 50Z" fill="#7A2E1E" stroke="'+I+'" stroke-width="2.5"/>',
+rook:'<path d="M32 22h10v6h6v-6h8v6h8v-6h8v6h6v-6h10v42H32Z" fill="#C9C7D8" stroke="'+I+'" stroke-width="2.5" stroke-linejoin="round"/><rect x="40" y="48" width="40" height="7" rx="2" fill="'+I+'"/><circle cx="51" cy="51.5" r="2" fill="#62E6E8"/><circle cx="69" cy="51.5" r="2" fill="#62E6E8"/><path d="M60 28v16" stroke="#8C88A8" stroke-width="2"/>',
+antenna:'<path d="M60 24V12" stroke="'+I+'" stroke-width="2.5"/><circle cx="60" cy="10" r="4" fill="#FF3DCB" stroke="'+I+'" stroke-width="2"/>'};
+const A={
+guitar:'<path d="M84 96L104 78" stroke="#5A3A22" stroke-width="4" stroke-linecap="round"/><ellipse cx="78" cy="108" rx="11" ry="9" fill="#E2554B" stroke="'+I+'" stroke-width="2.5" transform="rotate(-40 78 108)"/><circle cx="78" cy="108" r="3" fill="'+I+'"/>',
+baton:'<path d="M89 118L104 70" stroke="#62E6E8" stroke-width="5" stroke-linecap="round"/><path d="M89 118L104 70" stroke="#EDFFFF" stroke-width="1.5" stroke-linecap="round"/>',
+sword:'<path d="M89 120L89 78" stroke="#C9C7D8" stroke-width="5" stroke-linecap="round"/><path d="M82 112h14" stroke="#FFB547" stroke-width="4" stroke-linecap="round"/>',
+patch:'<path d="M42 46L80 58" stroke="'+I+'" stroke-width="2"/><ellipse cx="70" cy="55" rx="6" ry="6" fill="'+I+'"/>',
+ribbon:'<path d="M36 112q-8 8-4 20M84 112q8 8 4 20" fill="none" stroke="#FF3DCB" stroke-width="3" stroke-linecap="round"/>'};
+const wolfEars='<path d="M35 40L37 12L54 30Z" fill="#6E6A86" stroke="'+I+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M85 40L83 12L66 30Z" fill="#6E6A86" stroke="'+I+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 34L41 20L49 29ZM80 34L79 20L71 29Z" fill="#C98AA8"/>';
+const wolfSnout='<ellipse cx="60" cy="66" rx="13" ry="9" fill="#C9C2DE" stroke="'+I+'" stroke-width="2.5"/><ellipse cx="60" cy="61" rx="4.5" ry="3" fill="'+I+'"/><path d="M60 64v4M55 70q5 3 10 0" fill="none" stroke="'+I+'" stroke-width="2"/>';
+const wolfEyes='<path d="M44 52q6-6 12 0q-6 5-12 0zM64 52q6-6 12 0q-6 5-12 0z" fill="#FFC23D"/><rect x="49" y="49" width="2" height="7" fill="#15151B"/><rect x="69" y="49" width="2" height="7" fill="#15151B"/>';
+document.getElementById('m0').innerHTML=fig({skin:'#8C88A8',out:'#5B5F7A',leg:'#4A4766',shoe:'#8C88A8',face:false});
+document.getElementById('m1').innerHTML=fig({out:'#7B5CFF',pat:P.hoodie,leg:'#1B1830',shoe:'#FF3DCB',hat:H.cap+H.phones,acc:A.baton,skin:'#E8B48C'});
+const cards=[
+['Hurlo','r','Loup-garou guitariste. Hurle juste, toujours.',{skin:'#6E6A86',out:'#3A2E5A',ears:wolfEars,under:wolfSnout,eyes:wolfEyes,mouth:'',acc:A.guitar,leg:'#2A2140'}],
+['Capitaine Clef','c','Pirate des sept gammes.',{out:'#2D4A8A',pat:P.stripes,hat:H.tricorne,acc:A.patch,skin:'#D9A47C'}],
+['Vira','c','Acrobate. Saute les octaves sans filet.',{out:'#FF3DCB',pat:P.stars,hat:H.bun,acc:A.ribbon,leg:'#FF3DCB',shoe:'#FFE27A',skin:'#C98A62'}],
+['Tour','l',"Chevalier d'échecs. Ne recule jamais d'une case.",{out:'#1B1830',pat:P.check,hat:H.rook,face:false,acc:A.sword,skin:'#C9C7D8',leg:'#C9C7D8',shoe:'#8C88A8'}],
+['Swing','r','Danseur au chapeau. Le rythme dans les pieds.',{out:'#1B1830',pat:P.jacket,hat:H.fedora,skin:'#8A5A3C',leg:'#1B1830',shoe:'#EDEAFF'}],
+['Cubo','c','Robot bâtisseur. Une note, un bloc.',{cube:true,skin:'#3A7A5C',out:'#2C5E47',pat:P.bolts,hat:H.antenna,eyes:'<rect x="44" y="46" width="10" height="10" rx="2" fill="#62E6E8"/><rect x="66" y="46" width="10" height="10" rx="2" fill="#62E6E8"/>',mouth:'<rect x="50" y="64" width="20" height="4" rx="2" fill="'+I+'"/>'}]];
+let h='';
+cards.forEach(c=>{const r=RAR[c[1]];h+='<div class="cd" style="border-color:'+r[1]+'55">'+fig(c[3])+'<p class="nm">'+c[0]+'</p><span class="tag" style="color:'+r[1]+';border-color:'+r[1]+'">'+r[0]+'</span><p class="ln">'+c[2]+'</p></div>';});
+for(let i=0;i<2;i++)h+='<div class="cd lock">'+fig({skin:'#2A2545',out:'#2A2545',leg:'#2A2545',shoe:'#2A2545',face:false,under:'<text x="60" y="60" text-anchor="middle" font-size="22" fill="#6E6A86">?</text>'})+'<p class="nm">???</p><span class="tag" style="color:#6E6A86;border-color:#6E6A86">À trouver</span><p class="ln">Se gagne en battant un boss.</p></div>';
+document.getElementById('album').innerHTML=h;
+</script></body></html>
