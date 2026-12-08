@@ -118,3 +118,5 @@ button.ccard:active { transform: scale(0.98); }
 
 /* la pastille de pièces de l'accueil mène à la boutique */
 a.coins { text-decoration: none; -webkit-tap-highlight-color: transparent; }
+/* le compagnon de l'accueil : une figure « grande » à côté de Boule, réglée par la hauteur (viewBox 120 x 220) */
+.scene .fig { height: 168px; width: auto; flex: none; }

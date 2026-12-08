@@ -132,3 +132,24 @@ test('accueil enfant : la révélation s’ouvre au tick suivant, pas avant', as
   ok(shown.length === 1 && shown[0].length > 0, 'révélée au tick suivant');
   cleanup();
 });
+test('accueil enfant : le compagnon a une taille (feuilles de style réelles) et la page ne déborde pas', async () => {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:absolute;left:-9999px;width:412px;height:915px;border:0';
+  document.body.appendChild(frame);
+  const d = frame.contentDocument, w = frame.contentWindow;
+  const css = await Promise.all(['styles.css', 'play.css', 'kid.css', 'theme.css', 'collection.css'].map((f) => fetch(new URL('../' + f, import.meta.url)).then((r) => { if (!r.ok) throw new Error(f + ' introuvable'); return r.text(); })));
+  d.open(); d.write('<style>' + css.join(' ') + '</style><body data-x=""><main class="page" id="page"></main></body>'); d.close();
+  d.documentElement.dataset.kind = 'enfant';
+  const store = createStore(fakeStorage()); store.addProfile('Léo', 'enfant'); store.grant('voyante'); store.setCompanion('voyante');
+  sessionStorage.setItem('octave2.greeted', '1');
+  const ctx = { store, kid: () => true, say() {}, voice: { hush() {} }, refresh() {}, reveal: async () => {},
+    input: { source: () => 'ecran', label: () => 'Clavier à l’écran' } };
+  const cleanup = home.render(d.getElementById('page'), ctx);
+  const fig = d.querySelector('.scene svg.fig'), boule = d.querySelector('.scene .boule');
+  ok(fig, 'le compagnon est là');
+  const fh = fig.getBoundingClientRect().height, bh = boule.getBoundingClientRect().height;
+  ok(fh <= 200, 'figure de ' + Math.round(fh) + ' px de haut, 200 au plus');
+  ok(fh > bh, 'plus grand que Boule (' + Math.round(fh) + ' contre ' + Math.round(bh) + ')');
+  ok(d.documentElement.scrollWidth <= d.documentElement.clientWidth, 'la page déborde : ' + d.documentElement.scrollWidth + ' pour ' + d.documentElement.clientWidth);
+  cleanup(); frame.remove();
+});
