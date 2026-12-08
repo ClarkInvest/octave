@@ -10,6 +10,8 @@
 }
 html[data-kind="enfant"] { --uv: #FF3DCB; --ice: #3DF2FF; }
 body { background: var(--ink); }
+/* 2.19.1 : « hidden » cache toujours, même un élément en grille ou en flex (groupes repliés, score du dojo…) */
+[hidden] { display: none !important; }
 .app { position: relative; z-index: 1; }
 
 /* ---------- Aurore ---------- */

@@ -124,3 +124,14 @@ test('mes morceaux : tout est rangé = pas de bandeau ; liste vide = lien vers l
   ok(/Ta liste est vide/.test(e.root.textContent), 'message'); eq(e.root.querySelectorAll('a.song').length, 0);
   ok(e.root.querySelector('a[href="#catalogue"]'), 'lien'); e.end();
 });
+test('groupes repliés : vraiment cachés avec les feuilles de style (cartes, liste, rangée)', async () => {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:absolute;left:-9999px;width:400px;height:300px';
+  document.body.appendChild(frame);
+  const d = frame.contentDocument;
+  const css = await Promise.all(['styles.css', 'theme.css', 'practice.css', 'dojo.css'].map((f) => fetch(new URL('../' + f, import.meta.url)).then((r) => { if (!r.ok) throw new Error(f + ' introuvable'); return r.text(); })));
+  ok(css[1].includes('.cards'), 'theme.css chargé');
+  d.open(); d.write('<style>' + css.join('\n') + '</style><div class="songs"><div class="cards" hidden>a</div><div class="compact" hidden>b</div><div class="rail" hidden>c</div></div>'); d.close();
+  ['cards', 'compact', 'rail'].forEach((c) => eq(frame.contentWindow.getComputedStyle(d.querySelector('.' + c)).display, 'none', c));
+  frame.remove();
+});

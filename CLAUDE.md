@@ -289,6 +289,7 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - `play/dojo-score.js` : 100 points (150 doré) × multiplicateur de série (×2 dès 10, ×3 dès 20, ×4 dès 30) ; Kaze est vaincu à 60 % des cibles (sa vie dans l'en-tête). Ni pourcentage ni étoiles ; la progression du morceau ne change pas.
   - Sauvegarde, sans migration : `profile.dojo = { prefs, best: { id: { points, combo, won } } }` (`store.dojoPrefs`, `setDojoPrefs`, `dojoBest`, `recordDojo`).
   - **« Dans la ferme de Mathurin »** (`catalogue/ferme.json`, traditionnel) : la version de base = premier couplet (la vache) ; la Complète enchaîne les quatre couplets cumulatifs (vache, cochon, canard, mouton, 88 mesures). `full.say` donne les annonces, `expand` les place, `checkSong` garde `cues`.
+  - **2.19.1** : les groupes repliables (2.15.1) ne se repliaient pas, car `.cards`, `.compact` et `.rail` (grille ou flex) l'emportaient sur `hidden`. `theme.css` a maintenant `[hidden] { display: none !important; }`. Le test charge les vraies feuilles de style dans une iframe et lit `getComputedStyle` (tests.html ne charge aucun CSS : un test sur l'attribut `hidden` seul ne suffit pas).
   - **Mis de côté** (demande d'Axel) : le compagnon / avatar coach qui suit les touches. Puis le mode Studio et Famille.
 
 ## Points ouverts
