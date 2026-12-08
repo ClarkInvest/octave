@@ -29,6 +29,7 @@ import { createReports } from './signal/reports.js';
 import { setupReport, reportProblem } from './ui/report.js';
 import { library } from './songs/library.js';
 import { syncMissing } from './songs/catalog.js';
+import { ACCENTS } from './rewards/shop.js';
 
 export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, decalage: latency, dojo, boucle: loop, ecoute, progres, parcours, partition, collection, boutique: shop };
 /* l'onglet allumé pour les écrans qui ne sont pas des onglets */
@@ -44,6 +45,12 @@ export const TABS = [
 /* 2.21 : l'enfant a « Collection » à la place de « Famille » (l'adulte garde Famille) */
 export const tabsFor = (kid) => (kid ? TABS.map((t) => (t.name === 'famille' ? { name: 'collection', label: 'Collection', icon: 'collection' } : t)) : TABS);
 const FULLSCREEN = ['bienvenue', 'nouveau', 'lecon', 'jeu', 'morceau', 'apprendre', 'jouer', 'resultat', 'boucle', 'ecoute', 'progres', 'partition', 'dojo'];
+
+/* 2.21 : la couleur de l'appli de l'enfant. Une couleur inconnue ou plus possédée (vieille sauvegarde) retombe sur magenta. */
+export function accentOf(store) {
+  const { accent } = store.collection();
+  return accent !== 'magenta' && store.owns(accent) && ACCENTS.some((a) => a.id === accent) ? accent : 'magenta';
+}
 
 export function parse(hash) {
   const s = String(hash || '').replace(/^#/, '');
@@ -96,6 +103,8 @@ export function start() {
     current = target;
     const p = store.current();
     document.documentElement.dataset.kind = p?.kind || 'adulte';
+    if (p?.kind === 'enfant') document.documentElement.dataset.accent = accentOf(store);
+    else delete document.documentElement.dataset.accent;
     voice.setEnabled(p ? p.voice !== false : true);
     const full = FULLSCREEN.includes(target);
     app.className = 'app' + (target === 'lecon' || target === 'jeu' || target === 'apprendre' || target === 'jouer' || target === 'boucle' ? ' lesson' : target === 'partition' ? ' score' : target === 'dojo' ? ' lesson dojo-app' : '');

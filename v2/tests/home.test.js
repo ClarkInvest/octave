@@ -1,6 +1,7 @@
 import { test, eq, ok, fakeStorage } from './harness.js';
 import * as home from '../screens/home.js';
 import { createStore } from '../store.js';
+import { accentOf } from '../main.js';
 
 function show(kind = 'adulte', prep = () => {}) {
   const store = createStore(fakeStorage());
@@ -83,4 +84,51 @@ test('accueil : tout réussi → chapitre 3 terminé, rejouer le concert', () =>
   const { root, text } = show('adulte', (s) => pass(s, ...CH1, ...CH2, ...CH3));
   ok(/Chapitre 3 terminé/.test(text), 'terminé'); ok(/les 6 leçons/.test(text), 'six'); ok(/chapitre 4 arrive bientôt/.test(text), 'suite');
   ok(root.querySelector('a[href="#jeu-L19"]'), 'concert');
+});
+
+/* 2.21 : la collection à l'accueil */
+test('accueil enfant : pastille vers la boutique', () => {
+  const { root } = show('enfant', (s) => s.addCoins(7));
+  ok(root.querySelector('a.coins[href="#boutique"]'), 'pastille = lien vers la boutique');
+  ok(/7/.test(root.querySelector('a.coins').textContent), 'pièces');
+});
+test('accueil enfant : compagnon', () => {
+  const { root } = show('enfant', (s) => { pass(s, 'L1'); s.grant('hurlo'); s.setCompanion('hurlo'); });
+  ok(root.querySelector('.scene svg.fig'), 'le compagnon');
+  ok(!root.querySelector('.scene svg.kaze'), 'plus de Kaze');
+  ok(root.querySelector('.scene .boule'), 'Boule reste');
+});
+test('accueil enfant : compagnon inconnu ou non possédé', () => {
+  const { root } = show('enfant', (s) => { pass(s, 'L1'); s.current().collect.companion = 'zzz'; s.save(); });
+  ok(root.querySelector('.scene .boule'), 'Boule'); ok(root.querySelector('.scene svg.kaze'), 'Kaze comme avant');
+  ok(!root.querySelector('.scene svg.fig'), 'pas de figure');
+  const b = show('enfant', (s) => { s.current().collect.companion = 'hurlo'; s.save(); });
+  ok(b.root.querySelector('.scene .boule') && !b.root.querySelector('.scene svg.fig'), 'pas possédé : pas de figure');
+  const c = show('enfant', (s) => { s.current().collect.companion = 'kaze'; s.save(); });
+  ok(!c.root.querySelector('.scene svg.fig'), 'un Fondateur n’est pas compagnon');
+});
+test('couleur : ancienne valeur inconnue → magenta', () => {
+  const st = createStore(fakeStorage()); st.addProfile('Léo', 'enfant');
+  eq(accentOf(st), 'magenta');
+  st.current().collect.accent = 'zzz'; eq(accentOf(st), 'magenta');
+  st.current().collect.accent = 'lave'; eq(accentOf(st), 'magenta', 'pas possédée');
+  st.grant('lave'); eq(accentOf(st), 'lave', 'possédée');
+  st.current().collect.accent = 'disparue'; st.grant('disparue'); eq(accentOf(st), 'magenta', 'possédée mais inconnue');
+});
+test('accueil adulte : sans pastille de boutique ni figure', () => {
+  const { root } = show('adulte', (s) => pass(s, 'L1'));
+  ok(!root.querySelector('.coins'), 'pas de pièces'); ok(!root.querySelector('.fig'), 'pas de figure');
+});
+test('accueil enfant : la révélation s’ouvre au tick suivant, pas avant', async () => {
+  const store = createStore(fakeStorage()); store.addProfile('Léo', 'enfant');
+  store.current().dojo = { best: { x: { points: 1, combo: 40, won: true } } }; store.save();
+  const shown = [];
+  const ctx = { store, kid: () => true, say() {}, voice: { hush() {} }, refresh() {}, reveal: async (ids) => { shown.push(ids); },
+    input: { source: () => 'ecran', label: () => 'Clavier à l’écran' } };
+  sessionStorage.setItem('octave2.greeted', '1');
+  const cleanup = home.render(document.createElement('div'), ctx);
+  eq(shown.length, 0, 'pas pendant le montage');
+  await new Promise((r) => setTimeout(r, 5));
+  ok(shown.length === 1 && shown[0].length > 0, 'révélée au tick suivant');
+  cleanup();
 });

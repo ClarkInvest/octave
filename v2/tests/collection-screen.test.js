@@ -13,13 +13,13 @@ const sheets = () => document.body.querySelectorAll('.sheet, .reveal');
 const clean = () => sheets().forEach((s) => s.remove());
 
 /* monte un écran avec un profil enfant (ou adulte) ; confirm et reveal sont simulés */
-function mount(screen, { prep = () => {}, kind = 'enfant', yes = true, real = false } = {}) {
+function mount(screen, { prep = () => {}, kind = 'enfant', yes = true, real = false, revealFn = null } = {}) {
   const store = createStore(fakeStorage());
   store.addProfile(kind === 'enfant' ? 'Léo' : 'Axel', kind);
   prep(store);
   const calls = { reveal: [], confirm: [] };
   const ctx = { store, kid: () => kind === 'enfant', say() {}, voice: { hush() {} }, refresh() { calls.refresh = (calls.refresh || 0) + 1; }, go() {},
-    reveal: async (ids, o) => { calls.reveal.push({ ids, o }); },
+    reveal: revealFn || (async (ids, o) => { calls.reveal.push({ ids, o }); }),
     confirm: async (o) => { calls.confirm.push(o); return yes; } };
   if (real) { delete ctx.reveal; delete ctx.confirm; } /* les vraies feuilles */
   const root = document.createElement('div');
@@ -163,6 +163,14 @@ test('boutique : acheter', async () => {
   eq(calls.reveal[0].ids, ['voyante']); eq(calls.reveal[0].o.title, 'Il est à toi !');
   ok(store.collection().seen.includes('voyante'), 'vu');
   ok(!root.querySelector('[data-buy="voyante"]'), 'plus à vendre');
+});
+
+test('boutique : le personnage est « vu » dès l’ouverture de la révélation', async () => {
+  const m = mount(shop, { prep: (s) => s.addCoins(30), revealFn: () => new Promise(() => {}) });
+  m.root.querySelector('[data-buy="voyante"]').click();
+  await tick(); await tick();
+  ok(m.store.owns('voyante'), 'acheté');
+  ok(m.store.collection().seen.includes('voyante'), 'vu sans attendre la fin de la révélation');
 });
 
 test('boutique : refuser ne coûte rien', async () => {

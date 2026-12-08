@@ -115,3 +115,6 @@ button.ccard:active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) {
   .fig, .fig *, .rv-card, .rv-card * { animation: none !important; transition: none !important; }
 }
+
+/* la pastille de pièces de l'accueil mène à la boutique */
+a.coins { text-decoration: none; -webkit-tap-highlight-color: transparent; }

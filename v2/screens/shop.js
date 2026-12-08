@@ -59,7 +59,8 @@ export function render(root, ctx) {
       if (!it || it.owned) return;
       const yes = await ask({ title: 'Acheter ' + it.name + ' pour ' + plural(it.price, 'pièce') + ' ?', yes: 'Acheter', no: 'Pas maintenant' });
       if (!yes || !store.buy(id, it.price)) return;
-      if (perso) { draw(); await show([id], { title: 'Il est à toi !' }); store.markSeen(id); }
+      /* vu dès l'ouverture : si l'enfant part pendant la révélation, l'album n'en rouvre pas une seconde */
+      if (perso) { store.markSeen(id); draw(); await show([id], { title: 'Il est à toi !' }); }
       else { store.setAccent(id); draw(); ctx.refresh(); }
     } finally { busy = false; draw(); }
   }
