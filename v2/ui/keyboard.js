@@ -1,7 +1,43 @@
 /* Clavier à l'écran : touches ivoire et noires, la touche attendue s'allume comme sur le Casio. */
+import { buildTimeline } from '../play/timeline.js';
 const BLACK = [1, 3, 6, 8, 10];
 const FR = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
 const isBlack = (m) => BLACK.includes(m % 12);
+const LOW = 21, HIGH = 108;
+
+/** 2.20 : cadre le clavier sur des notes : au moins min touches blanches, et une touche blanche de marge de chaque côté
+ *  tant que le clavier garde au plus cap touches blanches (un morceau large n'est jamais plus serré qu'avant).
+ *  @returns {[number, number]|null} (null sans notes) */
+export function fitRange(midis, { min = 10, cap = 15 } = {}) {
+  const ms = (midis || []).filter(Number.isFinite);
+  if (!ms.length) return null;
+  const down = (m) => { do m--; while (m > LOW && isBlack(m)); return Math.max(LOW, m); };
+  const up = (m) => { do m++; while (m < HIGH && isBlack(m)); return Math.min(HIGH, m); };
+  let lo = Math.max(LOW, Math.min(...ms)), hi = Math.min(HIGH, Math.max(...ms));
+  if (isBlack(lo)) lo = down(lo);
+  if (isBlack(hi)) hi = up(hi);
+  const count = (a = lo, b = hi) => { let n = 0; for (let m = a; m <= b; m++) if (!isBlack(m)) n++; return n; };
+  if (lo > LOW && count(down(lo), hi) <= cap) lo = down(lo);
+  if (hi < HIGH && count(lo, up(hi)) <= cap) hi = up(hi);
+  for (let side = 0; count() < min && (lo > LOW || hi < HIGH); side++) {
+    if (side % 2 === 0 && hi < HIGH) hi = up(hi); else if (lo > LOW) lo = down(lo); else hi = up(hi);
+  }
+  return [lo, hi];
+}
+
+/** toutes les notes d'une leçon (pas guidés, copie, exercices joués), pour cadrer son clavier */
+export function lessonMidis(parts, timeline = (x) => buildTimeline({ rh: x.rh, lh: x.lh, tempo: 60, bar: x.bar, pickup: x.pickup })) {
+  const out = [];
+  const walk = (x) => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!x || typeof x !== 'object') return;
+    ['expect', 'light', 'demo'].forEach((k) => { if (Array.isArray(x[k])) out.push(...x[k].filter(Number.isFinite)); });
+    if ((typeof x.rh === 'string' || typeof x.lh === 'string') && timeline) out.push(...timeline(x).notes.map((n) => n.m));
+    Object.values(x).forEach((v) => { if (v && typeof v === 'object') walk(v); });
+  };
+  walk(parts);
+  return out;
+}
 
 /**
  * @param {HTMLElement} el

@@ -264,3 +264,9 @@ Vérifie que « Moi » affiche 2.19 (ou plus récent).
 - [ ] **144. Le dojo, Entraînement.** Page d'un morceau → Dojo (ou la carte à l'accueil de Léonard) → Entraînement : « 3, 2, 1, Go ! », puis chaque bonne note lance un shuriken sur sa cible.
 - [ ] **145. Le dojo, Combat.** En rythme : le décompte s'affiche sur les clics du métronome, score, série (×2 dès 10), vie de Kaze. À la fin : « Kaze est vaincu ! » à 60 % des cibles, record gardé.
 - [ ] **146. Sur le Casio.** Les lumières suivent les cibles ; le son des éclats ne gêne pas. Note la réaction de Léonard : ____
+
+## 2.20 : un clavier cadré sur le morceau
+Vérifie que « Moi » affiche 2.20 (ou plus récent).
+- [ ] **147. Des touches plus larges.** Au clair de la lune (Apprendre ou Jouer) : le clavier à l'écran ne montre plus que 10 touches blanches, de Sol à Sol ; les notes qui tombent sont plus larges.
+- [ ] **148. Le même clavier à chaque étape.** Dans un morceau à deux mains, le clavier ne bouge pas entre « main droite seule », « main gauche seule » et les deux mains.
+- [ ] **149. Les leçons.** La leçon 1 garde ses deux octaves ; les leçons à peu de notes ont de grandes touches. À la tablette, les touches sont grandes sans être gênantes.

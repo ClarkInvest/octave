@@ -101,7 +101,7 @@ export function renderPlay(stage, step, opts) {
   const view = (opts.mount || mountPlayView)(stage.querySelector('.play-in'), {
     tl, mode: step.mode || 'rythme', factor: step.factor || 1, names: true, fingers: true, kid: opts.kid,
     src: opts.src, lightsOn: opts.lightsOn, onDone: opts.onDone, onPause: opts.onPause, onNote: opts.onNote,
-    fall: opts.fall !== false, metroOn: opts.metroOn, latency: opts.latency
+    fall: opts.fall !== false, metroOn: opts.metroOn, latency: opts.latency, span: opts.span
   });
   return view;
 }

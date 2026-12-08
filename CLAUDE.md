@@ -291,6 +291,10 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - **« Dans la ferme de Mathurin »** (`catalogue/ferme.json`, traditionnel) : la version de base = premier couplet (la vache) ; la Complète enchaîne les quatre couplets cumulatifs (vache, cochon, canard, mouton, 88 mesures). `full.say` donne les annonces, `expand` les place, `checkSong` garde `cues`.
   - **2.19.1** : les groupes repliables (2.15.1) ne se repliaient pas, car `.cards`, `.compact` et `.rail` (grille ou flex) l'emportaient sur `hidden`. `theme.css` a maintenant `[hidden] { display: none !important; }`. Le test charge les vraies feuilles de style dans une iframe et lit `getComputedStyle` (tests.html ne charge aucun CSS : un test sur l'attribut `hidden` seul ne suffit pas).
   - **Mis de côté** (demande d'Axel) : le compagnon / avatar coach qui suit les touches. Puis le mode Studio et Famille.
+- **Clavier cadré sur le morceau (2.20).** Spec `docs/superpowers/specs/2026-12-08-octave2-clavier-cadre-design.md`. Axel trouvait les touches trop petites au téléphone.
+  - `ui/keyboard.js` `fitRange(midis, { min: 10, cap: 15 })` : de la note la plus grave à la plus aiguë (une note noire prend sa blanche voisine), une touche blanche de marge de chaque côté tant que le clavier garde au plus 15 blanches, au moins 10 blanches, entre 21 et 108 ; `null` sans notes (ancien cadre 48–72 / 36–84).
+  - Décision d'Axel : cadré sur le **morceau entier** (version choisie, deux mains), pas sur l'étape. `mountPlayView({ span })` : play.js et loop.js passent la timeline entière, free.js et dojo.js la version choisie aux deux mains. Leçons : `lessonMidis(parts)` (expect, light, demo, rh/lh de tous les pas) pour le clavier de la leçon et ses exercices joués (`renderPlay` reçoit `span`).
+  - Au téléphone : Au clair de la lune 10 touches de 41 px (avant 15 de 27) ; la leçon 1 (deux octaves) ne change pas. Rien ne change pour les lumières, le juge ni la sauvegarde.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

@@ -2,7 +2,7 @@
    « attente » : la chute s'arrête sur la note attendue. « rythme » : une mesure de décompte, puis le temps avance.
    pause() fige l'essai ; resume() le reprend (en rythme, une mesure avant, en guise de décompte).
    Horloge (now), images (raf/caf) et document sont injectables pour les tests. */
-import { renderKeyboard } from '../ui/keyboard.js';
+import { renderKeyboard, fitRange } from '../ui/keyboard.js';
 import { createLights } from '../ui/lights.js';
 import { createRhythmJudge, createWaitJudge } from './judge.js';
 import { beatMs } from './timeline.js';
@@ -24,11 +24,9 @@ function firstGroup(list) {
   return list.filter((n) => Math.abs(n.t - t) < 1e-6);
 }
 
-function rangeFor(tl) {
-  let [from, to] = window.innerWidth >= 700 ? [36, 84] : [48, 72];
-  const ms = tl.notes.map((n) => n.m);
-  if (ms.length) { while (Math.min(...ms) < from) from -= 12; while (Math.max(...ms) > to) to += 12; }
-  return [from, to];
+/* 2.20 : le clavier se cadre sur les notes du morceau entier (span), sinon sur celles qu'on joue */
+function rangeFor(span) {
+  return fitRange((span?.notes || []).map((n) => n.m)) || (window.innerWidth >= 700 ? [36, 84] : [48, 72]);
 }
 
 function layout(el, tl, mode, withFall) {
@@ -50,7 +48,7 @@ export function mountPlayView(el, opts) {
   let factor = opts.factor ?? 1;
   const firsts = lightsMode === 'first' ? firstOfBars(tl) : null;
   const ui = layout(el, tl, mode, withFall);
-  const [from, to] = rangeFor(tl);
+  const [from, to] = rangeFor(opts.span || tl);
   const kb = renderKeyboard(ui.kw, { from, to, onDown: (m) => E.screen.down(m), onUp: (m) => E.screen.up(m) });
   const lights = opts.lights || createLights({ midi: E.midi, kb, enabled: lightsOn });
   const score = createScoreView(ui.score, tl, { names, fingers, slide: !withFall });

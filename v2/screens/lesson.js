@@ -3,14 +3,15 @@
 import { h, esc, ICON, confirmSheet } from '../ui/dom.js';
 import { createRunner } from '../lessons/runner.js';
 import { lessonById as findLesson } from '../lessons/index.js';
-import { renderKeyboard } from '../ui/keyboard.js';
+import { renderKeyboard, fitRange, lessonMidis } from '../ui/keyboard.js';
 import { createLights } from '../ui/lights.js';
 import { lessonFrame, markParts, renderNote, renderHold, renderQuiz, renderPlay, askContinue, retryBanner, playDemo } from '../ui/step-views.js';
 import { defiBar, streakBadge, coinPop } from '../ui/kid.js';
 import { boule } from '../ui/characters.js';
 import { openPause } from '../ui/pause.js';
 
-const range = () => (window.innerWidth >= 700 ? [36, 84] : [48, 72]);
+/* 2.20 : le clavier de la leçon est cadré sur toutes ses notes */
+const range = (ms) => fitRange(ms) || (window.innerWidth >= 700 ? [36, 84] : [48, 72]);
 
 export function render(root, ctx, id) {
   const E = window.Engine;
@@ -27,7 +28,8 @@ export function render(root, ctx, id) {
 
   h(root, lessonFrame({ kid, voiceOn: ctx.voice.enabled(), icons: ICON }));
   const stage = root.querySelector('#stage'), kw = root.querySelector('#kw'), bar = root.querySelector('.lbar');
-  const [from, to] = range();
+  const midis = lessonMidis(parts), span = { notes: midis.map((m) => ({ m })) };
+  const [from, to] = range(midis);
   const kb = renderKeyboard(kw, { from, to, onDown: (m) => E.screen.down(m), onUp: (m) => E.screen.up(m) });
   if (kid) kb.el.classList.add('kid');
   const lights = createLights({ midi: E.midi, kb, enabled: () => ctx.store.data.input.lights !== false });
@@ -74,7 +76,7 @@ export function render(root, ctx, id) {
 
   function mountPlay(st, intro) {
     lights.clear();
-    view = renderPlay(stage, st, { intro, kid, mount: ctx.playView, src: () => ctx.input?.source?.() || 'ecran', latency: (x) => ctx.store.latency?.(x) || 0,
+    view = renderPlay(stage, st, { intro, kid, span, mount: ctx.playView, src: () => ctx.input?.source?.() || 'ecran', latency: (x) => ctx.store.latency?.(x) || 0,
       lightsOn: () => input().lights !== false, fall: input().fall !== false, metroOn: () => input().metro !== false,
       onNote: (v) => { if (v === 'hit') { touched = true; cheer(); } else if (v === 'wrong') streak = 0; },
       onDone: (res) => { mark(false); return runner.complete(res) === 'ok' ? progressed() : retry(res); },

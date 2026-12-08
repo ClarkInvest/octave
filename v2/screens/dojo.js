@@ -115,7 +115,7 @@ export function render(root, ctx, id) {
       onMiss: () => { tally.miss(); showScore(); },
       onCue: (text) => ctx.say?.(text) });
     view = mount(host, {
-      tl, mode: P.mode, factor: P.mode === 'rythme' ? P.factor : 1, kid, names: true, fingers: false, makeFall,
+      tl, span: buildTimeline(v), mode: P.mode, factor: P.mode === 'rythme' ? P.factor : 1, kid, names: true, fingers: false, makeFall,
       src: () => ctx.input?.source?.() || 'ecran', latency: (x) => store.latency?.(x) || 0,
       lightsOn: () => input().lights !== false, metroOn: () => input().metro !== false, lightsMode: 'all', fall: true,
       onDone: (res) => later(() => alive && finish(res), 400), onPause: () => paused()

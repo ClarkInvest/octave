@@ -83,6 +83,7 @@ test('jouer : deux mains, choisir une main', () => {
   ok(s.root.querySelector('[data-hands="g"]'), 'le choix des mains');
   s.click('[data-hands="d"]'); s.click('[data-mode="rythme"]'); s.click('#go');
   ok(s.last().opts.tl.notes.every((n) => n.h === 'd'), 'main droite seule');
+  ok(s.last().opts.span.notes.some((n) => n.h === 'g'), 'clavier cadré sur les deux mains');
   s.last().finish(res(s.last(), 0.9));
   eq(s.store.song('ST2').tries.length, 0, 'une main seule : pas dans la courbe'); s.end();
 });

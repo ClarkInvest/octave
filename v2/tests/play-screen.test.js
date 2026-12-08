@@ -62,6 +62,7 @@ test('jeu : avec des aides en plus, l’essai ne valide pas l’étape', () => {
 test('jeu : adulte, étape validée → étape suivante', () => {
   const s = setup();
   ok(s.root.querySelector('#listen'), 'écouter d’abord, en attente'); eq(s.last().opts.mode, 'attente');
+  eq(s.last().opts.span.notes.length, TL.notes.length, 'clavier cadré sur le morceau entier');
   s.click('go'); eq(s.last().started, 1); ok(s.root.querySelector('#slower'), 'plus lent pendant l’essai');
   s.last().finish(res('attente', 0.9));
   eq(s.store.lesson('LT').stage, 1); ok(s.root.querySelector('.tcard .remark'), 'remarque du professeur');

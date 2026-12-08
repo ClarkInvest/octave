@@ -104,7 +104,7 @@ export function renderPiece(root, ctx, piece) {
     const st = stage(), d = S.drill, a = aids();
     const seg = d ? slice(base(), d.step.from, d.step.to) : cur();
     S.view = mount(host, {
-      tl: seg, mode: st.mode, tempo: tl.tempo, factor: d ? d.step.factor : S.factor, names: a.names, fingers: st.fingers, kid,
+      tl: seg, span: tl, mode: st.mode, tempo: tl.tempo, factor: d ? d.step.factor : S.factor, names: a.names, fingers: st.fingers, kid,
       lightsMode: a.lights, fall: st.fall !== false && input().fall !== false, metroOn: () => input().metro !== false,
       src: () => ctx.input?.source?.() || 'ecran', latency: (x) => ctx.store.latency?.(x) || 0, kid, lightsOn: () => input().lights !== false,
       onDone: (res) => (S.drill ? afterDrill(res) : card(res)), onPause: () => showPause(true), onNote

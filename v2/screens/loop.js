@@ -78,7 +78,7 @@ export function render(root, ctx, id) {
     view?.stop();
     const a = aids();
     view = mount(host, {
-      tl: S.seg, mode: 'rythme', tempo: tl.tempo, factor: pace.factor(), names: a.names, fingers: st.fingers, kid,
+      tl: S.seg, span: tl, mode: 'rythme', tempo: tl.tempo, factor: pace.factor(), names: a.names, fingers: st.fingers, kid,
       lightsMode: a.lights, fall: st.fall !== false && input().fall !== false, metroOn: () => input().metro !== false,
       src: () => ctx.input?.source?.() || 'ecran', latency: (x) => ctx.store.latency?.(x) || 0, kid, lightsOn: () => input().lights !== false,
       onDone: done, onPause: showPause, onNote() {}

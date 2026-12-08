@@ -148,6 +148,7 @@ test('écran dojo : réglages enfant, combat, score, Kaze vaincu et record', () 
   const v = log[0];
   eq([v.opts.mode, v.opts.factor, v.opts.kid, v.started], ['rythme', 0.9, true, 1]);
   eq(v.opts.tl.notes.every((n) => n.h === 'd'), true, 'main droite seule');
+  ok(v.opts.span.notes.some((n) => n.h === 'g'), 'le clavier est cadré sur les deux mains');
   const notes = v.opts.tl.notes, st = notes.map(() => ({ hit: false }));
   notes.forEach((n, i) => { st[i] = i === 6 ? { hit: false, grade: 'miss' } : { hit: true, grade: i < 3 ? 'good' : 'late' }; v.fall.draw(n.t + 0.1, notes, st); });
   eq(said, ['Coucou']);
