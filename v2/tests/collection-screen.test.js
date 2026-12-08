@@ -13,7 +13,7 @@ const sheets = () => document.body.querySelectorAll('.sheet, .reveal');
 const clean = () => sheets().forEach((s) => s.remove());
 
 /* monte un écran avec un profil enfant (ou adulte) ; confirm et reveal sont simulés */
-function mount(screen, { prep = () => {}, kind = 'enfant', yes = true } = {}) {
+function mount(screen, { prep = () => {}, kind = 'enfant', yes = true, real = false } = {}) {
   const store = createStore(fakeStorage());
   store.addProfile(kind === 'enfant' ? 'Léo' : 'Axel', kind);
   prep(store);
@@ -21,6 +21,7 @@ function mount(screen, { prep = () => {}, kind = 'enfant', yes = true } = {}) {
   const ctx = { store, kid: () => kind === 'enfant', say() {}, voice: { hush() {} }, refresh() { calls.refresh = (calls.refresh || 0) + 1; }, go() {},
     reveal: async (ids, o) => { calls.reveal.push({ ids, o }); },
     confirm: async (o) => { calls.confirm.push(o); return yes; } };
+  if (real) { delete ctx.reveal; delete ctx.confirm; } /* les vraies feuilles */
   const root = document.createElement('div');
   const cleanup = screen.render(root, ctx);
   return { root, store, ctx, calls, text: () => root.textContent, cleanup };
@@ -216,4 +217,63 @@ test('collection.css : animations réduites, grille et feuille', async () => {
   const block = css.split('prefers-reduced-motion')[1] || '';
   ok(/animation:\s*none/.test(block) && /rv-card/.test(block) && /\.fig/.test(block), 'bloc mouvement réduit');
   ok(/\.cgrid/.test(css) && /\.reveal/.test(css), 'styles');
+});
+
+test('révélation : une seule à la fois (pas de doublon, pas d’id en double)', async () => {
+  clean();
+  const a = reveal(['hurlo'], { title: 'Il est à toi !' }), b = reveal(['hurlo'], { title: 'Nouveau personnage !' });
+  eq(document.body.querySelectorAll('.reveal').length, 1);
+  ok(a === b, 'la révélation ouverte est réutilisée');
+  document.body.querySelector('[data-a="ok"]').click();
+  await Promise.all([a, b]);
+  eq(document.body.querySelectorAll('.reveal').length, 0);
+});
+
+test('départ de l’album : ferme la révélation et la feuille ouvertes', async () => {
+  clean();
+  const { cleanup, store } = mount(album, { prep: (s) => s.grant('hurlo'), real: true });
+  eq(document.body.querySelectorAll('.reveal').length, 1);
+  cleanup();
+  eq(document.body.querySelectorAll('.reveal').length, 0);
+  await tick();
+  ok(store.collection().seen.includes('hurlo'), 'la promesse se termine');
+  clean();
+});
+
+test('départ de la boutique : ferme la confirmation et la révélation ouvertes', async () => {
+  clean();
+  const m = mount(shop, { prep: (s) => s.addCoins(60), real: true });
+  m.root.querySelector('[data-buy="voyante"]').click();
+  eq(document.body.querySelectorAll('.sheet').length, 1);
+  m.cleanup();
+  await tick(); await tick();
+  eq(document.body.querySelectorAll('.sheet, .reveal').length, 0);
+  eq(m.store.current().coins, 60); ok(!m.store.owns('voyante'), 'rien payé');
+  /* révélation ouverte après un achat, puis départ */
+  const n = mount(shop, { prep: (s) => s.addCoins(60), real: true });
+  n.root.querySelector('[data-buy="voyante"]').click();
+  document.body.querySelector('.sheet [data-a="yes"]').click();
+  await tick(); await tick();
+  eq(document.body.querySelectorAll('.reveal').length, 1);
+  n.cleanup();
+  await tick();
+  eq(document.body.querySelectorAll('.sheet, .reveal').length, 0);
+  ok(n.store.owns('voyante') && n.store.collection().seen.includes('voyante'), 'acheté et vu');
+  clean();
+});
+
+test('respiration : seulement sur la scène, la feuille et la révélation, pas dans les grilles', async () => {
+  const css = await (await fetch('collection.css', { cache: 'no-store' })).text();
+  const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
+  const m = mount(album, { prep: (s) => { s.grant('hurlo'); s.markSeen('hurlo'); } });
+  document.body.appendChild(m.root);
+  const anim = (el) => getComputedStyle(el).animationName;
+  const calm = m.root.querySelector('.ccard[data-id="hurlo"] .fig.m-calme .corps');
+  ok(calm, 'figure calme dans une carte');
+  eq(anim(calm), 'none');
+  const scene = document.createElement('div'); scene.className = 'scene';
+  scene.innerHTML = m.root.querySelector('.ccard[data-id="hurlo"] .pic').innerHTML;
+  document.body.appendChild(scene);
+  eq(anim(scene.querySelector('.corps')), 'fig-souffle');
+  scene.remove(); m.root.remove(); style.remove();
 });

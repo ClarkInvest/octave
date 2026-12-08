@@ -1,10 +1,10 @@
 /* La boutique de Léonard (2.21) : des personnages et des couleurs de l'appli à acheter avec les pièces.
    Trop cher : « Encore N pièces », pas de bouton grisé. Acheter : confirmation, puis la révélation du personnage.
    Les légendaires ne s'achètent jamais (ils se gagnent en jouant, voir l'album). */
-import { h, esc, ICON, confirmSheet } from '../ui/dom.js';
+import { h, esc, ICON, confirmSheet, closeConfirms } from '../ui/dom.js';
 import { characterById, portrait, RARITY } from '../rewards/collection.js';
 import { ACCENTS, shelf } from '../rewards/shop.js';
-import { reveal } from '../ui/reveal.js';
+import { reveal, closeReveal } from '../ui/reveal.js';
 
 const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
 const price = (n) => '<span class="price"><i class="coin"></i>' + n + '</span>';
@@ -70,4 +70,6 @@ export function render(root, ctx) {
     else if (p && store.setAccent(p.dataset.pick)) { draw(); ctx.refresh(); }
   });
   draw();
+  /* en partant (retour Android…), on ferme la confirmation et la révélation ouvertes */
+  return () => { closeConfirms(); closeReveal(); };
 }

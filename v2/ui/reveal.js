@@ -20,18 +20,26 @@ function cardHtml(c, title, i, n) {
     '<button class="btn" data-a="ok">Génial !</button></div>';
 }
 
-/** Montre les personnages l'un après l'autre. La promesse se résout quand le dernier est fermé. */
+/* la révélation ouverte : une seule à la fois (sinon deux .reveal, deux id en double) */
+let active = null;
+
+/** Ferme la révélation ouverte, s'il y en a une (départ d'un écran). Sa promesse se résout. */
+export function closeReveal() { active?.finish(); }
+
+/** Montre les personnages l'un après l'autre. La promesse se résout quand le dernier est fermé.
+    Si une révélation est déjà ouverte, on la réutilise au lieu d'en empiler une seconde. */
 export function reveal(ids, { title = 'Nouveau personnage !' } = {}) {
   const list = ids.map(characterById).filter(Boolean);
   if (!list.length) return Promise.resolve();
-  return new Promise((resolve) => {
+  if (active) return active.promise;
+  const promise = new Promise((resolve) => {
     const el = document.createElement('div');
     el.className = 'reveal';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-labelledby', 'rv-t');
     let i = 0, timer = null;
-    const finish = () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); el.remove(); resolve(); };
+    const finish = () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); el.remove(); active = null; resolve(); };
     const next = () => { i++; if (i >= list.length) finish(); else show(); };
     function show() {
       clearTimeout(timer);
@@ -46,7 +54,10 @@ export function reveal(ids, { title = 'Nouveau personnage !' } = {}) {
     document.addEventListener('keydown', onKey);
     document.body.appendChild(el);
     show();
+    active = { finish };
   });
+  active.promise = promise;
+  return promise;
 }
 
 /** À l'entrée d'un écran de repos : accorde les personnages gagnés en jouant, puis montre ceux pas encore vus.

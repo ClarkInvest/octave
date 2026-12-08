@@ -1,10 +1,12 @@
 /* La collection de Léonard (2.21) : l'album, la boutique, la feuille d'un personnage et la révélation.
    L'accent est var(--uv) (magenta, ou la couleur achetée). Rien ne bouge pendant un essai : ces écrans n'y sont jamais. */
 
-/* ——— les personnages (mannequin en blocs) ——— */
+/* ——— les personnages (mannequin en blocs) ———
+   La respiration est réservée à la scène de l'accueil, à la feuille et à la révélation : pas dans les grilles
+   (jusqu'à 36 figures qui se redessinent à chaque image, lourd sur la tablette). */
 .fig { display: block; overflow: visible; }
 .fig .corps, .fig .bras-avant, .fig .tete { transform-box: fill-box; }
-.fig.m-calme:not(.locked) .corps { transform-origin: 50% 100%; animation: fig-souffle 4.2s ease-in-out infinite; }
+.scene .fig.m-calme .corps, .sheet.perso .fig.m-calme .corps, .reveal .fig.m-calme .corps { transform-origin: 50% 100%; animation: fig-souffle 4.2s ease-in-out infinite; }
 .fig.m-salut .bras-avant { transform-origin: 15% 90%; animation: fig-salut 0.9s ease-in-out infinite alternate; }
 @keyframes fig-souffle { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.022); } }
 @keyframes fig-salut { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }

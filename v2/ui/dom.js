@@ -41,6 +41,9 @@ export function greeting(d = new Date()) {
   return h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour';
 }
 
+/** Ferme les confirmations ouvertes (départ d'un écran) : elles répondent « non ». */
+export const closeConfirms = () => document.querySelectorAll('.sheet').forEach((s) => s._close?.());
+
 /** Petite fenêtre de confirmation qui monte du bas. Renvoie une promesse : true si confirmé. */
 export function confirmSheet({ title, text, yes, no }) {
   return new Promise((resolve) => {
@@ -50,6 +53,7 @@ export function confirmSheet({ title, text, yes, no }) {
       (text ? '<p>' + esc(text) + '</p>' : '') +
       '<button class="btn" data-a="yes">' + esc(yes) + '</button><button class="btn quiet" data-a="no">' + esc(no) + '</button></div>';
     const done = (v) => { el.remove(); resolve(v); };
+    el._close = () => done(false);
     el.addEventListener('click', (e) => {
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (a) done(a === 'yes'); else if (e.target === el) done(false);

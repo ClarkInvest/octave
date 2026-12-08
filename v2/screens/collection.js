@@ -4,7 +4,7 @@ import { h, esc } from '../ui/dom.js';
 import { figure } from '../ui/rig.js';
 import { SERIES, CHARACTERS, RARITY, charactersOf, characterById, portrait } from '../rewards/collection.js';
 import { FOUNDERS } from '../store-collect.js';
-import { revealNew } from '../ui/reveal.js';
+import { revealNew, closeReveal } from '../ui/reveal.js';
 
 /* comment gagner un personnage, une phrase par condition */
 const HOW = {
@@ -85,5 +85,5 @@ export function render(root, ctx) {
   });
   draw();
   revealNew(ctx).catch((e) => console.error(e));
-  return closeSheet;
+  return () => { closeSheet(); closeReveal(); };
 }
