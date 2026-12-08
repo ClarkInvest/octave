@@ -106,7 +106,7 @@ Le détail est dans `docs/superpowers/specs/`.
   2. chapitre 1 et écran de jeu (fait, 2.0.0-a2, 4 décembre 2026) ;
   3. Morceaux, en deux livraisons : 3a (fait, 2.0.0-a5, 7 décembre 2026) catalogue, chants de Noël, lumières éteintes petit à petit ; 3b (fait, 2.0.0-a7, 7 décembre 2026) boucle sur un passage, enregistrement, courbe de progression, boss en direct ;
   4. mode enfant et Famille, avec le mode Studio (jeu libre) et une couleur par main ;
-  5. chapitres suivants ;
+  5. chapitres suivants (chapitre 2 en 2.10, chapitre 3 en 2.18) ;
   6. bascule à la racine.
   - Plus tard : import de morceaux (MIDI).
 - **Specs.** Une par étape, dans `docs/superpowers/specs/2026-12-03-octave2-*`. Plans dans `docs/superpowers/plans/`.
@@ -268,6 +268,13 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - **Synchronisation.** `rev` dans l'index et le fichier ; `syncMissing` retélécharge un morceau du tiroir plus ancien que l'index (tiroir vide et rien qui manque = pas de réseau).
   - **Sauvegarde, schéma 8** : `to8` ne fait que monter le numéro.
   - **Signalements** : le rapport part en `.txt` (Chrome Android refuse `application/json` au partage). À lire comme les `.json` dans `debug/`.
+
+- **Chapitre 3 « Deux mains » (2.18).** Spec `docs/superpowers/specs/2026-12-08-octave2-chapitre3-design.md`. Enfant : « Le festival ». Le 8 décembre 2026, Axel a mis de côté l'import MIDI (trop lourd pour l'instant) ; le mode enfant (Studio, une couleur par main, Famille) suit en 2.19, à brainstormer d'abord.
+  - Six leçons `v2/lessons/ch3/L14.js` à `L19.js` : la clé de fa (« Le pas de l'ours », mélodie à gauche) ; les mains se répondent (« Écho ») ; une note tenue, la ronde (« Lumière tenue ») ; la basse (« Au clair de la lune » à deux mains, traditionnel) ; les croches (« Trotte-menu ») ; concert « Groove du festival » (groove pop). Créations Octave sauf la lune.
+  - **Étapes `md` et `mg`** (`lessons/stages.js`, `hands: 'd' | 'g'`, attente à 70 %, noms et doigtés) : main droite seule, puis main gauche seule. L14, L15 : adulte `attente, r85, r100`, enfant `attente, r85`. L16 à L19 (mains ensemble) : adulte `md, mg, attente, r85, r100`, enfant `mg, attente, r85`.
+  - `renderPiece` (`screens/play.js`) : une étape avec `hands` joue `buildTimeline(song, { hands })` (mémorisée par main), aussi pour les parties.
+  - `songs/index.js` `advice` : « Conseillé après le chapitre N » va jusqu'à 3. Pas de changement de sauvegarde.
+  - Tests : `tests/chapitre3.test.js` (étapes, mesures pleines, mains de même longueur, mains qui jouent ensemble, clé de fa, croches, étape `mg`) ; `lessons.test.js` couvre les 19 leçons.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

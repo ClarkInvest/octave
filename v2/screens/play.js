@@ -75,7 +75,10 @@ export function renderPiece(root, ctx, piece) {
   const host = root.querySelector('#host'), foot = root.querySelector('#foot'), pauseBtn = root.querySelector('#pause');
   const stage = () => stages[S.idx];
   /* apprendre par parties : une étape peut porter une partie (ses mesures, avec leurs vrais numéros) */
-  const cur = () => (stage().part ? slice(tl, stage().from, stage().to, { keep: true }) : tl);
+  /* main droite seule, main gauche seule (chapitre 3) : l'étape porte hands, la timeline ne garde que cette main */
+  const byHand = new Map();
+  const base = () => { const k = stage().hands; if (!k) return tl; if (!byHand.has(k)) byHand.set(k, buildTimeline(song, { hands: k })); return byHand.get(k); };
+  const cur = () => (stage().part ? slice(base(), stage().from, stage().to, { keep: true }) : base());
   const wholeStart = stages.filter((s) => s.part).length;
   const groups = [...new Set(stages.map((s) => s.group || s.id))];
   S.factor = stage().factor; /* tempo de l'étape ; « Plus lent » le baisse */
@@ -99,7 +102,7 @@ export function renderPiece(root, ctx, piece) {
   function mountView() {
     S.view?.stop();
     const st = stage(), d = S.drill, a = aids();
-    const seg = d ? slice(tl, d.step.from, d.step.to) : cur();
+    const seg = d ? slice(base(), d.step.from, d.step.to) : cur();
     S.view = mount(host, {
       tl: seg, mode: st.mode, tempo: tl.tempo, factor: d ? d.step.factor : S.factor, names: a.names, fingers: st.fingers, kid,
       lightsMode: a.lights, fall: st.fall !== false && input().fall !== false, metroOn: () => input().metro !== false,
@@ -259,7 +262,7 @@ export function renderPiece(root, ctx, piece) {
   }
 
   function startDrill(bar) {
-    S.drill = { bar, steps: drillSteps(tl, bar), si: 0, streak: 0, tries: 0 };
+    S.drill = { bar, steps: drillSteps(base(), bar), si: 0, streak: 0, tries: 0 };
     S.drill.step = S.drill.steps[0];
     host.querySelector('.tcard')?.remove();
     intro();
@@ -268,7 +271,7 @@ export function renderPiece(root, ctx, piece) {
   function afterDrill(res) {
     mark(false);
     const d = S.drill, ok = starsFor(res.accuracy) >= 2;
-    const msg = ok ? (kid ? 'Bien joué !' : 'Réussi.') : analyse(slice(tl, d.step.from, d.step.to), res, null, { kid }).text;
+    const msg = ok ? (kid ? 'Bien joué !' : 'Réussi.') : analyse(slice(base(), d.step.from, d.step.to), res, null, { kid }).text;
     d.tries++; d.streak = ok ? d.streak + 1 : 0;
     const enough = d.streak >= d.step.goal || d.tries >= d.step.max;
     if (enough) { d.si++; d.streak = 0; d.tries = 0; d.step = d.steps[d.si]; }

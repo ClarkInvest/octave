@@ -8,10 +8,10 @@ const steps = (parts) => parts.flatMap((p) => p.steps);
 const words = (parts) => steps(parts).flatMap((s) => [s.say, s.text, s.question, s.explain, ...(s.choices || [])]).concat(parts.map((p) => p.label)).filter(Boolean).join(' ').toLowerCase();
 const songNotes = (rh = '', lh = '') => [rh, lh].filter(Boolean).flatMap((x) => window.Music.parse(x).notes.map((n) => n.m));
 
-test('cours : chapitre 1 (L1 à L7) et chapitre 2 (L8 à L13)', () => {
-  eq(LESSONS.map((l) => l.id), ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13']);
-  eq(LESSONS.map((l) => l.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
-  eq(CHAPTERS.map((c) => [c.n, c.title, c.kid, c.size]), [[1, 'Premiers pas', 'Le garage', 7], [2, 'Lire et compter', 'La salle des fêtes', 6]]);
+test('cours : chapitre 1 (L1 à L7), chapitre 2 (L8 à L13), chapitre 3 (L14 à L19)', () => {
+  eq(LESSONS.map((l) => l.id), Array.from({ length: 19 }, (_, i) => 'L' + (i + 1)));
+  eq(LESSONS.map((l) => l.n), Array.from({ length: 19 }, (_, i) => i + 1));
+  eq(CHAPTERS.map((c) => [c.n, c.title, c.kid, c.size]), [[1, 'Premiers pas', 'Le garage', 7], [2, 'Lire et compter', 'La salle des fêtes', 6], [3, 'Deux mains', 'Le festival', 6]]);
   eq(chapterOf('L7').n, 1); eq(chapterOf('L8').n, 2); eq(chapterOf('L13').n, 2); eq(chapterOf('X'), null);
   eq(chapterLessons(CHAPTERS[1]).map((l) => l.id), ['L8', 'L9', 'L10', 'L11', 'L12', 'L13']);
 });
@@ -49,7 +49,8 @@ test('contenu : blocs adulte', () => LESSONS.forEach((l) => {
   const need = l.id === 'L1' ? ['decouvrir', 'technique', 'lecture', 'theorie'] : ['decouvrir', 'technique', 'lecture', 'rythme', 'theorie'];
   eq(kinds, need);
   ok(l.adulte.parts.every((p) => p.kind === 'decouvrir' || p.label), l.id + ' : libellés des blocs');
-  eq(l.id === 'L1' ? l.adulte.stages : l.adulte.stages.length, l.id === 'L1' ? ['attente'] : 3);
+  /* chapitre 3 : main droite seule, main gauche seule, puis les deux (L16 à L19) */
+  eq(l.id === 'L1' ? l.adulte.stages : l.adulte.stages.length, l.id === 'L1' ? ['attente'] : ['L16', 'L17', 'L18', 'L19'].includes(l.id) ? 5 : 3);
 }));
 test('contenu : défis enfant courts', () => LESSONS.forEach((l) => {
   ok(l.enfant.parts.length >= 3, l.id + ' : 3 défis au moins');
@@ -92,4 +93,4 @@ test('contenu : 3 nouvelles notes au plus par leçon (enfant)', () => {
     mine.forEach((m) => seen.add(m));
   });
 });
-test('contenu : nextLesson', () => { eq(nextLesson('L1').id, 'L2'); eq(nextLesson('L7').id, 'L8'); eq(nextLesson('L13'), null); });
+test('contenu : nextLesson', () => { eq(nextLesson('L1').id, 'L2'); eq(nextLesson('L7').id, 'L8'); eq(nextLesson('L13').id, 'L14'); eq(nextLesson('L19'), null); });

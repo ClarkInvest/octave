@@ -60,7 +60,7 @@ test('accueil adulte : inchangé', () => {
   ok(root.querySelector('.steps'), 'pastilles');
 });
 const chTitle = (root) => root.querySelector('.chapter h2').getAttribute('aria-label');
-const CH1 = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'], CH2 = ['L8', 'L9', 'L10', 'L11', 'L12', 'L13'];
+const CH1 = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'], CH2 = ['L8', 'L9', 'L10', 'L11', 'L12', 'L13'], CH3 = ['L14', 'L15', 'L16', 'L17', 'L18', 'L19'];
 test('accueil : la dernière leçon du chapitre annonce le chapitre 2', () => {
   const { root, text } = show('adulte', (s) => pass(s, ...CH1.slice(0, 6)));
   ok(/Chapitre 1, premiers pas/.test(chTitle(root)), 'chapitre 1'); ok(/Ensuite : chapitre 2, lire et compter/.test(text), 'annonce');
@@ -79,8 +79,8 @@ test('accueil enfant : chapitre 2 = la salle des fêtes, sa tournée', () => {
   ok(/1 leçon réussie sur 6/.test(text), 'compte');
 });
 test('accueil enfant : chapitre 1 = le garage', () => ok(/Chapitre 1, le garage/.test(chTitle(show('enfant').root))));
-test('accueil : tout réussi → chapitre 2 terminé, rejouer le concert', () => {
-  const { root, text } = show('adulte', (s) => pass(s, ...CH1, ...CH2));
-  ok(/Chapitre 2 terminé/.test(text), 'terminé'); ok(/les 6 leçons/.test(text), 'six'); ok(/chapitre 3 arrive bientôt/.test(text), 'suite');
-  ok(root.querySelector('a[href="#jeu-L13"]'), 'concert');
+test('accueil : tout réussi → chapitre 3 terminé, rejouer le concert', () => {
+  const { root, text } = show('adulte', (s) => pass(s, ...CH1, ...CH2, ...CH3));
+  ok(/Chapitre 3 terminé/.test(text), 'terminé'); ok(/les 6 leçons/.test(text), 'six'); ok(/chapitre 4 arrive bientôt/.test(text), 'suite');
+  ok(root.querySelector('a[href="#jeu-L19"]'), 'concert');
 });

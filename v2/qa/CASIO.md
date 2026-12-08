@@ -241,3 +241,11 @@ Vérifie que « Moi » affiche 2.17 (ou plus récent). Au premier lancement avec
 - [ ] **130. Pupitre.** Réglages → Version → Complète : la partition a les deux portées et plus de pages.
 - [ ] **131. Sur le Casio.** Les lumières des deux mains suivent la Complète (main gauche sur son canal).
 - [ ] **132. Signaler un problème.** Le partage propose maintenant Gmail, Drive… (le rapport part en .txt avec la capture .jpg).
+
+## 2.18 : le chapitre 3, « Deux mains » (enfant : « Le festival »)
+Vérifie que « Moi » affiche 2.18 (ou plus récent).
+- [ ] **133. L'accueil.** Après le chapitre 2, l'accueil montre « Chapitre 3, Deux mains » (Léonard : « Le festival ») et la leçon 14, « La clé de fa ». Le parcours montre 19 leçons et « Chapitre 4 en préparation ».
+- [ ] **134. La clé de fa (L14).** Les notes graves Do à Sol se lisent en clé de fa ; la main gauche joue la mélodie de « Le pas de l'ours », la droite conclut.
+- [ ] **135. Main droite, main gauche, puis les deux (L16 à L19).** Le morceau commence par « main droite seule, lent », puis « main gauche seule, lent » (seule la portée de la main concernée a des notes), puis les deux mains. Léonard commence par la main gauche seule.
+- [ ] **136. Les croches (L18, L19).** Les croches s'affichent reliées par une barre et le juge en rythme les accepte au tempo du morceau.
+- [ ] **137. Sur le Casio.** Aux étapes à une main, seules les touches de cette main s'allument ; aux deux mains, chaque main sur son canal.

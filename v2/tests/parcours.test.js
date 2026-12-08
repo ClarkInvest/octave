@@ -23,14 +23,14 @@ const tap = (el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
 test('parcours : profil neuf → chapitre 1 en cours, chapitre 2 à venir', () => {
   const { root, text } = show();
   ok(/Parcours/.test(root.querySelector('h1').textContent), 'titre');
-  ok(/0 leçon réussie sur 13/.test(text), 'total');
-  eq([...root.querySelectorAll('.pc-ch')].map((s) => s.className.replace('pc-ch ', '')), ['now', 'next']);
-  ok(/Premiers pas/.test(text) && /Lire et compter/.test(text), 'les deux chapitres');
+  ok(/0 leçon réussie sur 19/.test(text), 'total');
+  eq([...root.querySelectorAll('.pc-ch')].map((s) => s.className.replace('pc-ch ', '')), ['now', 'next', 'next']);
+  ok(/Premiers pas/.test(text) && /Lire et compter/.test(text) && /Deux mains/.test(text), 'les trois chapitres');
   const now = root.querySelector('.pc-l.now');
   eq(now.dataset.id, 'L1'); ok(/Commencer/.test(now.querySelector('a[href="#lecon-L1"]').textContent), 'commencer');
   const next = root.querySelector('.pc-l[data-id="L2"]');
   ok(next.classList.contains('next') && !next.querySelector('a, button'), 'à venir : sans bouton');
-  ok(/Chapitre 3 en préparation/.test(text), 'la suite');
+  ok(/Chapitre 4 en préparation/.test(text), 'la suite');
 });
 test('parcours : chapitre 1 fini, chapitre 2 commencé', () => {
   const { root } = show('adulte', (s) => pass(s, ...CH1, 'L8'));
@@ -55,7 +55,7 @@ test('parcours : Refaire remet la leçon au début, garde les étoiles et l’é
 test('parcours enfant : ta tournée, les noms enfant, les arrêts qui se touchent', () => {
   const { root, went, store } = show('enfant', (s) => { pass(s, 'L1'); s.setProgress('L1', { part: 9 }); });
   ok(/Ta tournée/.test(root.querySelector('h1').textContent), 'titre'); ok(/Le garage/.test(root.textContent) && /La salle des fêtes/.test(root.textContent), 'noms');
-  eq(root.querySelectorAll('.tour').length, 2);
+  eq(root.querySelectorAll('.tour').length, 3); ok(/Le festival/.test(root.textContent), 'chapitre 3');
   tap(root.querySelector('.tour .stop[data-id="L3"]')); eq(went, [], 'date à venir : rien');
   tap(root.querySelector('.tour .stop[data-id="L2"]')); eq(went, ['#lecon-L2']);
   tap(root.querySelector('.tour .stop[data-id="L1"]')); eq(went, ['#lecon-L2', '#lecon-L1']); eq(store.lesson('L1').part, 0, 'refaire');

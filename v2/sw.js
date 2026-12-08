@@ -8,6 +8,7 @@ const FILES = ['./', './index.html', './version.js', './engine.js', './music.js'
   './lessons/index.js', './lessons/runner.js', './lessons/score.js', './lessons/stages.js', './lessons/kit.js',
   './lessons/ch1/L1.js', './lessons/ch1/L2.js', './lessons/ch1/L3.js', './lessons/ch1/L4.js', './lessons/ch1/L5.js', './lessons/ch1/L6.js', './lessons/ch1/L7.js',
   './lessons/ch2/L8.js', './lessons/ch2/L9.js', './lessons/ch2/L10.js', './lessons/ch2/L11.js', './lessons/ch2/L12.js', './lessons/ch2/L13.js',
+  './lessons/ch3/L14.js', './lessons/ch3/L15.js', './lessons/ch3/L16.js', './lessons/ch3/L17.js', './lessons/ch3/L18.js', './lessons/ch3/L19.js',
   './play/timeline.js', './play/judge.js', './play/metronome.js', './play/fall.js', './play/score-view.js', './play/view.js', './play/loop.js', './play/recorder.js',
   './ui/keyboard.js', './ui/lights.js', './ui/dom.js', './ui/step-views.js', './ui/kid.js', './ui/characters.js', './ui/tour.js', './ui/boss.js', './ui/progress-chart.js', './ui/pause.js',
   './screens/welcome.js', './screens/home.js', './screens/lesson.js', './screens/play.js',

@@ -10,7 +10,10 @@ export const STAGES = {
   /* onglet Morceaux : les lumières s'éteignent petit à petit (Casio et clavier à l'écran) */
   first85: { id: 'first85', label: 'en rythme, une lumière par mesure', mode: 'rythme', factor: 0.85, names: true, fingers: false, lights: 'first' },
   /* les notes tombent toujours ; « partition seule » est un réglage (input.fall), au choix */
-  lecture: { id: 'lecture', label: 'en rythme, sans lumières', mode: 'rythme', factor: 1, names: true, fingers: false, lights: 'none' }
+  lecture: { id: 'lecture', label: 'en rythme, sans lumières', mode: 'rythme', factor: 1, names: true, fingers: false, lights: 'none' },
+  /* chapitre 3 (2.18) : main droite, puis main gauche, puis les deux (screens/play.js ne garde que la main de l'étape) */
+  md: { id: 'md', label: 'main droite seule, lent', mode: 'attente', factor: 0.7, names: true, fingers: true, hands: 'd' },
+  mg: { id: 'mg', label: 'main gauche seule, lent', mode: 'attente', factor: 0.7, names: true, fingers: true, hands: 'g' }
 };
 
 const LIGHTS = { none: 0, first: 1, all: 2 };

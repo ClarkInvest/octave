@@ -24,7 +24,7 @@ export const songPage = (id) => '#morceau-' + baseId(id);
 /** conseil affiché sur la carte, selon le niveau */
 export function advice(song) {
   const lv = song.level || 1;
-  return lv <= 1 ? '' : 'Conseillé après le chapitre ' + Math.min(lv - 1, 2);
+  return lv <= 1 ? '' : 'Conseillé après le chapitre ' + Math.min(lv - 1, 3);
 }
 
 /* la saison de Noël : du 1er novembre au 6 janvier */
