@@ -186,7 +186,7 @@ profile.collect = {
 - **Scène de l'accueil** : trois figures au plus. Le compagnon choisi prend la place de Kaze sur la scène ; Kaze garde sa carte du dojo. Mise en page vérifiée en 412×915.
 - **Emplacements fixes du mannequin**, pensés pour l'avatar : peau, tête, coiffe, haut, bas, chaussures, dos, main. Un `look` ne remplit que des emplacements ; une pièce ne déborde jamais sur un autre emplacement. La couleur de peau est un paramètre libre.
 - **Le code de la collection dans le magasin** va dans un fichier à part (`store-collect.js`), branché par `store.js`, pour rester sous 400 lignes.
-- **La couleur de l'appli** n'existe qu'en profil enfant. Passer au profil adulte retire `data-accent`. Elle change les accents de l'interface (`--uv` : boutons, onglet allumé, liens, pastilles), pas les couleurs fixes des mains (ambre et cyan) ni l'aurore.
+- **La couleur de l'appli** n'existe qu'en profil enfant. Passer au profil adulte retire `data-accent`. Elle change les accents de l'interface (`--uv` : boutons, onglet allumé, liens, pastilles), pas les couleurs fixes des mains (ambre et cyan). L'aurore, qui suit `--uv`, prend aussi la teinte choisie.
 - **Pièces du dojo** : versées une fois, à la fin de la partie, au moment où `recordDojo` enregistre. La prime de première victoire se lit dans `best[id].won` **avant** l'enregistrement, pour ne jamais la verser deux fois.
 - **`kaze-dojo`** : n'importe quel morceau.
 
