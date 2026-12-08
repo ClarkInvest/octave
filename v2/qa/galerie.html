@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Octave : galerie du mannequin</title>
+<style>
+body{margin:0;background:#05040A;font-family:system-ui,sans-serif;color:#EDEAFF}
+.g{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:19px;margin:2px 0 4px}
+.note{font-size:13px;color:#A8A2C8;margin:0 0 14px}
+h3{font-size:15px;margin:14px 0 6px;font-weight:600}
+h3 small{color:#A8A2C8;font-weight:400}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cd{background:#12101F;border:1px solid #2A2545;border-radius:14px;padding:6px 4px 4px;text-align:center}
+.cd svg{width:100%;height:auto;display:block}
+.cd p{margin:0 0 2px;font-size:11px;color:#A8A2C8}
+</style></head><body>
+<div class="g">
+<h1>Le mannequin et ses pièces</h1>
+<p class="note">Page d'essai, hors de l'appli. Chaque look en calme, content et salut.</p>
+<div id="out"></div>
+</div>
+<script type="module">
+import { figure } from '../ui/rig.js';
+const LOOKS = [
+  ['Mannequin nu', { skin: '#CFC6E6', head: ['humain', { hair: 'aucun' }], top: ['tee', { color: '#B7AED3' }], legs: ['pantalon', { color: '#9E95BE' }], shoes: ['souliers', { color: '#8C84AD' }] }],
+  ['Le grand de la famille', { skin: '#E0AE86', head: ['humain', { hair: 'houppe', color: '#3B2A20' }], hat: ['casque', {}],
+    top: ['sweat', { color: '#7B5CFF' }], legs: ['pantalon', { color: '#1B1830', stripe: '#FF3DCB' }], shoes: ['baskets', { color: '#FF3DCB', accent: '#1B1830' }], hand: ['baton', {}] }],
+  ['Loup-garou guitariste', { head: ['loup', {}], top: ['veste', { color: '#3A2E5A', inner: '#C98AA8' }], legs: ['pantalon', { color: '#2A2140' }],
+    shoes: ['pattes', {}], back: ['queue', {}], hand: ['guitare', {}] }],
+  ['Capitaine', { skin: '#C68B62', head: ['humain', { hair: 'long', color: '#1E1610', beard: '#1E1610', patch: true }], hat: ['tricorne', {}],
+    top: ['manteau', {}], legs: ['bouffant', { color: '#2B2640' }], shoes: ['bottes', {}], hand: ['longue-vue', {}] }],
+  ['Robot bâtisseur', { head: ['robot', {}], top: ['armure', { color: '#9AA7C2', accent: '#FF8A3D', emblem: '#62E6E8' }],
+    legs: ['pantalon', { color: '#4A5470' }], shoes: ['bottes', { color: '#3A4258' }], hand: ['pioche', {}] }],
+  ['Acrobate', { skin: '#8D5A3B', head: ['humain', { hair: 'court', color: '#120C0A', eyes: '#2A1A10' }], hat: ['chignon', { color: '#120C0A' }],
+    top: ['etoiles', {}], legs: ['pantalon', { color: '#5A3FD0' }], shoes: ['souliers', { color: '#FFB547' }], back: ['cape', { color: '#E2554B' }], hand: ['quilles', {}] }],
+  ['Roi blanc', { skin: '#F0C9A6', head: ['humain', { hair: 'court', color: '#C9C2DE', beard: '#E9E4D4' }], hat: ['couronne-croix', {}],
+    top: ['damier', {}], legs: ['jupe', { color: '#E9E4D4' }], shoes: ['souliers', {}], back: ['cape', { color: '#7B5CFF' }], hand: ['sceptre', {}] }]
+];
+let h = '';
+for (const [name, look] of LOOKS) {
+  h += '<h3>' + name + '</h3><div class="row">';
+  for (const mood of ['calme', 'content', 'salut']) h += '<div class="cd">' + figure(look, { mood, label: name }) + '<p>' + mood + '</p></div>';
+  h += '</div>';
+}
+h += '<h3>À découvrir <small>(silhouette)</small></h3><div class="row">' +
+  LOOKS.slice(2, 5).map(([, look]) => '<div class="cd">' + figure(look, { locked: true }) + '<p>???</p></div>').join('') + '</div>';
+document.getElementById('out').innerHTML = h;
+</script>
+</body></html>
