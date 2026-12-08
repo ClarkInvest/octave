@@ -15,6 +15,7 @@ export const ICON = {
   cours: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8"/>'),
   morceaux: svg('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
   famille: svg('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="10" r="2.3"/><path d="M3 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5M14 19c.4-2.3 1.6-3.6 3-3.6s2.6 1.3 3 3.6"/>'),
+  collection: svg('<rect x="8.5" y="3" width="12" height="15.5" rx="2.2"/><path d="M5.5 6.6A2.2 2.2 0 0 0 3.5 8.8v9.5a2.4 2.4 0 0 0 2.4 2.4H13"/><path d="M14.5 8l1.1 2.2 2.4.35-1.75 1.7.42 2.4-2.17-1.15-2.17 1.15.42-2.4L11 10.55l2.4-.35z"/>'),
   moi: svg('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 3.8-6 7-6s6 2 7 6"/>'),
   play: svg('<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>'),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
