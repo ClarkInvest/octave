@@ -3,6 +3,12 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 export function h(root, html) { root.innerHTML = html; return root; }
 
+/** une rangée de boutons à choix unique : list = [[valeur, libellé]], la valeur part dans data-<attr> */
+export const seg = (attr, list, cur) => '<div class="seg" role="group">' + list.map(([v, label]) =>
+  '<button data-' + attr + '="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '">' + esc(label) + '</button>').join('') + '</div>';
+/** une ligne de réglage (feuilles et écrans de préparation) ; stack = les boutons sous le titre, sur une seule ligne */
+export const prow = (label, html, stack) => '<div class="p-row' + (stack ? ' stack' : '') + '"><span>' + esc(label) + '</span>' + html + '</div>';
+
 const svg = (d, extra = '') => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + extra + '>' + d + '</svg>';
 
 export const ICON = {

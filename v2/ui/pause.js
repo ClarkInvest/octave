@@ -2,7 +2,7 @@
    Cet essai : vitesse (50 à 120 %, par 5 %), lumières, noms. Toujours : lumières du Casio, notes qui tombent, métronome.
    Un réglage qui change l'essai remplace « Reprendre » par « Recommencer avec ces réglages ».
    Enfant : peu de choix (reprendre, recommencer, plus lent ou plus vite, lumières du Casio, quitter). */
-import { esc } from './dom.js';
+import { esc, seg } from './dom.js';
 import { reportProblem } from './report.js';
 
 const MIN = 0.5, MAX = 1.2, STEP = 0.05;
@@ -24,8 +24,6 @@ export function openPause(o) {
   const el = document.createElement('div');
   el.className = 'sheet pause';
 
-  const seg = (attr, list, cur) => '<div class="seg" role="group">' + list.map(([v, label]) =>
-    '<button data-' + attr + '="' + v + '" aria-pressed="' + (String(cur) === v) + '">' + esc(label) + '</button>').join('') + '</div>';
 
   function trialPart() {
     if (!t) return '';

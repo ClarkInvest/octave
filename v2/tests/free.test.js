@@ -105,3 +105,8 @@ test('jouer : la croix ramène à la page du morceau ; inconnu = morceaux', () =
   const s = setup(); s.click('#close'); eq(s.went, ['#morceau-ST']); s.end();
   const t = setup('adulte', { id: 'zzz' }); eq(t.went, ['#morceaux']); t.end();
 });
+test('jeu libre et dojo (2.20.1) : réglages partagés, Version sur une ligne dès trois versions', async () => {
+  const { seg, prow } = await import('../ui/dom.js');
+  eq(seg('x', [[1, 'Un'], ['2', 'Deux']], '1'), '<div class="seg" role="group"><button data-x="1" aria-pressed="true">Un</button><button data-x="2" aria-pressed="false">Deux</button></div>');
+  ok(prow('A', '', true).includes('p-row stack') && !prow('A', '').includes('stack'));
+});

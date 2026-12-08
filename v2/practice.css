@@ -80,7 +80,7 @@
 
 /* 2.12 : Mes morceaux et le catalogue */
 .songs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
-.songs-head h1 { margin-top: 0; }
+.songs-head h1 { margin-top: 0; white-space: nowrap; font-size: clamp(28px, 7.5vw, 36px); }
 .cat-btn { width: auto; min-height: 44px; padding: 10px 16px; font-size: 16px; flex: none; }
 .s-missing { margin-top: 18px; background: var(--velvet); border-radius: var(--r-md); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .s-missing p { margin: 0; font-size: 15px; }
@@ -107,10 +107,11 @@
 .catalogue.kid .cat-text b { font-size: 19px; }
 
 /* 2.14 : signaler un problème (le petit bouton, la feuille, la liste dans Moi) */
-.bug { position: fixed; right: 14px; bottom: calc(80px + var(--safe-b)); z-index: 5; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--velvet); color: var(--mute); border: 1px solid var(--line); opacity: 0.7; }
-.bug svg { width: 20px; height: 20px; }
+/* 2.20.1 : en haut à droite des écrans à onglets, il défile avec la page (plus rien de caché dessous) */
+.bug { position: absolute; right: 12px; top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 5; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--velvet); color: var(--mute); border: 1px solid var(--line); opacity: 0.7; }
+.bug svg { width: 18px; height: 18px; }
 .bug:active { opacity: 1; color: var(--amber); }
-.app:has(> .bug) .page { padding-bottom: 72px; }
+.app:has(> .bug) :is(.top, .songs-head) { padding-right: 44px; } /* pièces de l'enfant, bouton Catalogue */
 .sheet.report > div { max-height: 92vh; overflow-y: auto; }
 .sheet.report textarea { width: 100%; box-sizing: border-box; font: 16px/1.4 var(--body); color: var(--ivory); background: var(--ink); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 12px; resize: vertical; }
 .r-shot { display: block; max-height: 30vh; max-width: 100%; margin: 0 auto; border-radius: var(--r-sm); border: 1px solid var(--line); }

@@ -1,6 +1,6 @@
 /* Réglages du pupitre (2.16) : mode, version, tempo, métronome (décompte, accent, volume), noms des notes.
    Chaque changement est appliqué tout de suite : onChange(patch) ; bpm: null = revenir au tempo du morceau. */
-import { esc } from './dom.js';
+import { seg } from './dom.js';
 
 const MIN = 30, MAX = 200;
 
@@ -11,8 +11,6 @@ export function openSheetSettings(o) {
   const el = document.createElement('div');
   el.className = 'sheet pause score-set';
 
-  const seg = (attr, list, cur) => '<div class="seg" role="group">' + list.map(([v, label]) =>
-    '<button data-' + attr + '="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '">' + esc(label) + '</button>').join('') + '</div>';
   const yesNo = (attr, on) => seg(attr, [['1', 'Oui'], ['0', 'Non']], on ? '1' : '0');
 
   function draw() {

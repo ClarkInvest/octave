@@ -5,7 +5,7 @@ import { h, esc, ICON } from '../ui/dom.js';
 import { songById as lookup } from '../songs/index.js';
 import { versions, versionLabel } from '../songs/simplify.js';
 import { buildTimeline, beatMs } from '../play/timeline.js';
-import { layout, perLineFor, lineSvg, lineBox, paginate, linesPerPage, cursorAt } from '../play/sheet.js';
+import { layout, perLineFor, lineSvg, lineBox, lineWidth, paginate, linesPerPage, cursorAt } from '../play/sheet.js';
 import { createMetronome } from '../play/metronome.js';
 import { openSheetSettings } from '../ui/sheet-settings.js';
 
@@ -28,8 +28,8 @@ export function render(root, ctx, id) {
   function build() {
     prefs = ctx.store.sheetPrefs();
     tl = buildTimeline((list.find((v) => v.lvl === prefs.lvl) || list.find((v) => v.lvl === 0)).song);
-    const { w, h: H } = vp(), width = Math.min(w, 1440) - 24, per = perLineFor(width, tl, prefs.zoom);
-    lines = layout(tl, per); box = lineBox(tl, per);
+    const { w, h: H } = vp(), width = Math.min(w, 1440) - 24, per = perLineFor(width, tl, prefs.zoom, prefs.names);
+    lines = layout(tl, per, prefs.names); box = lineBox(tl, per, prefs.names);
     pages = paginate(lines.map((_, i) => i), linesPerPage(H - 150, width, box));
     pageI = Math.min(pageI, pages.length - 1);
   }
@@ -39,8 +39,11 @@ export function render(root, ctx, id) {
     '<button class="icon-btn" id="s-set" aria-label="Réglages">' + ICON.tune + '</button></header>' +
     '<main class="score-page"><div class="paper" id="paper"></div></main><footer class="score-foot"></footer>');
   const $ = (s) => root.querySelector(s), main = $('.score-page'), paper = $('#paper'), foot = $('.score-foot');
-  const lineHtml = (i) => '<div class="sl" data-line="' + i + '" style="aspect-ratio:' + box.w + ' / ' + box.h + '">' +
-    lineSvg(tl, lines[i], { names: prefs.names }) + '<i class="s-cursor" hidden></i></div>';
+  /* même échelle pour toutes les lignes : la dernière est moins large, la première (levée) est en retrait à droite */
+  const lineHtml = (i) => { const l = lines[i], w = Math.min(box.w, lineWidth(l)), short = w < box.w - 1e-6;
+    const style = (short ? 'width:' + (100 * w / box.w).toFixed(2) + '%;' + (l.from === 0 ? 'margin-left:auto;' : '') : '') + 'aspect-ratio:' + w + ' / ' + box.h;
+    return '<div class="sl" data-line="' + i + '" style="' + style + '">' +
+    lineSvg(tl, l, { names: prefs.names }) + '<i class="s-cursor" hidden></i></div>'; };
 
   function draw() {
     const scroll = prefs.mode === 'scroll';

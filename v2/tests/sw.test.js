@@ -1,7 +1,7 @@
 import { test, eq, ok } from './harness.js';
 
 const EXPECTED = ['./', './index.html', './version.js', './engine.js', './music.js', './main.js', './store.js', './input.js', './voice.js',
-  './styles.css', './kid.css', './practice.css', './manifest.webmanifest', './teacher.js',
+  './styles.css', './play.css', './kid.css', './practice.css', './manifest.webmanifest', './teacher.js',
   './lessons/index.js', './lessons/runner.js', './lessons/score.js', './lessons/stages.js', './lessons/kit.js',
   './lessons/ch1/L1.js', './lessons/ch1/L2.js', './lessons/ch1/L3.js', './lessons/ch1/L4.js', './lessons/ch1/L5.js', './lessons/ch1/L6.js', './lessons/ch1/L7.js',
   './play/timeline.js', './play/judge.js', './play/metronome.js', './play/fall.js', './play/score-view.js', './play/view.js', './play/loop.js', './play/recorder.js',

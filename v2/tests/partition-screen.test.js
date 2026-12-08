@@ -4,7 +4,7 @@ import * as page from '../screens/song-page.js';
 import { createStore } from '../store.js';
 
 const LONG = { id: 'LG', title: 'Longue marche', by: 'Création Octave', tempo: 90, bar: 4, level: 2,
-  rh: Array(16).fill('C4 D4 E4 F4').join(' ') };
+  rh: Array(22).fill('C4 D4 E4 F4').join(' ') };
 
 function setup(prep, vp = { w: 412, h: 915 }) {
   const store = createStore(fakeStorage());
@@ -61,7 +61,10 @@ test('pupitre : métronome libre en mode Pages', () => {
 });
 test('pupitre : défilement, lecture, curseur et pause', () => {
   const s = setup((st) => st.setSheetPrefs({ mode: 'scroll', count: 1 }));
-  ok(s.$('.score-page.mode-scroll'), 'mode Défilement'); eq(s.root.querySelectorAll('.sl').length, 6, 'toute la partition, 3 mesures par ligne sur le téléphone');
+  ok(s.$('.score-page.mode-scroll'), 'mode Défilement'); eq(s.root.querySelectorAll('.sl').length, 8, 'toute la partition, 3 mesures par ligne sur le téléphone');
+  const last = s.root.querySelectorAll('.sl')[7], first = s.root.querySelectorAll('.sl')[0];
+  ok(parseFloat(last.style.width) < 50, '2.20.1 : la dernière ligne (1 mesure sur 3) est plus courte : ' + last.style.width);
+  ok(!first.style.width || first.style.width === '100%', 'les autres prennent toute la largeur');
   s.$('#s-play').click();
   const st = s.calls.find((c) => c[0] === 'start'); ok(st, 'métronome'); eq(st[4].count, 1); eq(st[4].accent, true);
   eq(s.$('#s-play').getAttribute('aria-label'), 'Pause');
@@ -74,7 +77,7 @@ test('pupitre : défilement, lecture, curseur et pause', () => {
 test('pupitre : la fin du morceau arrête la lecture', () => {
   const s = setup((st) => st.setSheetPrefs({ mode: 'scroll', metro: false, count: 0 }));
   s.$('#s-play').click(); eq(s.calls.length, 0, 'métronome éteint');
-  s.tick(70 * 60000 / 90);
+  s.tick(92 * 60000 / 90); /* 22 mesures = 88 temps */
   eq(s.$('#s-play').getAttribute('aria-label'), 'Lecture', 'fini'); s.end();
 });
 test('pupitre : réglages gardés (mode, tempo, décompte, accent, volume, noms, version)', () => {

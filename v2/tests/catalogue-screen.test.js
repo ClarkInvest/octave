@@ -122,3 +122,10 @@ test('catalogue (écran) : réseau coupé', async () => {
   ok(/Pas de réseau, réessaie/.test(t.card('gnoss').textContent), 'message sur la carte');
   ok(!t.store.mine().includes('gnoss') && !t.library.has('gnoss'), 'rien ajouté'); t.end();
 });
+test('catalogue (2.20.1) : la carte montre l’auteur complet, comme Mes morceaux', async () => {
+  const s = setup();
+  ok(/J\. Pierpont \(1857\)/.test(s.card('jingle').textContent), 'Jingle Bells : ' + s.card('jingle').textContent);
+  await wait(() => s.card('gnoss'));
+  ok(/Erik Satie \(1890\)/.test(s.card('gnoss').textContent), 'morceau en ligne : by, pas author');
+  s.end();
+});

@@ -1,5 +1,5 @@
 import { test, eq, ok, fakeStorage } from './harness.js';
-import { layout, perLineFor, beatUnits, lineSvg, lineBox, paginate, linesPerPage, cursorAt } from '../play/sheet.js';
+import { layout, perLineFor, beatUnits, lineSvg, lineBox, lineWidth, paginate, linesPerPage, cursorAt } from '../play/sheet.js';
 import { buildTimeline } from '../play/timeline.js';
 import { createMetronome } from '../play/metronome.js';
 import { createStore } from '../store.js';
@@ -10,18 +10,33 @@ const near = (a, b) => Math.abs(a - b) < 1e-6;
 
 test('pupitre : mesures par ligne selon la largeur', () => {
   const tl = buildTimeline(SONG(8));
-  eq(perLineFor(388, tl), 3, 'téléphone'); eq(perLineFor(776, tl), 5, 'tablette en portrait'); eq(perLineFor(1256, tl), 8, 'en paysage');
-  eq(perLineFor(776, tl, 1.25), 4, 'plus grand = moins de mesures'); eq(perLineFor(100, tl), 1, 'au moins une');
+  eq(perLineFor(388, tl), 3, 'téléphone'); eq(perLineFor(776, tl), 4, 'tablette en portrait'); eq(perLineFor(1256, tl), 7, 'en paysage');
+  eq(perLineFor(776, tl, 1.25), 3, 'plus grand = moins de mesures'); eq(perLineFor(100, tl), 1, 'au moins une');
+  eq(perLineFor(776, tl, 1, false), 5, 'sans les noms, plus de mesures');
   const fast = buildTimeline({ id: 'f', title: 'F', tempo: 90, bar: 3, rh: Array(4).fill('C4:0.25 D4:0.25 E4:0.5 F4:2').join(' ') });
-  eq(beatUnits(tl), 22); eq(beatUnits(fast), 56, 'doubles croches : plus de place');
+  eq(beatUnits(tl), 26); eq(beatUnits(fast), 104, 'doubles croches : plus de place');
+  eq(beatUnits(tl, false), 22); eq(beatUnits(fast, false), 64, 'sans les noms, moins de place');
   ok(perLineFor(388, fast) < perLineFor(388, tl), 'donc moins de mesures par ligne');
+});
+test('pupitre (2.20.1) : un nom de note tient entre deux notes', () => {
+  const elise = buildTimeline(window.Music.song('elise'));
+  ok(beatUnits(elise) * 0.5 >= 26, 'croches de Lettre à Élise : ' + beatUnits(elise) * 0.5 + ' unités');
+  const l = layout(elise, perLineFor(388, elise));
+  const xs = [...lineSvg(elise, l[0]).matchAll(/<text x="([\d.]+)"[^>]*font-weight="600"/g)].map((m) => +m[1]);
+  ok(xs.length >= 4, 'des noms'); ok(xs.slice(1).every((x, i) => x - xs[i] >= 24), 'au moins 24 unités entre deux noms : ' + xs.map(Math.round));
 });
 test('pupitre : lignes, la levée va avec la première', () => {
   const l = layout(buildTimeline(SONG(9)), 4);
   eq(l.map((x) => [x.from, x.to]), [[1, 4], [5, 8], [9, 9]]);
-  eq(l.map((x) => [x.s0, x.s1]), [[0, 16], [16, 32], [32, 48]]); eq(l[2].end, 36, 'la dernière ligne finit avec le morceau');
+  eq(l.map((x) => [x.s0, x.s1]), [[0, 16], [16, 32], [32, 36]], 'la dernière ligne s’arrête avec le morceau'); eq(l[2].end, 36);
+  eq(l.map((x) => x.per), [4, 4, 1], '2.20.1 : pas de mesures vides sur la dernière ligne');
+  ok(lineWidth(l[2]) < lineWidth(l[1]) && lineWidth(l[1]) === lineBox(buildTimeline(SONG(9)), 4).w, 'donc plus courte');
   const p = layout(buildTimeline(SONG(4, 1)), 2);
-  eq(p.map((x) => [x.from, x.to]), [[0, 2], [3, 4]], 'levée = mesure 0'); eq([p[0].s0, p[0].s1, p[1].s0], [0, 9, 9]);
+  eq(p.map((x) => [x.from, x.to]), [[0, 1], [2, 3], [4, 4]], 'levée = mesure 0, avec une mesure de moins (retrait)');
+  eq([p[0].s0, p[0].s1, p[1].s0, p[1].s1], [0, 5, 5, 13]);
+  ok(lineWidth(p[0]) < lineWidth(p[1]), 'la première ligne ne déborde pas');
+  eq(layout(buildTimeline(SONG(4, 1)), 1)[0].to, 1, 'une mesure par ligne : la levée reste avec la mesure 1');
+  eq(layout(buildTimeline(SONG(2, 1)), 4).map((x) => [x.per, x.s1]), [[2, 9]], 'une seule ligne courte, levée comprise');
 });
 test('pupitre : le SVG d’une ligne (clé, barres, numéros, une ou deux portées)', () => {
   const tl = buildTimeline(SONG(8)), l = layout(tl, 4);

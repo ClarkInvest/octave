@@ -109,4 +109,3 @@ export function fullOf(song) {
   return c;
 }
 
-export const hasFull = (song) => !!fullOf(song);

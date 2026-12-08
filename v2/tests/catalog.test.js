@@ -1,7 +1,7 @@
 import { test, eq, ok, fakeStorage } from './harness.js';
-import { GENRES, LEVELS, levelName, checkSong, checkEntry, builtinEntries, fetchIndex, download, entries, filterEntries, options, isBuiltin, missingIds, syncMissing } from '../songs/catalog.js';
+import { GENRES, LEVELS, levelName, checkSong, checkEntry, builtinEntries, fetchIndex, download, entries, isBuiltin, missingIds, syncMissing } from '../songs/catalog.js';
 import { createLibrary, LIB_KEY } from '../songs/library.js';
-import { allSongs, songById, listSections } from '../songs/index.js';
+import { allSongs, songById } from '../songs/index.js';
 import { STARTER } from '../store.js';
 import { versions } from '../songs/simplify.js';
 
@@ -93,17 +93,11 @@ test('tiroir : gardé, abîmé = vide sans toucher la sauvegarde', () => {
   s.setItem(LIB_KEY, JSON.stringify({ v: 1, songs: { essai: { ...GOOD }, casse: { id: 'casse', rh: 'Z9' } } }));
   eq(createLibrary(s).all().map((x) => x.id), ['essai'], 'un morceau abîmé est ignoré');
 });
-test('catalogue : fusion, filtres, options', () => {
+test('catalogue : fusion', () => {
   const remote = [{ ...ENTRY }, { ...ENTRY, id: 'gnoss', title: 'Gnossienne', author: 'Satie', genre: 'Classique', level: 3 }];
   const all = entries(builtinEntries(), remote);
   eq(all.length, M.SONGS.length + 2);
   const levels = all.map((e) => e.level); eq(levels, [...levels].sort((a, b) => a - b), 'triés par difficulté');
-  eq(filterEntries(all, { genre: 'Classique', level: 3 }).map((e) => e.id).sort(), ['elise', 'gnoss', 'joie2']);
-  eq(filterEntries(all, { author: 'Satie' }).map((e) => e.id), ['gnoss']);
-  eq(filterEntries(all, {}).length, all.length);
-  const o = options(all);
-  eq(o.genres, GENRES.filter((g) => all.some((e) => e.genre === g)), 'dans l’ordre des genres');
-  ok(o.authors.includes('Satie') && o.levels.includes(3), 'auteurs et difficultés présents');
 });
 test('catalogue : morceaux de la liste à télécharger', async () => {
   const lib = createLibrary(fakeStorage());
@@ -123,11 +117,6 @@ test('morceaux : music.js et le tiroir, la liste du profil', () => {
   eq(allSongs(lib).length, M.SONGS.length);
   lib.put(checkSong({ ...GOOD, genre: 'Noël', season: 'noel' }).song);
   eq(songById('essai', lib).title, 'Petit essai'); eq(songById('rien', lib), null);
-  const dec = listSections(new Date(2026, 11, 7), ['lune', 'essai'], lib);
-  eq(dec.map((s) => s.title), ['Noël', 'Tous les morceaux']);
-  eq(dec.map((s) => s.songs.map((x) => x.id)), [['essai'], ['lune']]);
-  eq(listSections(new Date(2026, 11, 7), ['lune'], lib).map((s) => s.title), ['Tous les morceaux'], 'section vide cachée');
-  eq(listSections(new Date(2026, 11, 7), [], lib), []);
 });
 
 /* les vrais fichiers du catalogue */

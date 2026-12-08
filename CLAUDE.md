@@ -295,6 +295,14 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - `ui/keyboard.js` `fitRange(midis, { min: 10, cap: 15 })` : de la note la plus grave à la plus aiguë (une note noire prend sa blanche voisine), une touche blanche de marge de chaque côté tant que le clavier garde au plus 15 blanches, au moins 10 blanches, entre 21 et 108 ; `null` sans notes (ancien cadre 48–72 / 36–84).
   - Décision d'Axel : cadré sur le **morceau entier** (version choisie, deux mains), pas sur l'étape. `mountPlayView({ span })` : play.js et loop.js passent la timeline entière, free.js et dojo.js la version choisie aux deux mains. Leçons : `lessonMidis(parts)` (expect, light, demo, rh/lh de tous les pas) pour le clavier de la leçon et ses exercices joués (`renderPlay` reçoit `span`).
   - Au téléphone : Au clair de la lune 10 touches de 41 px (avant 15 de 27) ; la leçon 1 (deux octaves) ne change pas. Rien ne change pour les lumières, le juge ni la sauvegarde.
+- **Check-up et correctifs (2.20.1).** Spec `docs/superpowers/specs/2026-12-08-octave2-correctifs-2201-design.md`. Ordre validé par Axel : 2.20.1, puis le brainstorming de Famille et du mode Studio, avant la bascule.
+  - **Pupitre** (`play/sheet.js`) : `beatUnits(tl, names)` donne 26 unités à la plus petite note avec les noms (16 sans), entre 22 et 104 par temps ; `perLineFor` et `layout` prennent `names`. Chaque ligne a sa vraie largeur (`lineWidth`) à la même échelle : la dernière ne garde que ses mesures, la première (levée) a une mesure de moins et se place à droite (retrait). Une ligne d'une portée fait 112 de haut (les noms des notes graves ne touchent plus les têtes).
+  - **Bouton « Signaler »** : en haut à droite des écrans à onglets, en `position: absolute` (il défile avec la page) ; `.top` et `.songs-head` lui laissent 44 px (choix d'Axel).
+  - `ui/dom.js` exporte `seg` et `prow` (avant, quatre copies dans free, dojo, pause et réglages du pupitre). La ligne Version passe en `stack` dès trois versions.
+  - **`play.css`** (nouveau, chargé juste après styles.css) : l'écran de jeu, sorti de styles.css (399 → 328 lignes).
+  - Code mort retiré : `hasFull`, `filterEntries`, `options`, `listSections`.
+  - `qa/CASIO.md` : points périmés corrigés et une liste courte « Avant la bascule » (A à H) en tête. Aucun point n'était coché : demander à Axel de cocher.
+  - **Attention** : dans le navigateur, un changement d'écran par le hash ne recharge pas les modules ; recharger la page après une modification de JS avant de faire une capture.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

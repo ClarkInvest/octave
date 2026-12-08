@@ -2,6 +2,19 @@
 
 Ces points n'ont pas pu être testés sur l'ordinateur. Il faut le Casio LK-110, le câble CME et le téléphone ou la tablette. Ouvre https://clarkinvest.github.io/octave/v2/ dans Chrome.
 
+## Avant la bascule : l'essentiel (2.20.1)
+
+La liste complète, plus bas, sert de mémoire. Avant de basculer la v2 à la racine, ces points suffisent ; coche-les (`[x]`) au fur et à mesure.
+
+- [ ] **A. Câble.** Moi › Câble MIDI : l'autorisation est accordée, le câble est vu, une touche jouée est reçue (points 32 à 34, 45, 50).
+- [ ] **B. Lumières.** « Allumer le Do du milieu » l'allume sur le canal 1, pour les deux mains (47, 48) ; une leçon allume les bonnes touches, presque sans son (49, 51).
+- [ ] **C. En rythme.** Moi › Décalage du jeu : mesure, puis garde le réglage ; un morceau connu, en rythme, dépasse 95 % (138 à 140).
+- [ ] **D. Hors ligne.** Appli installée, mode avion : elle s'ouvre, une leçon et un chant de Noël se jouent (8, 97).
+- [ ] **E. Rien perdu.** Après une mise à jour, les étoiles, les étapes et Mes morceaux sont toujours là (43, 59, 94).
+- [ ] **F. Léonard.** Une leçon avec ses défis et le boss, puis le dojo en Combat, sur le Casio ; son avis (21, 31, 146).
+- [ ] **G. Pupitre.** Sur la tablette, une partition se lit de loin, les pages tournent (122, 150).
+- [ ] **H. Signaler.** Le petit bouton en haut à droite envoie un signalement jusqu'au dossier `debug` (104, 106, 151).
+
 - [ ] **1. Câble branché.** Le bas de l'accueil affiche « Câble MIDI ● connecté ». Chrome peut demander l'autorisation d'utiliser les appareils MIDI : accepte-la.
 - [ ] **2. Première lumière.** Lance la leçon : le Do du milieu s'allume sur le Casio en même temps qu'à l'écran.
 - [ ] **3. Leçon complète.**
@@ -61,8 +74,8 @@ Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a4 (ou plus récent). Capt
 - [ ] **32. Autorisation.** L'étape 1 a sa pastille allumée (ambre). Si elle est rouge, suis les quatre étapes affichées. Note le nom exact du réglage dans Chrome si ce n'est pas « Appareils MIDI ».
 - [ ] **33. Câble vu.** L'étape 2 affiche « Câble vu : » avec le nom du câble (sans doute « C2MIDI Pro »). Sinon : Casio allumé, câble débranché puis rebranché, « Rechercher le câble ». Note ce qui a marché.
 - [ ] **34. Notes.** Joue une touche : l'étape 3 affiche le nom de la note, par exemple « Do3 reçu ». Si rien ne vient, inverse les deux fiches MIDI à l'arrière du Casio.
-- [ ] **35. Lumières, main droite.** « Allumer le Do du milieu : Main droite » allume le Do du milieu pendant une seconde et demie, avec le canal 4. Sinon, essaie d'autres canaux et note celui qui marche.
-- [ ] **36. Lumières, main gauche.** Même chose avec « Main gauche » et le canal 3.
+- [ ] **35. Lumières, main droite.** « Allumer le Do du milieu : Main droite » allume le Do du milieu pendant une seconde et demie, avec le canal 1 (le défaut depuis 2.0.0-a6). Sinon, « Trouver le canal » (point 48).
+- [ ] **36. Lumières, main gauche.** Même chose avec « Main gauche », canal 1 aussi.
 - [ ] **37. Réglage gardé.** Change un canal, ferme l'appli, rouvre-la : le canal choisi est toujours là, et la leçon 1 allume bien le Casio.
 
 # Morceaux (2.0.0-a5)
@@ -73,7 +86,7 @@ Vérifie d'abord que l'écran « Moi » affiche 2.0.0-a5 (ou plus récent). Capt
 - [ ] **38. La liste.** L'onglet Morceaux montre « Noël » en premier (jusqu'au 6 janvier), puis « Tous les morceaux ». Les étoiles et « Étape N sur 4 » apparaissent sur les morceaux commencés.
 - [ ] **39. Les chants.** Joue chaque chant de Noël en écoute (« Écouter ») : la mélodie est-elle celle que tu connais ? Note celles qui sonnent faux.
 - [ ] **40. Une lumière par mesure.** Étape 3 d'un morceau : sur le Casio, seule la première note de chaque mesure s'allume, et rien entre les deux.
-- [ ] **41. Partition seule.** Étape 4 : aucune lumière sur le Casio ni à l'écran, pas de notes qui tombent, pas de noms. La portée avance d'une mesure à la fois et la mesure suivante se lit toujours à l'avance. Sur « Mon beau sapin », la levée (la première note) est visible avant de jouer.
+- [ ] **41. Partition seule.** *Remplacé par le point 67 (depuis 2.0.0-a8, l'étape 4 garde les notes qui tombent et les noms).* Réglages › « Notes qui tombent » coupé : la portée avance d'une mesure à la fois et la mesure suivante se lit toujours à l'avance. Sur « Mon beau sapin », la levée (la première note) est visible avant de jouer.
 - [ ] **42. Douce nuit à deux mains.** Le clavier du téléphone s'élargit vers le grave pour la basse (jusqu'au Sol grave), et les deux mains s'allument sur le Casio aux étapes 1 et 2.
 - [ ] **43. Rien perdu.** Les étoiles de tes leçons sont toujours là après la mise à jour.
 
@@ -183,15 +196,15 @@ Vérifie que « Moi » affiche 2.11 (ou plus récent).
 Vérifie que « Moi » affiche 2.12 (ou plus récent).
 
 - [ ] **94. Rien n'est perdu.** L'onglet s'appelle « Mes morceaux ». Il contient tous les morceaux d'avant, chants de Noël compris, avec leurs étoiles et leurs étapes. Les chants de Noël arrivent seuls, en quelques secondes, au premier lancement en ligne.
-- [ ] **95. Le catalogue.** « Catalogue » ouvre la liste. Les filtres Genre, Difficulté et Auteur trient les morceaux. Chaque carte montre la licence.
+- [ ] **95. Le catalogue.** « Catalogue » ouvre la liste. La recherche et les tris (2.15) remplacent les anciens filtres : voir le point 116.
 - [ ] **96. Retirer puis ajouter.** Sur la page d'un morceau, « Retirer de mes morceaux » le fait disparaître de la liste. Dans le catalogue, « Ajouter » le remet, avec ses étoiles.
 - [ ] **97. Hors ligne.** En mode avion, les chants de Noël s'ouvrent et se jouent. Le catalogue garde la dernière liste vue ou dit « Connecte-toi pour voir tout le catalogue ».
-- [ ] **98. Chacun sa liste.** Un morceau retiré chez Axel reste dans la liste de Léonard. En enfant, le catalogue n'a que le filtre Genre.
+- [ ] **98. Chacun sa liste.** Un morceau retiré chez Axel reste dans la liste de Léonard. En enfant, le catalogue n'a que les tris par genre et par difficulté.
 
 ## 2.13 : les nouveaux morceaux (à l'oreille, sur le Casio)
 Vérifie que « Moi » affiche 2.13 (ou plus récent).
 
-- [ ] **99. Le catalogue.** Il compte 32 morceaux. Le filtre Électro montre Néon, Nuit électrique, Brume et Pulsar, et le filtre Groove pop montre Claque des doigts, Basse funky et Boulevard de nuit.
+- [ ] **99. Le catalogue.** Il compte 33 morceaux (avec « Dans la ferme de Mathurin », 2.19). Le groupe Électro montre Néon, Nuit électrique, Brume et Pulsar, et le groupe Groove pop montre Claque des doigts, Basse funky et Boulevard de nuit.
 - [ ] **100. Les mélodies connues.** Avec « Écouter d’abord », la Gymnopédie, le Canon, le Prélude, le Menuet, l'Antre du roi de la montagne, Greensleeves, Amazing Grace et Korobeïniki sonnent comme on les connaît. Note ici toute fausse note entendue.
 - [ ] **101. Les deux mains.** Dans Canon, Gymnopédie et Prélude, la main gauche s'allume sur le Casio, et le clavier de l'écran s'étend vers les graves.
 - [ ] **102. Les Créations.** Néon, Brume, Pulsar, Claque des doigts, Basse funky et Boulevard de nuit : demande à Léonard et note ce qu'il en pense.
@@ -199,7 +212,7 @@ Vérifie que « Moi » affiche 2.13 (ou plus récent).
 ## 2.14 : signaler un problème, le parcours
 Vérifie que « Moi » affiche 2.14 (ou plus récent).
 
-- [ ] **103. Le petit bouton.** Sur Cours, Morceaux et Moi, un petit bouton rond est en bas à droite, au-dessus des onglets. Il n'y en a pas pendant une leçon ou un morceau.
+- [ ] **103. Le petit bouton.** Sur Cours, Morceaux et Moi, un petit bouton rond est en haut à droite (depuis 2.20.1 ; il défile avec la page). Il n'y en a pas pendant une leçon ou un morceau.
 - [ ] **104. La capture.** Touche-le : la feuille « Signaler un problème » montre une capture de l'écran (la police peut être différente). Décris le problème et enregistre.
 - [ ] **105. Capture d'Android.** « Remplacer par une capture d'écran » ouvre la galerie ; la capture choisie remplace la miniature.
 - [ ] **106. Envoyer.** « Envoyer maintenant » (ou « Envoyer » dans Moi) ouvre le partage d'Android avec deux fichiers, un .json et un .jpg. Envoie-les sur le PC et mets-les dans le dossier debug d'Octave.
@@ -270,3 +283,9 @@ Vérifie que « Moi » affiche 2.20 (ou plus récent).
 - [ ] **147. Des touches plus larges.** Au clair de la lune (Apprendre ou Jouer) : le clavier à l'écran ne montre plus que 10 touches blanches, de Sol à Sol ; les notes qui tombent sont plus larges.
 - [ ] **148. Le même clavier à chaque étape.** Dans un morceau à deux mains, le clavier ne bouge pas entre « main droite seule », « main gauche seule » et les deux mains.
 - [ ] **149. Les leçons.** La leçon 1 garde ses deux octaves ; les leçons à peu de notes ont de grandes touches. À la tablette, les touches sont grandes sans être gênantes.
+
+## 2.20.1 : correctifs du check-up
+
+- [ ] **150. Le pupitre lisible.** Lettre à Élise, au téléphone puis à la tablette : les noms des notes ne se chevauchent plus, les notes graves sous la portée ont leur nom lisible, la dernière ligne s'arrête avec le morceau (pas de mesures vides) et la première, avec la levée, est en retrait. « Taille » change toujours le nombre de mesures par ligne.
+- [ ] **151. Le bouton Signaler.** Sur Cours, Morceaux, le catalogue et Moi, il est en haut à droite et ne cache plus le clavier ni les cartes. Chez Léonard, il ne cache pas ses pièces.
+- [ ] **152. Les réglages au téléphone.** Jouer et le dojo : les versions (Complète, Normal, Très facile…) tiennent sur une ligne. Apprendre : « Travailler » et « Passer les parties » sont sous « Écouter d'abord » et « Jouer ».

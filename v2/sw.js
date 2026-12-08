@@ -4,7 +4,7 @@ importScripts('version.js');
 const CACHE = 'octave2-' + self.OCTAVE_VERSION;
 const SOUNDS = 'octave-sons-v1'; /* partagé avec l'ancienne appli */
 const FILES = ['./', './index.html', './version.js', './engine.js', './music.js', './main.js', './store.js', './input.js', './voice.js',
-  './styles.css', './kid.css', './practice.css', './manifest.webmanifest', './teacher.js',
+  './styles.css', './play.css', './kid.css', './practice.css', './manifest.webmanifest', './teacher.js',
   './lessons/index.js', './lessons/runner.js', './lessons/score.js', './lessons/stages.js', './lessons/kit.js',
   './lessons/ch1/L1.js', './lessons/ch1/L2.js', './lessons/ch1/L3.js', './lessons/ch1/L4.js', './lessons/ch1/L5.js', './lessons/ch1/L6.js', './lessons/ch1/L7.js',
   './lessons/ch2/L8.js', './lessons/ch2/L9.js', './lessons/ch2/L10.js', './lessons/ch2/L11.js', './lessons/ch2/L12.js', './lessons/ch2/L13.js',

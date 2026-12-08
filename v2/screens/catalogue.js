@@ -35,7 +35,7 @@ export function render(root, ctx) {
     (kid ? '' : '<small class="cat-lic">' + esc(e.licence) + (e.arrangement ? ' · arrangement ' + esc(e.arrangement) : '') + '</small>') +
     '</div><div class="cat-act">' + action(e) + '</div></article>';
   const card = (e) => '<article class="cat-card card" data-id="' + esc(e.id) + '"><span class="art" style="--glow:' + glowOf(e) + '">' + cover(e) + '</span>' +
-    '<b>' + esc(e.title) + '</b><small>' + esc(e.author || e.by) + '</small><span class="s-foot">' + levelDots(e.level) + '</span>' +
+    '<b>' + esc(e.title) + '</b><small>' + esc(e.by || e.author) + '</small><span class="s-foot">' + levelDots(e.level) + '</span>' +
     '<div class="cat-act">' + action(e) + '</div></article>';
   const feature = (e) => '<article class="glass cat-feature" data-id="' + esc(e.id) + '" style="--glow:' + glowOf(e) + '"><span class="art">' + cover(e) + '</span>' +
     '<div><div class="kicker">À découvrir · ' + esc(e.genre) + '</div><h3>' + esc(e.title) + '</h3><small>' + esc(e.by || e.author) + ' · ' + esc(levelName(e.level)) + '</small>' +

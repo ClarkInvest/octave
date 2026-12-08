@@ -189,78 +189,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes hit { 0% { opacity: 1; filter: brightness(1.6); } 100% { opacity: 0; } }
 @keyframes nudge { 50% { filter: brightness(1.35) saturate(1.3); transform: translateY(-3px); } }
 
-/* ---------- Jeu : partition, notes qui tombent, clavier ---------- */
-.play { display: grid; grid-template-rows: auto auto 1fr auto; min-height: 0; height: 100%; }
-.play .beats { display: flex; justify-content: center; gap: 18px; padding: 4px 0 6px; font-family: var(--display); font-size: 20px; color: var(--velvet-2); }
-.play .beats i { font-style: normal; transition: color 0.08s, transform 0.08s; }
-.play .beats i.now { color: var(--amber); transform: scale(1.25); }
-.play.count .beats i.now { color: var(--ivory); }
-.score-box { background: var(--ivory); color: var(--ink); border-radius: var(--r-md); margin: 0 12px; padding: 4px 6px; height: clamp(96px, 15vh, 150px); }
-.score-box svg { display: block; }
-.score-cursor { fill: var(--amber-deep); opacity: 0.85; }
-.fall-box { position: relative; min-height: 90px; margin-top: 8px;
-  background: linear-gradient(rgba(40, 34, 63, 0), rgba(40, 34, 63, 0.7)); }
-.fall-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.play .kbd { height: clamp(140px, 26vh, 240px); }
-/* rangées fixées : sans la ligne des temps (mode attente), la rangée 1 reste vide et la chute garde l'espace libre */
-.play .beats { grid-row: 1; }
-.play .score-box { grid-row: 2; }
-.play .fall-box { grid-row: 3; }
-.play .kbd-wrap { grid-row: 4; }
-/* partition seule : la portée prend la place des notes qui tombent */
-.play.no-fall .score-box { grid-row: 2 / 4; height: auto; align-self: center; margin: 8px 12px; padding: 10px 8px; }
-@media (min-width: 900px) and (orientation: landscape) {
-  .play.no-fall .score-box { grid-column: 1 / -1; grid-row: 2; width: min(100% - 32px, 760px); justify-self: center; }
-}
-@media (min-width: 900px) and (orientation: landscape) {
-  .play { grid-template-columns: minmax(280px, 38%) 1fr; grid-template-rows: auto 1fr auto; }
-  .play .beats { grid-column: 1 / -1; }
-  .play .score-box { grid-column: 1; grid-row: 2; height: auto; align-self: center; margin: 0 16px; }
-  .play .fall-box { grid-column: 2; grid-row: 2; margin: 0; }
-  .play .kbd-wrap { grid-column: 1 / -1; grid-row: 3; }
-}
-
-/* écran de jeu : en-tête, zone de jeu, bilan du professeur, boutons */
-.play-head { position: relative; }
-.ph-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.ph-text b { font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ph-text span { font-size: 13.5px; color: var(--mute); }
-.play-host { position: relative; min-height: 0; display: grid; }
-.play-foot { display: flex; gap: 10px; justify-content: center; align-items: center; padding: 10px 16px calc(10px + var(--safe-b)); background: #120F20; flex-wrap: wrap; }
-.play-foot .btn { flex: 1; max-width: 260px; }
-.play-foot .btn:disabled { opacity: 0.4; }
-.tcard { position: absolute; left: 14px; right: 14px; top: 34%; z-index: 4; background: var(--velvet); border: 1px solid var(--line); border-radius: var(--r-lg);
-  padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; text-align: center; box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.6); animation: card-in 0.25s both; }
-.tcard .remark { font-size: 18px; margin: 0; line-height: 1.45; }
-.tcard p { margin: 0; }
-.t-stars { display: flex; justify-content: center; gap: 8px; }
-.t-stars svg { width: 34px; height: 34px; color: var(--velvet-2); }
-.t-stars svg.on { color: var(--amber); }
-.t-acc { font-family: var(--display); font-size: 22px; color: var(--amber); font-weight: 600; }
-@keyframes card-in { from { transform: translateY(12px); opacity: 0; } }
-
-/* version enfant : défis, série, pièces (en haut, jamais autour du clavier) */
-.defis { flex: 1; display: flex; gap: 5px; }
-.defis span { flex: 1; font-size: 11.5px; color: var(--mute); display: flex; flex-direction: column; gap: 5px; text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.defis span::before { content: ''; height: 6px; border-radius: 4px; background: var(--velvet-2); }
-.defis span.now { color: var(--ivory); }
-.defis span.now::before { background: var(--lilac); }
-.defis span.past::before { background: var(--amber); }
-.defis span.now { flex: 3; }
-.defis span:not(.now):not(.boss) { font-size: 0; }
-.defis .boss { color: var(--amber); font-weight: 600; flex: 0 0 44px; }
-.defis .boss::before { background: repeating-linear-gradient(90deg, var(--amber-deep) 0 6px, var(--velvet-2) 6px 10px); }
-.streak { position: absolute; right: 16px; top: 100%; z-index: 5; background: var(--amber); color: var(--ink); font-family: var(--display); font-weight: 600;
-  font-size: 20px; padding: 6px 14px; border-radius: 30px; animation: pop 1.4s both; }
-.coin-pop { position: absolute; right: 22px; top: 8px; color: var(--amber); font-family: var(--display); font-size: 22px; font-weight: 600; animation: coin 1.1s both; }
-.coins-line { color: var(--amber); font-weight: 600; }
-@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 15% { transform: scale(1.08); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes coin { from { transform: translateY(10px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-24px); opacity: 0; } }
-.lbar { position: relative; }
-.lbar .ph { flex: 1; min-width: 0; }
-.kbd.kid .key.hit { animation: key-pop 0.35s; }
-@keyframes key-pop { 40% { transform: translateY(-4px) scale(1.04); } }
-
+/* (écran de jeu : partition, notes qui tombent, en-tête, défis : play.css) */
 /* ---------- Pas de leçon : nom de partie, portée, quiz, jauge, exercice ---------- */
 .part-name { margin: 0; font-size: 13px; color: var(--lilac); letter-spacing: 0.02em; }
 .part-name span { color: var(--mute); margin-left: 6px; }

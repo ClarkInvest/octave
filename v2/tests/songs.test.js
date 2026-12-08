@@ -1,5 +1,5 @@
 import { test, eq, ok } from './harness.js';
-import { allSongs, songById, advice, listSections } from '../songs/index.js';
+import { allSongs, songById, advice } from '../songs/index.js';
 import { createLibrary } from '../songs/library.js';
 import { STAGES, songStagesFor, firstOfBars, helped } from '../lessons/stages.js';
 import { buildTimeline } from '../play/timeline.js';
@@ -20,19 +20,6 @@ test('catalogue : conseil de niveau, jamais de verrou', () => {
   eq(advice({ level: 1 }), '');
   eq(advice({ level: 2 }), 'Conseillé après le chapitre 1');
   eq(advice({ level: 3 }), 'Conseillé après le chapitre 2');
-});
-test('catalogue : Noël en tête en décembre, à la fin en mars', () => {
-  const ids = M.SONGS.map((s) => s.id);
-  const dec = listSections(new Date(2026, 11, 7), ids, lib);
-  eq(dec[0].title, 'Noël');
-  ok(dec[0].songs.some((s) => s.id === 'jingle'), 'Jingle Bells est dans Noël');
-  eq(dec.reduce((n, s) => n + s.songs.length, 0), 12);
-  const levels = dec[1].songs.map((s) => s.level);
-  eq(levels, [...levels].sort((a, b) => a - b));
-  const mar = listSections(new Date(2027, 2, 1), ids, lib);
-  eq(mar[mar.length - 1].title, 'Noël');
-  eq(listSections(new Date(2027, 0, 6), ids, lib)[0].title, 'Noël');
-  eq(listSections(new Date(2027, 0, 7), ids, lib).at(-1).title, 'Noël');
 });
 test('étapes d’un morceau : les lumières s’éteignent, les notes tombent toujours', () => {
   eq(songStagesFor('adulte').map((s) => s.id), ['attente', 'r85', 'first85', 'lecture']);

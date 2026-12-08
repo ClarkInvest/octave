@@ -3,8 +3,6 @@
 import { library } from './library.js';
 import { fullOf } from './full.js';
 
-const isNoel = (s) => s.season === 'noel' || s.genre === 'Noël' || s.id === 'jingle';
-
 /** @returns {object[]} tous les morceaux disponibles, ceux de music.js puis ceux du tiroir */
 export function allSongs(lib = library()) {
   return [...(window.Music?.SONGS || []), ...lib.all()];
@@ -27,15 +25,3 @@ export function advice(song) {
   return lv <= 1 ? '' : 'Conseillé après le chapitre ' + Math.min(lv - 1, 3);
 }
 
-/* la saison de Noël : du 1er novembre au 6 janvier */
-const inSeason = (d) => d.getMonth() >= 10 || (d.getMonth() === 0 && d.getDate() <= 6);
-const byLevel = (a, b) => (a.level || 1) - (b.level || 1);
-
-/** les sections de « Mes morceaux » (ids : la liste du profil, null = tous) : Noël en tête pendant la saison, à la fin sinon ;
-    une section vide est cachée */
-export function listSections(date = new Date(), ids = null, lib) {
-  const all = allSongs(lib).filter((s) => !ids || ids.includes(s.id));
-  const noel = { title: 'Noël', songs: all.filter(isNoel).sort(byLevel) };
-  const rest = { title: 'Tous les morceaux', songs: all.filter((s) => !isNoel(s)).sort(byLevel) };
-  return (inSeason(date) ? [noel, rest] : [rest, noel]).filter((s) => s.songs.length);
-}

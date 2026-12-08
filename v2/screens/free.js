@@ -2,7 +2,7 @@
    Ne change ni les étapes ni les étoiles du morceau. Une version simplifiée garde son record (songs['ID~fN']) ;
    l'original (ou la Complète, 2.17), les deux mains, en rythme, entre dans la courbe de sa version (stage 'libre') et peut se réécouter.
    Enfant : la version et le mode seulement, sans pièces. */
-import { h, esc, ICON } from '../ui/dom.js';
+import { h, esc, ICON, seg, prow as row } from '../ui/dom.js';
 import { songById as lookup } from '../songs/index.js';
 import { versions, versionLabel } from '../songs/simplify.js';
 import { buildTimeline } from '../play/timeline.js';
@@ -16,9 +16,6 @@ import { recordingsOf } from './song-tools.js';
 const MIN = 0.5, MAX = 1.2;
 const pct = (x) => Math.round(x * 100) + ' %';
 const starRow = (n) => [1, 2, 3].map((k) => ICON.star.replace('<svg', '<svg class="' + (k <= n ? 'on' : '') + '"')).join('');
-const seg = (attr, list, cur) => '<div class="seg" role="group">' + list.map(([v, label]) =>
-  '<button data-' + attr + '="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '">' + esc(label) + '</button>').join('') + '</div>';
-const row = (label, html, stack) => '<div class="p-row' + (stack ? ' stack' : '') + '"><span>' + esc(label) + '</span>' + html + '</div>';
 
 export function render(root, ctx, id) {
   const song = (ctx.songById || lookup)(id);
@@ -52,7 +49,7 @@ export function render(root, ctx, id) {
   function setup() {
     view?.stop(); view = null; rec?.stop(); rec = null; prev = null; pauseBtn.hidden = true;
     sub.textContent = 'Jouer';
-    const rows = [row('Version', seg('lvl', list.map((v) => [v.lvl, versionLabel(v.lvl, kid)]), P.lvl), !kid)];
+    const rows = [row('Version', seg('lvl', list.map((v) => [v.lvl, versionLabel(v.lvl, kid)]), P.lvl), list.length > 2)];
     if (!kid && twoHands()) rows.push(row('Mains', seg('hands', [['d', 'Droite'], ['g', 'Gauche'], ['both', 'Les deux']], P.hands), true));
     rows.push(row('Mode', seg('mode', [['attente', 'En attente'], ['rythme', 'En rythme']], P.mode)));
     if (!kid) {

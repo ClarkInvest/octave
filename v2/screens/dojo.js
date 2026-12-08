@@ -2,7 +2,7 @@
    lance un shuriken ; score, série, tirs dorés, et Kaze à vaincre (60 % des cibles). Une note ratée laisse passer
    la cible : pas de pourcentage, pas d'étoiles, rien ne change dans la progression du morceau.
    Réglages gardés par profil (store.dojoPrefs) ; record par morceau (store.recordDojo). Ici, ça bouge exprès. */
-import { h, esc, ICON } from '../ui/dom.js';
+import { h, esc, ICON, seg, prow as row } from '../ui/dom.js';
 import { songById as lookup, songPage } from '../songs/index.js';
 import { versions, versionLabel } from '../songs/simplify.js';
 import { buildTimeline } from '../play/timeline.js';
@@ -14,9 +14,6 @@ import { kaze } from '../ui/characters.js';
 
 const MIN = 0.5, MAX = 1.2, STEP = 0.1, COUNT_MS = 600;
 const pct = (x) => Math.round(x * 100) + ' %';
-const seg = (attr, list, cur) => '<div class="seg" role="group">' + list.map(([v, label]) =>
-  '<button data-' + attr + '="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '">' + esc(label) + '</button>').join('') + '</div>';
-const row = (label, html) => '<div class="p-row"><span>' + esc(label) + '</span>' + html + '</div>';
 const fmt = (n) => n.toLocaleString('fr-FR');
 
 /** les annonces d'un morceau ({ bar, text }) en temps de la timeline */
@@ -60,7 +57,7 @@ export function render(root, ctx, id) {
     stopAll();
     scoreBox.hidden = true; bossBox.innerHTML = '';
     const best = store.dojoBest(id);
-    const rows = [row('Version', seg('lvl', list.map((v) => [v.lvl, versionLabel(v.lvl, kid)]), P.lvl))];
+    const rows = [row('Version', seg('lvl', list.map((v) => [v.lvl, versionLabel(v.lvl, kid)]), P.lvl), list.length > 2)];
     if (twoHands()) rows.push(row('Mains', seg('hands', [['d', 'Droite'], ['both', 'Les deux']], P.hands)));
     rows.push(row('Mode', seg('mode', [['attente', 'Entraînement'], ['rythme', 'Combat']], P.mode)));
     if (P.mode === 'rythme') {

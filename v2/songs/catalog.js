@@ -128,20 +128,6 @@ export function entries(builtins, remote = []) {
     .sort((a, b) => a.level - b.level || a.title.localeCompare(b.title, 'fr'));
 }
 
-/** filtre ; une valeur vide = tous */
-export function filterEntries(list, { genre = '', level = 0, author = '' } = {}) {
-  return list.filter((e) => (!genre || e.genre === genre) && (!level || e.level === +level) && (!author || e.author === author));
-}
-
-/** les valeurs présentes, pour les filtres */
-export function options(list) {
-  return {
-    genres: GENRES.filter((g) => list.some((e) => e.genre === g)),
-    levels: [...new Set(list.map((e) => e.level))].sort((a, b) => a - b),
-    authors: [...new Set(list.map((e) => e.author).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'))
-  };
-}
-
 /** les morceaux d'une liste qui ne sont ni dans l'appli ni dans le tiroir */
 export const missingIds = (ids, lib) => ids.filter((id) => !isBuiltin(id) && !lib.has(id));
 
