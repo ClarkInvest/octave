@@ -65,3 +65,14 @@ test('ajout : « Annuler » revient à Moi', () => {
 test('premier lancement : pas de bouton Annuler', () => {
   ok(!showWelcome(false).root.querySelector('#cancel'), 'rien à annuler');
 });
+test('Moi : « Remettre à zéro » dit tout ce qui sera effacé', () => {
+  const { root } = showMe((s) => s.addProfile('Léonard', 'enfant'));
+  const row = root.querySelector('#reset').closest('.row').textContent;
+  ok(/leçons/.test(row) && /étoiles/.test(row) && /pièces/.test(row) && /collection/.test(row), row);
+  document.body.querySelectorAll('.sheet').forEach((e) => e.remove());
+  root.querySelector('#reset').click();
+  const sheet = document.body.querySelector('.sheet').textContent;
+  ok(/leçons/.test(sheet) && /étoiles/.test(sheet) && /pièces/.test(sheet) && /collection/.test(sheet), sheet);
+  ok(sheet.includes('Léonard'), 'nomme le profil');
+  document.body.querySelectorAll('.sheet').forEach((e) => e.remove());
+});

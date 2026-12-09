@@ -21,6 +21,7 @@
 .dj-end h2 { margin: 0; font-size: 1.6rem; }
 .dj-end.won h2 { color: #FFE27A; text-shadow: 0 0 18px rgba(255, 226, 122, .5); }
 .dj-record { margin: 0; color: #FF3DCB; font-weight: 700; letter-spacing: .02em; }
+.dj-coins { margin: 0; color: #FFB547; font-weight: 700; }
 .dj-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: min(420px, 100%); margin-top: 6px; }
 .dj-stats div { display: grid; padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
 .dj-stats b { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; }

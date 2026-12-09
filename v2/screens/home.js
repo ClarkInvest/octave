@@ -5,6 +5,9 @@ import { boule, kaze } from '../ui/characters.js';
 import { tourMap } from '../ui/tour.js';
 import { tourClicks } from './parcours.js';
 import { songById } from '../songs/index.js';
+import { characterById, portrait } from '../rewards/collection.js';
+import { FOUNDERS } from '../store-collect.js';
+import { revealNew, closeReveal } from '../ui/reveal.js';
 
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const NAME = ['Do', '', 'Ré', '', 'Mi', 'Fa', '', 'Sol', '', 'La', '', 'Si'];
@@ -35,6 +38,13 @@ function dojoCard(ctx) {
   const song = (ctx.songById || songById)(sid), b = ctx.store.dojoBest(sid);
   return '<a class="dojo-card" id="dojo-card" href="#dojo-' + esc(sid) + '">' + kaze('defi') + '<div><small>Le dojo de Kaze</small><b>' + esc(song.title) + '</b>' +
     '<span>' + (b.points ? 'Record ' + b.points.toLocaleString('fr-FR') + ' points' : 'Shurikens et cibles : à toi de jouer !') + '</span></div>' + ICON.arrow + '</a>';
+}
+
+/* 2.21 : le compagnon choisi (possédé, connu, pas un Fondateur) ; sinon rien */
+function companionOf(store) {
+  const { companion } = store.collection();
+  const c = companion && !FOUNDERS.includes(companion) && store.owns(companion) ? characterById(companion) : null;
+  return c ? portrait(c, { mood: 'calme' }) : '';
 }
 
 const starsRow = (n) => '<div class="stars-mini" aria-label="' + n + ' étoiles sur 3">' + [1, 2, 3].map((k) => ICON.star.replace('<svg', '<svg class="' + (k <= n ? 'on' : '') + '"')).join('') + '</div>';
@@ -71,8 +81,9 @@ export function render(root, ctx) {
   const state = (l) => (passed(l) ? 'done' : l === todo ? 'now' : 'next');
   const steps = kid ? tourMap(mine, state)
     : '<div class="steps" aria-hidden="true">' + mine.map((l) => '<i class="' + (passed(l) ? 'done' : l === todo ? 'now' : '') + '"></i>').join('') + '</div>';
-  /* la scène : Boule, et Kaze dès qu'il a été battu une fois (une leçon à 2 étoiles) */
-  const scene = kid ? '<div class="scene">' + boule('calme') + (LESSONS.some(passed) ? kaze('calme') : '') + '</div>' : '';
+  /* la scène : Boule, puis le compagnon choisi, sinon Kaze dès qu'il a été battu une fois (une leçon à 2 étoiles) */
+  const mate = kid ? companionOf(ctx.store) : '';
+  const scene = kid ? '<div class="scene">' + boule('calme') + (mate || (LESSONS.some(passed) ? kaze('calme') : '')) + '</div>' : '';
   const next = todo && nextLesson(todo.id), nextCh = next && chapterOf(next.id);
   const after = !todo ? '' : !next ? 'C’est la dernière leçon du cours.'
     : nextCh !== ch ? 'C’est la dernière leçon du chapitre. Ensuite : ' + chapterName(nextCh, kid).replace('Chapitre', 'chapitre') + '.'
@@ -80,7 +91,7 @@ export function render(root, ctx) {
 
   h(root,
     '<div class="top"><div class="hello"><span class="avatar">' + esc(p.name[0].toUpperCase()) + '</span><b>' + greeting() + ' ' + esc(p.name) + '</b></div>' +
-      (kid ? '<span class="coins" aria-label="' + (p.coins || 0) + ' pièces"><i></i>' + (p.coins || 0) + '</span>' : '') + '</div>' +
+      (kid ? '<a class="coins" href="#boutique" aria-label="' + (p.coins || 0) + ' pièces, la boutique"><i></i>' + (p.coins || 0) + '</a>' : '') + '</div>' +
     (ctx.store.notice === 'corrupt' ? '<div class="banner" role="status"><span>Ta sauvegarde était abîmée, une copie a été gardée.</span><button aria-label="Fermer" id="nb">×</button></div>' : '') +
     '<section class="chapter' + (kid ? ' kid' : '') + '"><h2 aria-label="' + esc(chapterName(ch, kid)) + '"><small class="ch-n">Chapitre ' + ch.n + '</small>' +
       '<span class="ch-name">' + esc(kid ? ch.kid : ch.title) + '</span></h2>' +
@@ -99,5 +110,7 @@ export function render(root, ctx) {
     sessionStorage.setItem('octave2.greeted', '1');
     ctx.say('Salut ' + p.name + ' ! Ta mission : ' + todo.enfant.mission + ' Appuie sur C’est parti.');
   }
-  return () => ctx.voice.hush();
+  /* les personnages gagnés en jouant, révélés au tick suivant (jamais pendant le montage ni un essai) */
+  const reveal = kid ? setTimeout(() => revealNew(ctx).catch(() => {}), 0) : 0;
+  return () => { clearTimeout(reveal); closeReveal(); ctx.voice.hush(); };
 }

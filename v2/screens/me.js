@@ -26,7 +26,7 @@ export function render(root, ctx) {
       '<div class="row"><div><b>Décalage du jeu</b><small>' + esc(lat ? 'Réglé : ' + latencyLabel(lat) + '.' : 'Corrige un petit retard entre ton jeu et l’appli.') + '</small></div><button class="pick" id="lat-open">Régler</button></div>' +
       '<div class="row"><div><b>Micro</b><small>Si le câble n’est pas branché, le téléphone écoute le piano.</small></div>' + sw('mic', !!ctx.store.data.input.mic, 'Micro') + '</div>' +
       '<div class="row"><div><b>Voix</b><small>Lit les consignes à voix haute.</small></div>' + sw('voice', p.voice !== false, 'Voix') + '</div>' +
-      '<div class="row"><div><b>Remettre à zéro</b><small>Efface les leçons et les étoiles de ' + esc(p.name) + '.</small></div><button class="danger" id="reset">Effacer</button></div>' +
+      '<div class="row"><div><b>Remettre à zéro</b><small>Efface les leçons, les étoiles, les pièces et la collection de ' + esc(p.name) + '.</small></div><button class="danger" id="reset">Effacer</button></div>' +
     '</div>' + profiles + reports +
     '<p class="version">Octave ' + esc(self.OCTAVE_VERSION) + '</p></div>');
 
@@ -56,7 +56,7 @@ export function render(root, ctx) {
     if (on) ctx.say('La voix est activée.');
   });
   root.querySelector('#reset').addEventListener('click', async () => {
-    const ok = await confirmSheet({ title: 'Tout effacer ?', text: 'Les leçons et les étoiles de ' + p.name + ' seront effacées. On ne peut pas revenir en arrière.', yes: 'Effacer', no: 'Annuler' });
+    const ok = await confirmSheet({ title: 'Tout effacer ?', text: 'Les leçons, les étoiles, les pièces et la collection de ' + p.name + ' seront effacées. On ne peut pas revenir en arrière.', yes: 'Effacer', no: 'Annuler' });
     if (ok) { ctx.store.resetProfile(); ctx.go('#accueil'); }
   });
 }

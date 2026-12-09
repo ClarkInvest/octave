@@ -20,7 +20,7 @@
 <ul id="out"></ul>
 <script type="module">
   import { run, failLoad } from './tests/harness.js';
-  const FILES = ['score', 'store', 'runner', 'input', 'voice', 'keyboard', 'lights', 'router', 'lesson-screen', 'sw', 'timeline', 'judge', 'teacher', 'stages', 'metronome', 'play-view', 'play-screen', 'lessons', 'home', 'characters', 'tour', 'profiles', 'cable', 'songs', 'song-play', 'songs-screen', 'loop', 'recorder', 'progress', 'boss', 'song-tools', 'pause', 'simplify', 'song-page', 'free', 'parts', 'catalog', 'catalogue-screen', 'midi', 'signal', 'report-ui', 'parcours', 'sort', 'cover', 'sheet', 'partition-screen', 'full', 'chapitre3', 'latency', 'dojo', 'fit'];
+  const FILES = ['score', 'store', 'runner', 'input', 'voice', 'keyboard', 'lights', 'router', 'lesson-screen', 'sw', 'timeline', 'judge', 'teacher', 'stages', 'metronome', 'play-view', 'play-screen', 'lessons', 'home', 'characters', 'tour', 'profiles', 'cable', 'songs', 'song-play', 'songs-screen', 'loop', 'recorder', 'progress', 'boss', 'song-tools', 'pause', 'simplify', 'song-page', 'free', 'parts', 'catalog', 'catalogue-screen', 'midi', 'signal', 'report-ui', 'parcours', 'sort', 'cover', 'sheet', 'partition-screen', 'full', 'chapitre3', 'latency', 'dojo', 'fit', 'rig', 'collection', 'earn', 'shop', 'collection-screen'];
   for (const f of FILES) {
     try { await import('./tests/' + f + '.test.js'); } catch (e) { failLoad(f, e); }
   }

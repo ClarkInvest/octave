@@ -97,11 +97,37 @@ test('dojo : réglages et record par profil, sans migration', () => {
   eq(s.dojoPrefs(), { lvl: 0, hands: 'd', mode: 'rythme', factor: 0.8 });
   s.setDojoPrefs({ mode: 'attente', factor: 1.7, hands: 'x' });
   eq(s.dojoPrefs(), { lvl: 0, hands: 'd', mode: 'attente', factor: 1.2 });
-  eq(s.dojoBest('ferme'), { points: 0, combo: 0, won: false, at: 0 });
+  eq(s.dojoBest('ferme'), { points: 0, combo: 0, won: false, at: 0, wonCombat: false, comboCombat: 0 });
   eq(s.recordDojo('ferme', { points: 900, combo: 12, won: true }), true);
   eq(s.recordDojo('ferme', { points: 500, combo: 20, won: false }), false);
   const b = s.dojoBest('ferme'); eq([b.points, b.combo, b.won], [900, 20, true]);
   const a = createStore(fakeStorage()); a.addProfile('Axel', 'adulte'); eq(a.dojoPrefs().factor, 1);
+});
+
+test('dojo : le Combat garde sa propre victoire et sa propre série (wonCombat, comboCombat)', () => {
+  const s = createStore(fakeStorage()); s.addProfile('Léo', 'enfant');
+  const raw = () => s.current().dojo.best.ferme;
+  /* Entraînement : victoire et série comptent, mais pas pour le Combat */
+  s.recordDojo('ferme', { points: 5000, combo: 40, won: true, mode: 'attente' });
+  eq([raw().won, raw().combo, raw().wonCombat || false, raw().comboCombat || 0], [true, 40, false, 0]);
+  /* un vieil appel sans mode ne compte pas non plus pour le Combat */
+  s.recordDojo('ferme', { points: 1, combo: 50, won: true });
+  eq([raw().wonCombat || false, raw().comboCombat || 0], [false, 0]);
+  /* Combat perdu : la série compte, pas la victoire */
+  s.recordDojo('ferme', { points: 100, combo: 12, won: false, mode: 'rythme' });
+  eq([raw().wonCombat, raw().comboCombat], [false, 12]);
+  /* Combat gagné : vrai, ne revient jamais à faux ; la série garde le maximum */
+  s.recordDojo('ferme', { points: 100, combo: 31, won: true, mode: 'rythme' });
+  s.recordDojo('ferme', { points: 100, combo: 5, won: false, mode: 'rythme' });
+  eq([raw().wonCombat, raw().comboCombat], [true, 31]);
+  eq([raw().combo, raw().points], [50, 5000], 'les anciens champs gardent leur sens');
+  eq(s.dojoBest('ferme').wonCombat, true); eq(s.dojoBest('ferme').comboCombat, 31);
+  eq([s.dojoBest('autre').wonCombat, s.dojoBest('autre').comboCombat], [false, 0], 'valeurs par défaut');
+  /* un ancien enregistrement (2.19) sans les champs : lu avec les valeurs par défaut, et rien n'est perdu */
+  s.current().dojo.best.vieux = { points: 900, combo: 40, won: true, at: 1 };
+  eq([s.dojoBest('vieux').wonCombat, s.dojoBest('vieux').comboCombat, s.dojoBest('vieux').won], [false, 0, true]);
+  s.recordDojo('vieux', { points: 10, combo: 1, won: false, mode: 'attente' });
+  eq([s.current().dojo.best.vieux.won, s.current().dojo.best.vieux.combo], [true, 40]);
 });
 
 const M = window.Music;

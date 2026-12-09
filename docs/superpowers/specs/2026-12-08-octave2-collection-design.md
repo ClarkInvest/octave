@@ -109,11 +109,11 @@ Séries de la livraison 1 (Claude écrit et dessine les personnages ; noms et r�
 Plus Boule et Kaze, déjà possédés, sous le nom « Les Fondateurs ». Ils restent dessinés à la main (`characters.js`).
 
 Chaque série a au moins un personnage qui se gagne en jouant. Quelques exemples de conditions, toutes calculées à partir de la sauvegarde existante :
-- `kaze-dojo` : Kaze vaincu au dojo sur un morceau (`dojo.best[*].won`) ;
+- `kaze-dojo` : Kaze vaincu au dojo **en Combat** sur un morceau (`dojo.best[*].wonCombat`) ;
 - `chapitre-1`, `chapitre-2`, `chapitre-3` : toutes les leçons du chapitre à 2 étoiles ou plus ;
 - `boss-5` : 5 morceaux validés (étoiles ≥ 2) ;
 - `etoiles-30` : 30 étoiles au total (leçons et morceaux) ;
-- `serie-dojo` : une série de 30 au dojo.
+- `serie-dojo` : une série de 30 au dojo **en Combat** (`dojo.best[*].comboCombat`). Les champs `wonCombat` et `comboCombat` sont facultatifs (valeurs par défaut, sans migration) : un ancien record n'en a pas et n'accorde rien.
 
 ### 4. Les personnalisations (`v2/rewards/shop.js`, données)
 
@@ -140,7 +140,7 @@ Chaque série a au moins un personnage qui se gagne en jouant. Quelques exemples
 
 ### 6. L'économie
 
-On garde les gains actuels : 5 pièces par passage réussi du boss (deux passages par morceau), jusqu'à 5 dans la boucle, 5 pour le défi bonus. **Le dojo rapporte aussi des pièces** : 1 pièce par tranche de 1000 points, 10 au plus par partie, plus 5 la première fois que Kaze est vaincu sur un morceau.
+On garde les gains actuels : 5 pièces par passage réussi du boss (deux passages par morceau), jusqu'à 5 dans la boucle, 5 pour le défi bonus. **Le dojo rapporte aussi des pièces** : en Combat, `min(10, floor(points / 1000))` pièces par partie, plus 5 la première fois que Kaze est vaincu en Combat sur un morceau ; en Entraînement (rien ne se rate), `min(3, floor(points / 1000))`, jamais la prime.
 
 Prix de départ, à ajuster par des tests de simulation :
 
@@ -187,8 +187,8 @@ profile.collect = {
 - **Emplacements fixes du mannequin**, pensés pour l'avatar : peau, tête, coiffe, haut, bas, chaussures, dos, main. Un `look` ne remplit que des emplacements ; une pièce ne déborde jamais sur un autre emplacement. La couleur de peau est un paramètre libre.
 - **Le code de la collection dans le magasin** va dans un fichier à part (`store-collect.js`), branché par `store.js`, pour rester sous 400 lignes.
 - **La couleur de l'appli** n'existe qu'en profil enfant. Passer au profil adulte retire `data-accent`. Elle change les accents de l'interface (`--uv` : boutons, onglet allumé, liens, pastilles), pas les couleurs fixes des mains (ambre et cyan). L'aurore, qui suit `--uv`, prend aussi la teinte choisie.
-- **Pièces du dojo** : versées une fois, à la fin de la partie, au moment où `recordDojo` enregistre. La prime de première victoire se lit dans `best[id].won` **avant** l'enregistrement, pour ne jamais la verser deux fois.
-- **`kaze-dojo`** : n'importe quel morceau.
+- **Pièces du dojo** : versées une fois, à la fin de la partie, au moment où `recordDojo` enregistre. La prime de première victoire (Combat seulement) se lit dans `best[id].wonCombat` **avant** l'enregistrement, pour ne jamais la verser deux fois.
+- **`kaze-dojo`** : n'importe quel morceau, en Combat.
 
 ## Laissé au constructeur
 

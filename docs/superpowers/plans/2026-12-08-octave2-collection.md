@@ -40,7 +40,7 @@
 
 ---
 
-### Tâche 1 : sauvegarde, schéma 9 (Opus)
+### Task 1: sauvegarde, schéma 9 (Opus)
 
 **Fichiers**
 - Créer : `v2/store-collect.js`
@@ -75,7 +75,7 @@
 - [ ] **Étape 4.** Recharger : 0 échec.
 - [ ] **Étape 5. Commit** « Collection : sauvegarde schéma 9 (collect, achats, compagnon, couleur) ».
 
-### Tâche 2 : le mannequin et les pièces (Opus)
+### Task 2: le mannequin et les pièces (Opus)
 
 **Fichiers**
 - Créer : `v2/ui/rig.js`, `v2/ui/parts.js` (et, s'il le faut pour les 400 lignes, `v2/ui/parts-heads.js` et `v2/ui/parts-gear.js`, importés par `parts.js`), `v2/tests/rig.test.js`
@@ -118,7 +118,7 @@
 - [ ] **Étape 5.** Créer `v2/qa/galerie.html`, une page hors appli et hors service worker. Elle affiche un mannequin nu et 6 looks d'essai en `calme`, `content` et `salut`, sur fond `#05040A`. Faire une capture en 412 px de large et l'enregistrer dans `v2/qa/captures/galerie-rig.jpg`.
 - [ ] **Étape 6. Commit** « Collection : mannequin en blocs et pièces ».
 
-### Tâche 3 : les personnages et les séries (Opus)
+### Task 3: les personnages et les séries (Opus)
 
 **Fichiers**
 - Créer : `v2/rewards/collection.js`, `v2/tests/collection.test.js`
@@ -175,7 +175,7 @@ Les blanches sont ivoire, les noires sont dans les tons de Kaze (nuit, argent, r
 - [ ] **Étape 5.** Mettre à jour `galerie.html` avec les 36 personnages, groupés par série. Capturer en 412 px et en 1024 px, dans `v2/qa/captures/galerie-collection*.jpg`. **Arrêt : montrer les captures à Axel avant la tâche 6** (exigence de la spec).
 - [ ] **Étape 6. Commit** « Collection : 36 personnages en 7 séries ».
 
-### Tâche 4 : les personnages gagnés en jouant (Sonnet)
+### Task 4: les personnages gagnés en jouant (Sonnet)
 
 **Fichiers**
 - Créer : `v2/rewards/earn.js`, `v2/tests/earn.test.js`
@@ -207,7 +207,7 @@ Les blanches sont ivoire, les noires sont dans les tons de Kaze (nuit, argent, r
 - [ ] **Étape 4.** Recharger : 0 échec.
 - [ ] **Étape 5. Commit** « Collection : personnages gagnés en jouant ».
 
-### Tâche 5 : boutique, couleurs et pièces du dojo (Sonnet)
+### Task 5: boutique, couleurs et pièces du dojo (Sonnet)
 
 **Fichiers**
 - Créer : `v2/rewards/shop.js`, `v2/tests/shop.test.js`
@@ -237,7 +237,7 @@ Les blanches sont ivoire, les noires sont dans les tons de Kaze (nuit, argent, r
 - [ ] **Étape 4.** Recharger : 0 échec.
 - [ ] **Étape 5. Commit** « Collection : boutique, couleurs de l'appli, pièces du dojo ».
 
-### Tâche 6 : album, boutique, révélation et onglet (Sonnet)
+### Task 6: album, boutique, révélation et onglet (Sonnet)
 
 **Fichiers**
 - Créer : `v2/screens/collection.js`, `v2/screens/shop.js`, `v2/ui/reveal.js`, `v2/collection.css`, `v2/tests/collection-screen.test.js`
@@ -282,7 +282,7 @@ Les blanches sont ivoire, les noires sont dans les tons de Kaze (nuit, argent, r
 - [ ] **Étape 4.** Recharger : 0 échec.
 - [ ] **Étape 5. Commit** « Collection : album, boutique, révélation, onglet Collection ».
 
-### Tâche 7 : accueil, couleur appliquée, résultat (Sonnet)
+### Task 7: accueil, couleur appliquée, résultat (Sonnet)
 
 **Fichiers**
 - Modifier : `v2/screens/home.js`, `v2/main.js` (dans `route()`), `v2/screens/result.js`, `v2/tests/home.test.js`
@@ -309,7 +309,7 @@ Les blanches sont ivoire, les noires sont dans les tons de Kaze (nuit, argent, r
 - [ ] **Étape 4.** Recharger : 0 échec.
 - [ ] **Étape 5. Commit** « Collection : compagnon d'accueil, couleur appliquée, révélation après un résultat ».
 
-### Tâche 8 : branchements, version, documents (Haiku)
+### Task 8: branchements, version, documents (Haiku)
 
 **Fichiers**
 - Modifier : `v2/sw.js` (`FILES`), `v2/tests/sw.test.js` (`EXPECTED`), `v2/index.html` (`<link rel="stylesheet" href="collection.css">` après `dojo.css`), `v2/tests.html` (`FILES` : `rig`, `collection`, `earn`, `shop`, `collection-screen`), `v2/version.js` (`'2.21'`), `CLAUDE.md` (une entrée « Collection de Léonard (2.21) », au même format que les entrées 2.19 et 2.20, après la section 2.20.1), `v2/qa/CASIO.md` (une section 2.21 avec 4 à 6 points à vérifier sur la tablette : achat, révélation, compagnon, couleur, pièces du dojo, animations réduites)
@@ -322,7 +322,7 @@ Les blanches sont ivoire, les noires sont dans les tons de Kaze (nuit, argent, r
 - [ ] **Étape 4.** Vérifier qu'aucun fichier modifié ou créé ne dépasse 400 lignes : `wc -l` sur chacun.
 - [ ] **Étape 5. Commit** « Octave 2.21 : la collection de Léonard (boutique, album, personnages, compagnon, couleurs) ».
 
-### Tâche 9 : vérification réelle (session principale)
+### Task 9: vérification réelle (session principale)
 
 - [ ] Relancer tests.html : 0 échec.
 - [ ] Dans le navigateur, en 412×915 puis en tablette (800×1280), avec un profil enfant :
