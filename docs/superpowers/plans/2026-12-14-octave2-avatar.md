@@ -41,7 +41,7 @@
 
 ---
 
-### Tâche 1 : sauvegarde de l'avatar (schéma 10)
+### Task 1: sauvegarde de l'avatar (schéma 10)
 
 **Fichiers :**
 - Créer : `v2/store-avatar.js`
@@ -106,7 +106,7 @@
 - [ ] **Étape 4 : vérifier la réussite.** Recharger tests.html : le résumé affiche « 0 échec ».
 - [ ] **Étape 5 : commit.** `node --check` sur les deux fichiers JS, puis commit par chemin : « Avatar : sauvegarde, schéma 10 ».
 
-### Tâche 2 : la garde-robe (`rewards/wardrobe.js`) et `howToGet`
+### Task 2: la garde-robe (`rewards/wardrobe.js`) et `howToGet`
 
 **Fichiers :**
 - Créer : `v2/rewards/wardrobe.js`.
@@ -183,7 +183,7 @@
   - Garder une ligne de commentaire au-dessus de `EXCLUDE` avec la raison.
 - [ ] **Étape 6 : commit.** `node --check`, puis commit par chemin : « Avatar : garde-robe et pièces prêtées ».
 
-### Tâche 3 : dessiner l'avatar (`ui/avatar.js`)
+### Task 3: dessiner l'avatar (`ui/avatar.js`)
 
 **Fichiers :**
 - Créer : `v2/ui/avatar.js`.
@@ -210,7 +210,7 @@
 - [ ] **Étape 4 : vérifier la réussite.**
 - [ ] **Étape 5 : commit.** `node --check`, puis commit : « Avatar : dessin de l'avatar et de sa tête ».
 
-### Tâche 4 : l'atelier (`#atelier`)
+### Task 4: l'atelier (`#atelier`)
 
 **Fichiers :**
 - Créer :
@@ -267,7 +267,7 @@
 - [ ] **Étape 4 : vérifier la réussite.**
 - [ ] **Étape 5 : commit.** `node --check`, puis commit : « Avatar : l'atelier ».
 
-### Tâche 5 : l'avatar dans l'appli
+### Task 5: l'avatar dans l'appli
 
 **Fichiers à modifier :**
 - `v2/screens/home.js`, `v2/screens/result.js`, `v2/screens/dojo.js`, `v2/ui/boss.js`, `v2/screens/collection.js`, `v2/screens/me.js` ;
@@ -310,7 +310,7 @@
 - [ ] **Étape 4 : vérifier la réussite**, y compris tous les anciens tests.
 - [ ] **Étape 5 : commit.** `node --check`, puis commit : « Avatar : sur l'accueil, au résultat, au dojo, dans l'album et dans Moi ».
 
-### Tâche 6 : livraison 2.22 et vérification réelle
+### Task 6: livraison 2.22 et vérification réelle
 
 **Fichiers à modifier :**
 - `v2/version.js` : `2.22`.
