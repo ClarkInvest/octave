@@ -2,9 +2,10 @@
    Une sauvegarde illisible (ou venue d'une version plus récente) n'est jamais écrasée en silence :
    son texte brut est copié sous « octave2.corrupt » et l'appli repart à neuf en le signalant. */
 import { freshCollect, collectApi } from './store-collect.js';
+import { freshAvatar, avatarApi } from './store-avatar.js';
 
 export const KEY = 'octave2';
-export const SCHEMA = 9;
+export const SCHEMA = 10;
 /* « Mes morceaux » de départ (schéma 7) : les 12 de music.js et les 6 chants de Noël du catalogue */
 export const STARTER = ['gamme', 'lune', 'cinq', 'marche', 'riff', 'jacques', 'lune2', 'joie', 'jingle', 'joie2', 'nuit', 'elise',
   'ilestne', 'anges', 'sapin', 'wish', 'doucenuit', 'doucenuit2'];
@@ -93,6 +94,13 @@ function to9(data) {
   return data;
 }
 
+/* schéma 9 → 10 (2.22) : l'avatar ; chaque profil, adulte aussi, reçoit un avatar de départ ; le reste ne bouge pas */
+function to10(data) {
+  Object.values(data.profiles || {}).forEach((p) => { if (p && typeof p === 'object' && (!p.avatar || typeof p.avatar !== 'object')) p.avatar = freshAvatar(); });
+  data.schema = 10;
+  return data;
+}
+
 /** Passe une sauvegarde d'un schéma au suivant, jusqu'au schéma actuel. */
 export function migrate(data) {
   if (!data || typeof data !== 'object' || typeof data.schema !== 'number') throw new Error('schema-inconnu');
@@ -105,6 +113,7 @@ export function migrate(data) {
   if (data.schema < 7) data = to7(data);
   if (data.schema < 8) data = to8(data);
   if (data.schema < 9) data = to9(data);
+  if (data.schema < 10) data = to10(data);
   return data;
 }
 
@@ -114,7 +123,8 @@ export function migrate(data) {
  * @typedef {{ id:string, name:string, kind:'adulte'|'enfant', createdAt:number, voice:boolean, coins:number,
  *             weak:{lesson:string, bar:number, misses:number, at:number}[], lessons: Object<string, LessonProgress>,
  *             songs: Object<string, SongProgress>,
- *             collect: {owned:Object<string, number>, seen:string[], companion:string|null, accent:string} }} Profile
+ *             collect: {owned:Object<string, number>, seen:string[], companion:string|null, accent:string},
+ *             avatar: import('./store-avatar.js').Avatar }} Profile
  */
 export function createStore(storage = localStorage) {
   let notice = null;
@@ -133,7 +143,7 @@ export function createStore(storage = localStorage) {
     }
   }
   const blank = (p) => ({ id: p.id, name: p.name, kind: p.kind, createdAt: p.createdAt, voice: p.voice, coins: 0, weak: [], lessons: {}, songs: {},
-    mine: Array.isArray(p.mine) ? p.mine : [...STARTER], collect: freshCollect() });
+    mine: Array.isArray(p.mine) ? p.mine : [...STARTER], collect: freshCollect(), avatar: freshAvatar() });
 
   const store = {
     data,
@@ -300,5 +310,6 @@ export function createStore(storage = localStorage) {
     }
   };
   Object.assign(store, collectApi(store));
+  Object.assign(store, avatarApi(store));
   return store;
 }
