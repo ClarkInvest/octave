@@ -51,3 +51,22 @@ export function unseen(store) {
   const { owned, seen } = store.collection();
   return CHARACTERS.map((c) => c.id).filter((id) => Object.prototype.hasOwnProperty.call(owned, id) && !seen.includes(id));
 }
+
+/* comment gagner un personnage, une phrase par condition */
+const HOW = {
+  'kaze-dojo': 'Bats Kaze au dojo',
+  'chapitre-1': 'Finis le chapitre 1',
+  'chapitre-2': 'Finis le chapitre 2',
+  'chapitre-3': 'Finis le chapitre 3',
+  'boss-5': 'Réussis 5 morceaux',
+  'etoiles-30': 'Gagne 30 étoiles',
+  'serie-dojo': 'Fais une série de 30 au dojo'
+};
+const SOON_TEXT = 'Se gagne au mini-jeu d’échecs (bientôt)';
+
+/** La phrase « comment l'obtenir » d'un personnage et son prix (null s'il ne s'achète pas). */
+export function howToGet(c) {
+  const g = (c && c.get) || {};
+  if (Number.isInteger(g.buy) && !g.soon) return { text: g.buy + ' pièce' + (g.buy > 1 ? 's' : ''), price: g.buy };
+  return { text: g.soon ? SOON_TEXT : HOW[g.earn] || 'À gagner en jouant', price: null };
+}

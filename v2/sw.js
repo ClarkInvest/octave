@@ -18,7 +18,7 @@ const FILES = ['./', './index.html', './version.js', './engine.js', './music.js'
   './theme.css', './dojo.css', './ui/cover.js', './songs/sort.js', './songs/full.js', './songs/full-builtin.js',
   './play/sheet.js', './screens/partition.js', './ui/sheet-settings.js',
   './store-collect.js', './ui/rig.js', './ui/parts.js', './ui/parts-kit.js', './ui/parts-heads.js', './ui/parts-hats.js', './ui/parts-gear.js', './ui/parts-tops.js', './ui/parts-props.js',
-  './rewards/collection.js', './rewards/earn.js', './rewards/shop.js', './ui/reveal.js', './screens/collection.js', './screens/shop.js', './collection.css',
+  './rewards/collection.js', './rewards/earn.js', './rewards/wardrobe.js', './rewards/shop.js', './ui/reveal.js', './screens/collection.js', './screens/shop.js', './collection.css',
   '../icons/icon.svg', '../icons/icon-192.png', '../icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

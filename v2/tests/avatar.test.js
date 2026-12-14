@@ -1,6 +1,10 @@
 import { test, eq, ok, fakeStorage } from './harness.js';
 import { createStore, migrate, KEY } from '../store.js';
 import { freshAvatar, WEAR_SLOTS } from '../store-avatar.js';
+import { wardrobe, pieceByKey, avatarLook, colorable, dedupe, split, EXCLUDE } from '../rewards/wardrobe.js';
+import { howToGet } from '../rewards/earn.js';
+import { CHARACTERS, characterById } from '../rewards/collection.js';
+import { figure, unknownParts } from '../ui/rig.js';
 
 /* 2.22 : l'avatar de Léonard (schéma 10) */
 const DEF_INPUT = { source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true, latency: {} };
@@ -74,4 +78,103 @@ test('avatar : réparé à la lecture', () => {
 test('avatar : remettre à zéro', () => {
   const st = kid(); st.setAvatar({ hair: 'pics' });
   st.resetProfile(); eq(st.avatar(), freshAvatar());
+});
+
+/* la garde-robe */
+const keys = (l) => l.map((p) => p.key);
+const none = () => false;
+test('garde-robe : rien que le départ', () => {
+  const w = wardrobe(none);
+  eq(keys(w.top.mine), ['depart:tee', 'depart:tee-long', 'depart:sweat']);
+  eq(keys(w.legs.mine), ['depart:pantalon', 'depart:short']); eq(keys(w.shoes.mine), ['depart:baskets']);
+  eq(w.hat.mine, []); eq(w.back.mine, []); eq(w.hand.mine, []);
+  ok(w.hat.toWin.length > 0 && w.hand.toWin.length > 0);
+  for (const slot of WEAR_SLOTS) ok(w[slot].toWin.every((p) => p.from !== 'depart' && p.lenders.length > 0), slot);
+});
+test('garde-robe : pièce prêtée', () => {
+  const w = wardrobe((id) => id === 'vigie');
+  const p = w.hat.mine.find((x) => x.key === 'vigie:hat');
+  ok(p, 'vigie:hat dans mine'); eq(p.from, 'vigie');
+  ok(!w.hat.toWin.some((x) => x.key === 'vigie:hat'));
+});
+test('garde-robe : exclusions', () => {
+  const w = wardrobe(none);
+  for (const slot of WEAR_SLOTS) {
+    for (const p of [...w[slot].mine, ...w[slot].toWin]) ok(!(EXCLUDE[slot] || []).includes(p.part), p.key);
+  }
+  for (const [slot, parts] of Object.entries(EXCLUDE)) for (const c of CHARACTERS) {
+    if (c.look?.[slot] && parts.includes(c.look[slot][0])) eq(pieceByKey(c.id + ':' + slot), null, c.id + ':' + slot);
+  }
+  eq(pieceByKey('zzz:hat'), null);
+});
+test('garde-robe : doublon (liste factice)', () => {
+  const list = [{ id: 'a', slot: 'hat', part: 'casque', opts: { color: '#111111', x: 1 } }, { id: 'b', slot: 'hat', part: 'casque', opts: { x: 1, color: '#111111' } },
+    { id: 'c', slot: 'hat', part: 'casque', opts: { color: '#222222' } }];
+  const pieces = dedupe(list);
+  eq(pieces.map((p) => p.key), ['a:hat', 'c:hat']); eq(pieces[0].lenders, ['a', 'b']);
+  const w = split(pieces, (id) => id === 'b');
+  eq(w.hat.mine.map((p) => p.key), ['a:hat']); eq(w.hat.mine[0].from, 'b'); eq(w.hat.toWin.map((p) => p.key), ['c:hat']);
+  eq(split(pieces, none).hat.toWin[0].from, 'a');
+});
+test('garde-robe : doublon (données réelles)', () => {
+  const w = wardrobe(none);
+  for (const slot of WEAR_SLOTS) {
+    const all = [...w[slot].mine, ...w[slot].toWin];
+    eq(new Set(keys(all)).size, all.length, slot);
+    for (const p of all) if (p.lenders.length) eq(p.key, p.lenders[0] + ':' + slot);
+  }
+  const seen = new Map(); let dups = 0;
+  for (const c of CHARACTERS) for (const slot of WEAR_SLOTS) {
+    const v = c.look?.[slot]; if (!v || (EXCLUDE[slot] || []).includes(v[0])) continue;
+    const k = slot + JSON.stringify([v[0], Object.entries(v[1] || {}).sort()]);
+    if (seen.has(k)) { dups++; const p = pieceByKey(seen.get(k) + ':' + slot); ok(p.lenders.includes(c.id), c.id); } else seen.set(k, c.id);
+  }
+  ok(dups >= 0);
+});
+test('garde-robe : avatarLook', () => {
+  const look = avatarLook(freshAvatar(), none);
+  eq(look.head[0], 'humain'); eq(look.top, ['tee', { color: '#7B5CFF' }]);
+  eq(look.legs, ['pantalon', { color: '#1B1830' }]); eq(look.shoes, ['baskets', { color: '#F4F1FF' }]);
+  eq(unknownParts(look), []); eq(look.hat, undefined); eq(look.back, undefined); eq(look.hand, undefined);
+  eq(look.skin, '#E8B894'); eq(look.head[1], { hair: 'court', color: '#3B2A20', eyes: '#3A2A1E' });
+});
+test('garde-robe : pièce possédée portée', () => {
+  const a = freshAvatar(); a.wear.hat = { key: 'vigie:hat' };
+  const look = avatarLook(a, (id) => id === 'vigie');
+  ok(look.hat, 'coiffe'); eq(look.hat[0], characterById('vigie').look.hat[0]); eq(unknownParts(look), []);
+});
+test('garde-robe : pièce perdue', () => {
+  const a = freshAvatar(); a.wear.hat = { key: 'vigie:hat' };
+  const look = avatarLook(a, none);
+  eq(look.hat, undefined); ok(figure(look).length > 0);
+  eq(a.wear.hat.key, 'vigie:hat');
+});
+test('garde-robe : clé inconnue', () => {
+  const a = freshAvatar(); a.wear.top = { key: 'zzz:top', color: '#FF3DCB' }; a.wear.shoes = { key: 'depart:fantome' }; a.wear.legs = null;
+  const look = avatarLook(a, none);
+  eq(look.top, ['tee', { color: '#FF3DCB' }]); eq(look.shoes[0], 'baskets'); eq(look.legs[0], 'pantalon');
+});
+test('garde-robe : couleur', () => {
+  eq(colorable('top', 'tee'), true); eq(colorable('top', 'tee'), true);
+  ok(typeof colorable('hand', 'platine') === 'boolean');
+  const a = freshAvatar(); a.wear.top = { key: 'depart:sweat', color: '#FF3DCB' };
+  const look = avatarLook(a, none);
+  eq(look.top[0], 'sweat'); eq(look.top[1].color, '#FF3DCB');
+  a.wear.top = { key: 'depart:tee-long' };
+  eq(avatarLook(a, none).top, ['tee', { long: true }]);
+});
+test('garde-robe : lunettes', () => {
+  const a = freshAvatar(); a.glasses = 'soleil';
+  const h = avatarLook(a, none).head[1];
+  eq(h.shades, '#120C0A'); ok(!('glasses' in h));
+  a.glasses = 'lunettes';
+  const g = avatarLook(a, none).head[1];
+  eq(g.glasses, '#2A2545'); ok(!('shades' in g));
+});
+test('howToGet', () => {
+  eq(howToGet(characterById('alpha')).text, 'Bats Kaze au dojo');
+  const chess = CHARACTERS.find((c) => c.get?.soon);
+  eq(howToGet(chess), { text: 'Se gagne au mini-jeu d’échecs (bientôt)', price: null });
+  eq(howToGet(characterById('hurlo')).price, 60); eq(howToGet(characterById('hurlo')).text, '60 pièces');
+  eq(howToGet(characterById('voyante')).price, 25); eq(howToGet(characterById('voyante')).text, '25 pièces');
 });

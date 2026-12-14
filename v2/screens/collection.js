@@ -3,20 +3,10 @@
 import { h, esc } from '../ui/dom.js';
 import { figure } from '../ui/rig.js';
 import { SERIES, CHARACTERS, RARITY, charactersOf, characterById, portrait } from '../rewards/collection.js';
+import { howToGet } from '../rewards/earn.js';
 import { FOUNDERS } from '../store-collect.js';
 import { revealNew, closeReveal } from '../ui/reveal.js';
 
-/* comment gagner un personnage, une phrase par condition */
-const HOW = {
-  'kaze-dojo': 'Bats Kaze au dojo',
-  'chapitre-1': 'Finis le chapitre 1',
-  'chapitre-2': 'Finis le chapitre 2',
-  'chapitre-3': 'Finis le chapitre 3',
-  'boss-5': 'Réussis 5 morceaux',
-  'etoiles-30': 'Gagne 30 étoiles',
-  'serie-dojo': 'Fais une série de 30 au dojo'
-};
-const SOON_TEXT = 'Se gagne au mini-jeu d’échecs (bientôt)';
 const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
 
 const tag = (c) => '<span class="tag">' + esc(RARITY[c.rarity].label) + '</span>';
@@ -31,8 +21,7 @@ function ownedCard(c, companion) {
 }
 
 function lockedCard(c) {
-  const g = c.get || {}, buy = Number.isInteger(g.buy) && !g.soon;
-  const how = buy ? plural(g.buy, 'pièce') : g.soon ? SOON_TEXT : HOW[g.earn] || 'À gagner en jouant';
+  const { text: how, price } = howToGet(c), buy = price !== null;
   const inner = '<span class="pic">' + shade(c) + '</span><b class="nm display">' + (buy ? esc(c.name) : '???') + '</b>' + tag(c) +
     '<small class="how">' + (buy ? '<i class="coin"></i>' : '') + esc(how) + '</small>';
   /* un personnage à acheter mène à la boutique ; un trophée à gagner n'est pas cliquable */
