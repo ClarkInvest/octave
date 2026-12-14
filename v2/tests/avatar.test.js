@@ -5,6 +5,7 @@ import { wardrobe, pieceByKey, avatarLook, colorable, dedupe, split, EXCLUDE } f
 import { howToGet } from '../rewards/earn.js';
 import { CHARACTERS, characterById } from '../rewards/collection.js';
 import { figure, unknownParts } from '../ui/rig.js';
+import { avatarFigure, avatarHead } from '../ui/avatar.js';
 
 /* 2.22 : l'avatar de Léonard (schéma 10) */
 const DEF_INPUT = { source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true, latency: {} };
@@ -177,4 +178,31 @@ test('howToGet', () => {
   eq(howToGet(chess), { text: 'Se gagne au mini-jeu d’échecs (bientôt)', price: null });
   eq(howToGet(characterById('hurlo')).price, 60); eq(howToGet(characterById('hurlo')).text, '60 pièces');
   eq(howToGet(characterById('voyante')).price, 25); eq(howToGet(characterById('voyante')).text, '25 pièces');
+});
+
+test('avatar : figure', () => {
+  const st = kid(); const svg = avatarFigure(st);
+  ok(svg.includes('aria-label="Ton avatar"')); ok(svg.includes('class="fig m-calme"'));
+  ok(avatarFigure(st, { mood: 'salut' }).includes('m-salut'));
+});
+test('avatar : tête', () => {
+  const h = avatarHead(kid());
+  ok(h.includes('viewBox="36 14 46 52"')); ok(h.includes('av-head')); ok(!h.includes('viewBox="0 0 120 220"'));
+});
+test('avatar : deux profils', () => {
+  const st = kid(); const first = st.current().id;
+  st.setAvatar({ skin: '#5A3A28' });
+  st.addProfile('Autre', 'enfant');
+  ok(!avatarFigure(st).includes('#5A3A28'));
+  st.switchProfile(first);
+  ok(avatarFigure(st).includes('#5A3A28'));
+});
+test('avatar : pièce perdue au dessin', () => {
+  const st = kid(); st.grant('vigie');
+  st.setAvatar({ wear: { hat: { key: 'vigie:hat' } } });
+  ok(avatarFigure(st).includes(characterById('vigie').look.hat[1].color));
+  st.resetProfile();
+  const svg = avatarFigure(st);
+  ok(svg.length > 0); ok(!svg.includes(characterById('vigie').look.hat[1].color));
+  eq(avatarHead(st).includes('av-head'), true);
 });
