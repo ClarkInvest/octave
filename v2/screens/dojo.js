@@ -11,6 +11,7 @@ import { createDojoFall } from '../play/dojo-fall.js';
 import { createTally } from '../play/dojo-score.js';
 import { bossBar, setLife } from '../ui/boss.js';
 import { kaze } from '../ui/characters.js';
+import { avatarFigure } from '../ui/avatar.js';
 import { dojoReward } from '../rewards/shop.js';
 
 const MIN = 0.5, MAX = 1.2, STEP = 0.1, COUNT_MS = 600;
@@ -106,7 +107,7 @@ export function render(root, ctx, id) {
     const v = version();
     const tl = buildTimeline(v, { hands: twoHands() && P.hands === 'd' ? 'd' : undefined });
     tally = createTally(tl.notes.length);
-    scoreBox.hidden = false; bossBox.innerHTML = bossBar(tally.need, { wins: 0, need: 1 }); showScore();
+    scoreBox.hidden = false; bossBox.innerHTML = bossBar(tally.need, { wins: 0, need: 1, me: kid ? avatarFigure(store) : '' }); showScore();
     const cues = cuesOf(v, tl);
     const makeFall = (canvas, o) => createDojoFall(canvas, { ...o, cues,
       onHit: (n, gold) => { tally.hit(gold); pop(gold); showScore(); },
@@ -140,7 +141,7 @@ export function render(root, ctx, id) {
     const coins = dojoReward(store, id, s, kid, P.mode); // avant recordDojo : la prime lit « déjà gagné en Combat »
     const record = store.recordDojo(id, { points: s.points, combo: s.combo, won: s.won, mode: P.mode });
     view?.stop(); view = null;
-    host.innerHTML = '<div class="dj-end' + (s.won ? ' won' : '') + '">' + kaze(s.won ? 'salut' : 'defi') +
+    host.innerHTML = '<div class="dj-end' + (s.won ? ' won' : '') + '">' + (kid && s.won ? '<div class="dj-duo">' + avatarFigure(store, { mood: 'salut' }) + kaze('salut') + '</div>' : kaze(s.won ? 'salut' : 'defi')) +
       '<h2 class="display" id="dj-verdict">' + (s.won ? 'Kaze est vaincu !' : 'Kaze t’attend : reviens t’entraîner !') + '</h2>' +
       (record ? '<p class="dj-record">Nouveau record !</p>' : '') +
       (coins ? '<p class="dj-coins">+' + coins + (coins === 1 ? ' pièce' : ' pièces') + '</p>' : '') +

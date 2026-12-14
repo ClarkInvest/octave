@@ -1,10 +1,11 @@
 /* L'album de Léonard (2.21) : les 36 personnages en 7 séries, les cases « ??? » avec leur façon de les obtenir,
    et le choix du compagnon de l'accueil. Les nouveaux personnages sont révélés à l'ouverture (jamais pendant un essai). */
-import { h, esc } from '../ui/dom.js';
+import { h, esc, ICON } from '../ui/dom.js';
 import { figure } from '../ui/rig.js';
 import { SERIES, CHARACTERS, RARITY, charactersOf, characterById, portrait } from '../rewards/collection.js';
 import { howToGet } from '../rewards/earn.js';
 import { FOUNDERS } from '../store-collect.js';
+import { avatarHead } from '../ui/avatar.js';
 import { revealNew, closeReveal } from '../ui/reveal.js';
 
 const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
@@ -41,6 +42,7 @@ export function render(root, ctx) {
     h(root, '<div class="col-head"><h1 class="display">Collection</h1><span class="coins" aria-label="' + plural(coins, 'pièce') + '"><i></i>' + coins + '</span></div>' +
       '<div class="col-sum"><div class="col-count"><span><b>' + mine + '</b> sur ' + total + '</span><div class="bar" aria-hidden="true"><i style="width:' + Math.round(mine * 100 / total) + '%"></i></div></div>' +
         '<a class="btn" href="#boutique">Boutique</a></div>' +
+      '<a class="toi-card" href="#atelier">' + avatarHead(store) + '<div><small>Toi</small><b>Mon avatar</b><span>Change ta tenue</span></div>' + ICON.arrow + '</a>' +
       SERIES.map((s) => {
         const list = charactersOf(s.id), n = list.filter((c) => has(c.id)).length;
         return '<section class="serie' + (n === list.length ? ' full' : '') + '"><h2 class="group"><span>' + esc(s.name) + '</span><small>' + n + ' sur ' + list.length + '</small></h2>' +

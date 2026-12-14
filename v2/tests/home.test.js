@@ -101,11 +101,11 @@ test('accueil enfant : compagnon', () => {
 test('accueil enfant : compagnon inconnu ou non possédé', () => {
   const { root } = show('enfant', (s) => { pass(s, 'L1'); s.current().collect.companion = 'zzz'; s.save(); });
   ok(root.querySelector('.scene .boule'), 'Boule'); ok(root.querySelector('.scene svg.kaze'), 'Kaze comme avant');
-  ok(!root.querySelector('.scene svg.fig'), 'pas de figure');
+  ok(!root.querySelector('.scene svg.fig:not([aria-label="Ton avatar"])'), 'pas de figure');
   const b = show('enfant', (s) => { s.current().collect.companion = 'hurlo'; s.save(); });
-  ok(b.root.querySelector('.scene .boule') && !b.root.querySelector('.scene svg.fig'), 'pas possédé : pas de figure');
+  ok(b.root.querySelector('.scene .boule') && !b.root.querySelector('.scene svg.fig:not([aria-label="Ton avatar"])'), 'pas possédé : pas de figure');
   const c = show('enfant', (s) => { s.current().collect.companion = 'kaze'; s.save(); });
-  ok(!c.root.querySelector('.scene svg.fig'), 'un Fondateur n’est pas compagnon');
+  ok(!c.root.querySelector('.scene svg.fig:not([aria-label="Ton avatar"])'), 'un Fondateur n’est pas compagnon');
 });
 test('couleur : ancienne valeur inconnue → magenta', () => {
   const st = createStore(fakeStorage()); st.addProfile('Léo', 'enfant');
@@ -163,4 +163,25 @@ test('accueil enfant : en partant, la révélation ouverte est fermée', async (
   eq(document.body.querySelectorAll('.reveal').length, 1, 'la vraie révélation est ouverte');
   cleanup();
   eq(document.body.querySelectorAll('.reveal').length, 0, 'fermée au départ');
+});
+
+/* 2.22 : l'avatar à l'accueil */
+test('accueil : avatar enfant', () => {
+  const { root } = show('enfant', (s) => { pass(s, 'L1'); s.grant('hurlo'); s.setCompanion('hurlo'); });
+  ok(root.querySelector('a.avatar[href="#atelier"] svg.av-head'), 'pastille = tête de l’avatar');
+  const kids = [...root.querySelector('.scene').children].filter((n) => n.tagName.toLowerCase() === 'svg');
+  ok(kids.length <= 3 && kids.length === 3, 'trois figures au plus');
+  ok(kids[0].classList.contains('boule'), 'Boule d’abord');
+  eq(kids[1].getAttribute('aria-label'), 'Ton avatar'); ok(!kids[2].classList.contains('boule'), 'le compagnon ensuite');
+  const k = show('enfant', (s) => pass(s, 'L1')).root.querySelectorAll('.scene > svg');
+  ok(k[2].classList.contains('kaze'), 'ou Kaze');
+  ok(root.querySelector('#avatar-card[href="#atelier"]'), 'carte tant que l’avatar n’est pas fait');
+  ok(/Crée ton avatar/.test(root.querySelector('#avatar-card').textContent), 'texte');
+  ok(root.querySelector('#avatar-card') .compareDocumentPosition(root.querySelector('#dojo-card')) & 4, 'avant le dojo');
+  ok(!show('enfant', (s) => s.setAvatar({ hair: 'ras' })).root.querySelector('#avatar-card'), 'plus de carte après setAvatar');
+});
+test('accueil : adulte sans avatar', () => {
+  const { root } = show('adulte');
+  eq(root.querySelector('span.avatar').textContent, 'A');
+  ok(!root.querySelector('.av-head') && !root.querySelector('#avatar-card') && !root.querySelector('a.avatar'), 'rien');
 });

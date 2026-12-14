@@ -20,3 +20,10 @@ test('boss : chaque bonne note retire un cran, sans descendre sous zéro', () =>
   setLife(b, 9, 4); eq(b.querySelector('.boss-life i').style.width, '0%');
   setLife(null, 1, 4); ok(true, 'sans bandeau, rien ne plante');
 });
+test('boss : moi, l’avatar avant Kaze ; sans moi la sortie est inchangée', () => {
+  const b = el(bossBar(10, { me: '<svg class="x"></svg>' }));
+  ok(b.querySelector('.boss-me svg.x'), 'avatar');
+  ok(b.firstElementChild.classList.contains('boss-me'), 'en premier');
+  ok(b.querySelector('.boss-me').nextElementSibling.matches('svg'), 'puis Kaze');
+  ok(!bossBar(10).includes('boss-me'), 'sans moi : rien');
+});

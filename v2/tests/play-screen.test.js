@@ -204,3 +204,12 @@ test('résultat enfant : en partant, la révélation ouverte est fermée', async
   cleanup();
   eq(document.body.querySelectorAll('.reveal').length, 0, 'fermée au départ'); s.end();
 });
+test('résultat enfant : l’avatar fête entre Boule et Kaze', () => {
+  sessionStorage.setItem('octave2.last', JSON.stringify({ id: 'LT', stars: 3, accuracy: 0.97 }));
+  const s = setup('enfant');
+  const root = document.createElement('div');
+  result.render(root, { ...s.ctx, go() {} }, 'LT');
+  const cast = [...root.querySelector('.party-cast').children];
+  eq(cast.length, 3); eq(cast[1].getAttribute('aria-label'), 'Ton avatar'); ok(cast[1].classList.contains('m-salut'), 'salut');
+  ok(cast[0].classList.contains('boule') && cast[2].classList.contains('kaze'), 'ordre'); s.end();
+});

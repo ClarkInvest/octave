@@ -10,6 +10,8 @@ import { checkSong } from '../songs/catalog.js';
 import { fullOf } from '../songs/full.js';
 import * as dojo from '../screens/dojo.js';
 import { dojoPick } from '../screens/home.js';
+import { bossBar } from '../ui/boss.js';
+import { avatarFigure } from '../ui/avatar.js';
 
 test('notation douce : l’enfant a ±200 ms de juste et ±350 ms de décalé', () => {
   eq([grade(180, 'midi'), grade(180, 'midi', true), grade(-190, 'ecran', true), grade(330, 'ecran', true), grade(360, 'ecran', true)],
@@ -209,4 +211,55 @@ test('accueil enfant : le dojo sur le dernier morceau joué, sinon la ferme, sin
   store.recordDojo('joie', { points: 10 }); eq(dojoPick(store, find), 'joie');
   const s2 = createStore(fakeStorage()); s2.addProfile('Léo', 'enfant'); have.delete('ferme');
   eq(dojoPick(s2, find), s2.mine().find((x) => have.has(x)) || null);
+});
+
+/* 2.22 : l'avatar au dojo */
+test('dojo : l’avatar de l’enfant dans l’en-tête du combat, pas celui de l’adulte', () => {
+  const run = (kid) => {
+    const store = createStore(fakeStorage()); store.addProfile(kid ? 'Léo' : 'Axel', kid ? 'enfant' : 'adulte');
+    const log = [];
+    const ctx = { store, kid: () => kid, go() {}, say() {}, songById: () => SONG, input: { source: () => 'ecran' }, playView: fakeView(log),
+      later: (fn) => { fn(); return 0; }, engine: { sound: { enabled: false } } };
+    const root = document.createElement('div'); document.body.appendChild(root);
+    const end = dojo.render(root, ctx, 'ferme');
+    root.querySelector('#dj-go').click();
+    return { root, log, end };
+  };
+  const k = run(true);
+  ok(k.root.querySelector('.dj-boss .boss-me [aria-label="Ton avatar"].m-calme'), 'avatar calme à côté de Kaze');
+  k.log[0].opts.onDone({});
+  k.end(); k.root.remove();
+  const a = run(false);
+  ok(a.root.querySelector('.dj-boss .boss') && !a.root.querySelector('.boss-me'), 'adulte : rien');
+  a.end(); a.root.remove();
+});
+test('dojo : à l’écran de fin gagné, l’avatar salue à côté de Kaze', () => {
+  const store = createStore(fakeStorage()); store.addProfile('Léo', 'enfant');
+  const log = [];
+  const ctx = { store, kid: () => true, go() {}, say() {}, songById: () => SONG, input: { source: () => 'ecran' }, playView: fakeView(log),
+    later: (fn) => { fn(); return 0; }, engine: { sound: { enabled: false } } };
+  const root = document.createElement('div'); document.body.appendChild(root);
+  const end = dojo.render(root, ctx, 'ferme');
+  root.querySelector('#dj-go').click();
+  const v = log[0], notes = v.opts.tl.notes, st = notes.map(() => ({ hit: false }));
+  notes.forEach((n, i) => { st[i] = { hit: true, grade: 'good' }; v.fall.draw(n.t + 0.1, notes, st); });
+  v.opts.onDone({});
+  ok(root.querySelector('.dj-end.won [aria-label="Ton avatar"].m-salut'), 'avatar qui salue');
+  ok(root.querySelector('.dj-end.won svg.kaze'), 'Kaze');
+  end(); root.remove();
+});
+test('dojo : l’avatar de l’en-tête est en miroir et immobile (vraies feuilles de style)', async () => {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:absolute;left:-9999px;width:412px;height:915px;border:0';
+  document.body.appendChild(frame);
+  const d = frame.contentDocument, w = frame.contentWindow;
+  const css = await Promise.all(['collection.css', 'kid.css', 'dojo.css'].map((f) => fetch(new URL('../' + f, import.meta.url), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(f + ' introuvable'); return r.text(); })));
+  d.open(); d.write('<style>' + css.join('</style><style>') + '</style><body></body>'); d.close();
+  const store = createStore(fakeStorage()); store.addProfile('Léo', 'enfant');
+  d.body.innerHTML = '<div class="dj-boss">' + bossBar(10, { me: avatarFigure(store, { mood: 'salut' }) }) + '</div>';
+  const svg = d.querySelector('.boss-me svg'), arm = d.querySelector('.boss-me .bras-avant');
+  ok(svg && arm, 'avatar dans l’en-tête');
+  eq(w.getComputedStyle(svg).transform, 'matrix(-1, 0, 0, 1, 0, 0)', 'miroir');
+  eq(w.getComputedStyle(arm).animationName, 'none', 'même un salut ne bouge pas dans l’en-tête');
+  frame.remove();
 });

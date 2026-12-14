@@ -188,3 +188,38 @@ test('atelier : animations réduites (vraies feuilles de style)', async () => {
   ok(calm.length > 0, 'neutralisée par les animations réduites');
   frame.remove();
 });
+
+/* « Moi » : la ligne de l'avatar et le texte de remise à zéro */
+import * as me from '../screens/me.js';
+function mountMe(kind) {
+  const store = createStore(fakeStorage());
+  store.addProfile(kind === 'enfant' ? 'Léo' : 'Axel', kind);
+  const went = [], sheets = [];
+  const input = { label: () => 'Clavier', deniedHelp: () => '', source: () => 'ecran' };
+  const ctx = { store, input, kid: () => kind === 'enfant', go: (x) => went.push(x), refresh() {}, voice: {}, say() {} };
+  const root = document.createElement('div'); document.body.appendChild(root);
+  self.OCTAVE_VERSION = self.OCTAVE_VERSION || 'test';
+  me.render(root, ctx);
+  return { root, went, store };
+}
+test('moi : avatar enfant', () => {
+  const { root, went } = mountMe('enfant');
+  const b = root.querySelector('#avatar-open'); ok(b, 'bouton'); b.click(); eq(went, ['#atelier']);
+  ok(/Ton visage et ta tenue/.test(root.textContent), 'ligne');
+  ok(/et l’avatar/.test(root.querySelector('#reset').closest('.row').textContent), 'texte de remise à zéro');
+  root.remove();
+});
+test('moi : avatar adulte', () => {
+  const { root } = mountMe('adulte');
+  ok(!root.querySelector('#avatar-open'), 'pas de bouton');
+  ok(!/avatar/.test(root.querySelector('#reset').closest('.row').textContent), 'texte inchangé');
+  root.remove();
+});
+test('moi : la feuille de remise à zéro cite l’avatar pour l’enfant', async () => {
+  const { root } = mountMe('enfant');
+  root.querySelector('#reset').click();
+  await new Promise((r) => setTimeout(r, 0));
+  const sheet = document.body.querySelector('.sheet');
+  ok(sheet && /et l’avatar/.test(sheet.textContent), 'texte');
+  sheet?.querySelector('button')?.click(); document.body.querySelectorAll('.sheet').forEach((s) => s.remove()); root.remove();
+});
