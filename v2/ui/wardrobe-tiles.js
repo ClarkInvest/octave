@@ -16,10 +16,16 @@ export const faceLook = (a) => ({ ...avatarLook({ ...a, wear: {} }, () => false)
 
 const on = (yes) => (yes ? ' on' : '') + '" aria-pressed="' + (yes ? 'true' : 'false') + '"';
 
+/** Le prêteur d'une pièce à gagner : de préférence un personnage qui s'achète, sinon le premier. */
+export function lenderOf(p) {
+  const all = (p.lenders || []).map(characterById).filter(Boolean);
+  return all.find((x) => howToGet(x).price !== null) || all[0] || null;
+}
+
 /** Le nom de celui qui prête la pièce (« ??? » pour un personnage à gagner qui ne s'achète pas). */
 export function whoOf(p, locked) {
   if (p.from === 'depart') return 'De départ';
-  const c = characterById(p.from);
+  const c = locked ? lenderOf(p) : characterById(p.from);
   return !c ? '???' : locked && howToGet(c).price === null ? '???' : c.name;
 }
 

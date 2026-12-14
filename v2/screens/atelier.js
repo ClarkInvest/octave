@@ -4,9 +4,8 @@
 import { h, esc, ICON } from '../ui/dom.js';
 import { avatarFigure } from '../ui/avatar.js';
 import { wardrobe, pieceByKey, colorable, STARTER } from '../rewards/wardrobe.js';
-import { characterById } from '../rewards/collection.js';
 import { howToGet } from '../rewards/earn.js';
-import { pieceTile, noneTile, faceTray, colorRow } from '../ui/wardrobe-tiles.js';
+import { pieceTile, noneTile, lenderOf, faceTray, colorRow } from '../ui/wardrobe-tiles.js';
 
 const TABS = [['visage', 'Visage'], ['hat', 'Coiffe'], ['top', 'Haut'], ['legs', 'Bas'], ['shoes', 'Chaussures'], ['back', 'Dos'], ['hand', 'Objet']];
 /* les emplacements qu'on peut laisser vides */
@@ -22,14 +21,13 @@ function shown(avatar, mine, slot) {
 }
 
 /** La phrase « comment l'avoir » d'une pièce à gagner : de préférence un prêteur qui s'achète. */
-function howLine(p) {
-  const all = p.lenders.map(characterById).filter(Boolean);
-  const c = all.find((x) => howToGet(x).price !== null) || all[0];
+export function howLine(p) {
+  const c = lenderOf(p);
   if (!c) return '';
   const { text, price } = howToGet(c);
   return price !== null
     ? 'Cette pièce est à ' + esc(c.name) + ', en vente à la boutique : ' + price + ' pièces. <a href="#boutique">Voir la boutique</a>'
-    : 'Cette pièce est à ???. ' + esc(text) + '.';
+    : 'Cette pièce est à un personnage mystère : ' + esc(text.charAt(0).toLowerCase() + text.slice(1)) + '.';
 }
 
 export function render(root, ctx) {

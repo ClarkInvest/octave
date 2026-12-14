@@ -1,4 +1,5 @@
 qa/out/
+v2/qa/out/
 __pycache__/
 
 .superpowers/

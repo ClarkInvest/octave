@@ -3,6 +3,8 @@ import { test, eq, ok, fakeStorage } from './harness.js';
 import { createStore } from '../store.js';
 import { resolve, ROUTES } from '../main.js';
 import * as atelier from '../screens/atelier.js';
+import { howLine } from '../screens/atelier.js';
+import { pieceTile, whoOf } from '../ui/wardrobe-tiles.js';
 import { CHARACTERS } from '../rewards/collection.js';
 import { wardrobe, colorable, PALETTE } from '../rewards/wardrobe.js';
 
@@ -103,8 +105,20 @@ test('atelier : à gagner', () => {
   const alpha = $(root, 'button.tile.lock[data-key="alpha:top"]');
   ok(alpha.querySelector('span.who').textContent.includes('???'), 'nom caché');
   alpha.click();
-  ok(how.textContent.includes('???') && how.textContent.includes('Bats Kaze au dojo') && !how.textContent.includes('Alpha'), how.textContent);
+  eq(how.textContent, 'Cette pièce est à un personnage mystère : bats Kaze au dojo.');
   eq(how.querySelector('a[href="#boutique"]'), null);
+});
+
+test('atelier : une pièce prêtée par deux personnages nomme le même prêteur partout', () => {
+  const piece = { key: 'alpha:top', slot: 'top', part: 'tee', opts: {}, from: 'alpha', lenders: ['alpha', 'hurlo'] };
+  const { root } = mount(atelier);
+  const tile = document.createElement('div');
+  tile.innerHTML = pieceTile({}, piece, { locked: true });
+  eq(tile.querySelector('span.who').textContent, 'Hurlo', 'la vignette nomme le prêteur qui s’achète');
+  eq(whoOf(piece, true), howLine(piece).includes('Hurlo') ? 'Hurlo' : '?');
+  const mystery = { key: 'alpha:top', slot: 'top', part: 'tee', opts: {}, from: 'alpha', lenders: ['alpha'] };
+  eq(whoOf(mystery, true), '???');
+  eq(howLine(mystery), 'Cette pièce est à un personnage mystère : bats Kaze au dojo.');
 });
 
 test('atelier : couleur', () => {
