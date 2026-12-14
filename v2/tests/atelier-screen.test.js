@@ -4,7 +4,7 @@ import { createStore } from '../store.js';
 import { resolve, ROUTES } from '../main.js';
 import * as atelier from '../screens/atelier.js';
 import { CHARACTERS } from '../rewards/collection.js';
-import { wardrobe, colorable } from '../rewards/wardrobe.js';
+import { wardrobe, colorable, PALETTE } from '../rewards/wardrobe.js';
 
 /* monte un écran avec un profil enfant (ou adulte) ; copie de collection-screen.test.js */
 function mount(screen, { prep = () => {}, kind = 'enfant' } = {}) {
@@ -95,7 +95,8 @@ test('atelier : à gagner', () => {
   eq($(root, '#at-how').textContent.trim(), '');
   t.click();
   const how = $(root, '#at-how');
-  ok(how.textContent.includes('Hurlo') && how.textContent.includes('60 pièces'), how.textContent);
+  ok(how.textContent.includes('Cette pièce est à Hurlo, en vente à la boutique : 60 pièces.'), how.textContent);
+  ok(!how.textContent.includes('Il est'), 'phrase neutre');
   ok(how.querySelector('a[href="#boutique"]'), 'lien vers la boutique');
   eq(JSON.stringify(store.avatar()), before, 'l’avatar ne change pas');
   /* un personnage à gagner garde son nom caché */
@@ -135,6 +136,25 @@ test('atelier : la couleur part avec une pièce qui ne l’accepte pas, et la pa
   $(root, 'button.tile[data-key="' + no.key + '"]').click();
   eq(store.avatar().wear[slot], { key: no.key }, 'couleur retirée');
   eq(root.querySelectorAll('button.sw[data-color]').length, 0, 'pas de palette');
+});
+
+test('atelier : la vignette d’une pièce prêtée portée montre la couleur choisie', () => {
+  const { root, store } = mount(atelier, { prep: (s) => { CHARACTERS.forEach((c) => s.grant(c.id)); s.setAvatar({ hair: 'ras' }); } });
+  const w = wardrobe((id) => store.owns(id));
+  let slot = null, p = null;
+  for (const s of ['top', 'hat', 'legs', 'shoes', 'back', 'hand']) {
+    p = w[s].mine.find((x) => x.from !== 'depart' && colorable(s, x.part));
+    if (p) { slot = s; break; }
+  }
+  ok(p, 'une pièce prêtée coloriable');
+  tab(root, slot);
+  $(root, 'button.tile[data-key="' + p.key + '"]').click();
+  const html = () => $(root, 'button.tile[data-key="' + p.key + '"]').innerHTML.toUpperCase();
+  const color = PALETTE.find((c) => !html().includes(c.toUpperCase()));
+  ok(color, 'une couleur absente de la vignette');
+  $(root, 'button.sw[data-color="' + color + '"]').click();
+  eq(store.avatar().wear[slot], { key: p.key, color });
+  ok(html().includes(color.toUpperCase()), 'la vignette prend la couleur ' + color + ' (' + p.key + ')');
 });
 
 test('atelier : une pièce plus possédée retombe sur la pièce de départ, sans erreur', () => {

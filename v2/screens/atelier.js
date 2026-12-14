@@ -28,7 +28,7 @@ function howLine(p) {
   if (!c) return '';
   const { text, price } = howToGet(c);
   return price !== null
-    ? 'Cette pièce est à ' + esc(c.name) + '. Il est à la boutique : ' + price + ' pièces. <a href="#boutique">Voir la boutique</a>'
+    ? 'Cette pièce est à ' + esc(c.name) + ', en vente à la boutique : ' + price + ' pièces. <a href="#boutique">Voir la boutique</a>'
     : 'Cette pièce est à ???. ' + esc(text) + '.';
 }
 
@@ -50,7 +50,8 @@ export function render(root, ctx) {
     const { mine, toWin } = wardrobe(owns)[slot];
     const cur = shown(avatar, mine, slot), w = avatar.wear[slot];
     const color = cur && w ? w.color : undefined; /* une pièce perdue retombe sur celle de départ, qui garde la couleur */
-    const tint = (p) => (p === cur && color && colorable(slot, p.part) ? { ...p.opts, color } : p.opts);
+    /* par la clé : les pièces prêtées de `mine` sont des copies (`from` = le prêteur possédé) */
+    const tint = (p) => (cur && p.key === cur.key && color && colorable(slot, p.part) ? { ...p.opts, color } : p.opts);
     return '<h3>À toi</h3><div class="at-grid">' + (EMPTY.includes(slot) ? noneTile(!cur) : '') +
         mine.map((p) => pieceTile(avatar, p, { worn: !!cur && p.key === cur.key, opts: tint(p) })).join('') + '</div>' +
       (cur && colorable(slot, cur.part) ? '<h3>Couleur</h3>' + colorRow(color) : '') +
