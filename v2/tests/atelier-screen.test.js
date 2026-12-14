@@ -206,13 +206,13 @@ test('moi : avatar enfant', () => {
   const { root, went } = mountMe('enfant');
   const b = root.querySelector('#avatar-open'); ok(b, 'bouton'); b.click(); eq(went, ['#atelier']);
   ok(/Ton visage et ta tenue/.test(root.textContent), 'ligne');
-  ok(/et l’avatar/.test(root.querySelector('#reset').closest('.row').textContent), 'texte de remise à zéro');
+  eq(root.querySelector('#reset').closest('.row').querySelector('small').textContent, 'Efface les leçons, les étoiles, les pièces, la collection et l’avatar de Léo.');
   root.remove();
 });
 test('moi : avatar adulte', () => {
   const { root } = mountMe('adulte');
   ok(!root.querySelector('#avatar-open'), 'pas de bouton');
-  ok(!/avatar/.test(root.querySelector('#reset').closest('.row').textContent), 'texte inchangé');
+  eq(root.querySelector('#reset').closest('.row').querySelector('small').textContent, 'Efface les leçons, les étoiles, les pièces et la collection de Axel.');
   root.remove();
 });
 test('moi : la feuille de remise à zéro cite l’avatar pour l’enfant', async () => {
@@ -220,6 +220,6 @@ test('moi : la feuille de remise à zéro cite l’avatar pour l’enfant', asyn
   root.querySelector('#reset').click();
   await new Promise((r) => setTimeout(r, 0));
   const sheet = document.body.querySelector('.sheet');
-  ok(sheet && /et l’avatar/.test(sheet.textContent), 'texte');
+  ok(sheet && sheet.querySelector('p').textContent === 'Les leçons, les étoiles, les pièces, la collection et l’avatar de Léo seront effacés. On ne peut pas revenir en arrière.', 'texte exact');
   sheet?.querySelector('button')?.click(); document.body.querySelectorAll('.sheet').forEach((s) => s.remove()); root.remove();
 });

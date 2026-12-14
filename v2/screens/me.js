@@ -8,7 +8,7 @@ export function render(root, ctx) {
   const p = ctx.store.current(), inp = ctx.input;
   const help = inp.deniedHelp();
   const lat = ctx.store.latency?.(inp.source?.() || 'ecran') || 0;
-  const kid = p.kind === 'enfant', more = kid ? ' et l’avatar' : '';
+  const kid = p.kind === 'enfant', list = kid ? 'les pièces, la collection et l’avatar' : 'les pièces et la collection', done = kid ? 'effacés' : 'effacées';
   const others = Object.values(ctx.store.data.profiles).filter((o) => o.id !== p.id);
   const profiles = '<h2>Profils</h2><div class="rows">' +
     others.map((o) => '<div class="row"><div><b>' + esc(o.name) + '</b><small>Profil ' + o.kind + '</small></div>' +
@@ -28,7 +28,7 @@ export function render(root, ctx) {
       '<div class="row"><div><b>Décalage du jeu</b><small>' + esc(lat ? 'Réglé : ' + latencyLabel(lat) + '.' : 'Corrige un petit retard entre ton jeu et l’appli.') + '</small></div><button class="pick" id="lat-open">Régler</button></div>' +
       '<div class="row"><div><b>Micro</b><small>Si le câble n’est pas branché, le téléphone écoute le piano.</small></div>' + sw('mic', !!ctx.store.data.input.mic, 'Micro') + '</div>' +
       '<div class="row"><div><b>Voix</b><small>Lit les consignes à voix haute.</small></div>' + sw('voice', p.voice !== false, 'Voix') + '</div>' +
-      '<div class="row"><div><b>Remettre à zéro</b><small>Efface les leçons, les étoiles, les pièces et la collection' + more + ' de ' + esc(p.name) + '.</small></div><button class="danger" id="reset">Effacer</button></div>' +
+      '<div class="row"><div><b>Remettre à zéro</b><small>Efface les leçons, les étoiles, ' + list + ' de ' + esc(p.name) + '.</small></div><button class="danger" id="reset">Effacer</button></div>' +
     '</div>' + profiles + reports +
     '<p class="version">Octave ' + esc(self.OCTAVE_VERSION) + '</p></div>');
 
@@ -59,7 +59,7 @@ export function render(root, ctx) {
     if (on) ctx.say('La voix est activée.');
   });
   root.querySelector('#reset').addEventListener('click', async () => {
-    const ok = await confirmSheet({ title: 'Tout effacer ?', text: 'Les leçons, les étoiles, les pièces et la collection' + more + ' de ' + p.name + ' seront effacées. On ne peut pas revenir en arrière.', yes: 'Effacer', no: 'Annuler' });
+    const ok = await confirmSheet({ title: 'Tout effacer ?', text: 'Les leçons, les étoiles, ' + list + ' de ' + p.name + ' seront ' + done + '. On ne peut pas revenir en arrière.', yes: 'Effacer', no: 'Annuler' });
     if (ok) { ctx.store.resetProfile(); ctx.go('#accueil'); }
   });
 }

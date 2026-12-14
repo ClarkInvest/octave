@@ -94,7 +94,7 @@ test('accueil enfant : pastille vers la boutique', () => {
 });
 test('accueil enfant : compagnon', () => {
   const { root } = show('enfant', (s) => { pass(s, 'L1'); s.grant('hurlo'); s.setCompanion('hurlo'); });
-  ok(root.querySelector('.scene svg.fig'), 'le compagnon');
+  ok(root.querySelector('.scene svg.fig:not([aria-label="Ton avatar"])'), 'le compagnon (pas l’avatar)');
   ok(!root.querySelector('.scene svg.kaze'), 'plus de Kaze');
   ok(root.querySelector('.scene .boule'), 'Boule reste');
 });
