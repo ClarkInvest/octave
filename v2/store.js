@@ -5,12 +5,12 @@ import { freshCollect, collectApi } from './store-collect.js';
 import { freshAvatar, avatarApi } from './store-avatar.js';
 
 export const KEY = 'octave2';
-export const SCHEMA = 10;
+export const SCHEMA = 11;
 /* « Mes morceaux » de départ (schéma 7) : les 12 de music.js et les 6 chants de Noël du catalogue */
 export const STARTER = ['gamme', 'lune', 'cinq', 'marche', 'riff', 'jacques', 'lune2', 'joie', 'jingle', 'joie2', 'nuit', 'elise',
   'ilestne', 'anges', 'sapin', 'wish', 'doucenuit', 'doucenuit2'];
 
-const defaultInput = () => ({ source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true, latency: {} });
+const defaultInput = () => ({ source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true, latency: {}, wait: true });
 const fresh = () => ({ schema: SCHEMA, current: null, profiles: {}, input: defaultInput() });
 const LESSON = { stars: 0, best: 0, at: 0, stage: 0, passes: 0, part: 0 };
 const SONG = { stage: 0, passes: 0, stars: 0, best: 0, at: 0, part: 0 };
@@ -101,6 +101,20 @@ function to10(data) {
   return data;
 }
 
+/* schéma 10 → 11 (2.23) : l'étape en rythme à 70 % (r70) s'insère en 2e position chez l'adulte, pour les morceaux
+   et les leçons L16 à L19 ; les étapes déjà passées avancent d'un cran : personne ne recule. Étoiles, parties, essais
+   et profils enfant ne bougent pas. */
+const R70_LESSONS = ['L16', 'L17', 'L18', 'L19'];
+function to11(data) {
+  Object.values(data.profiles || {}).forEach((p) => {
+    if (!p || typeof p !== 'object' || p.kind !== 'adulte') return;
+    Object.values(p.songs || {}).forEach((s) => { if (s && typeof s.stage === 'number' && s.stage >= 2) s.stage += 1; });
+    R70_LESSONS.forEach((id) => { const l = p.lessons?.[id]; if (l && typeof l.stage === 'number' && l.stage >= 4) l.stage += 1; });
+  });
+  data.schema = 11;
+  return data;
+}
+
 /** Passe une sauvegarde d'un schéma au suivant, jusqu'au schéma actuel. */
 export function migrate(data) {
   if (!data || typeof data !== 'object' || typeof data.schema !== 'number') throw new Error('schema-inconnu');
@@ -114,6 +128,7 @@ export function migrate(data) {
   if (data.schema < 8) data = to8(data);
   if (data.schema < 9) data = to9(data);
   if (data.schema < 10) data = to10(data);
+  if (data.schema < 11) data = to11(data);
   return data;
 }
 

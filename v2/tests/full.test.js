@@ -102,10 +102,10 @@ test('complète : Apprendre suit ses parties', () => {
   eq(plan.count, 2); eq(plan.steps.map((s) => [s.from, s.to]), [[0, 2], [0, 2], [5, 6], [5, 6]]);
 });
 test('complète : sauvegarde schéma 10, les morceaux ne changent pas', () => {
-  eq(SCHEMA, 10);
+  eq(SCHEMA, 11);
   const old = { schema: 7, current: 'a', profiles: { a: { id: 'a', songs: { lune: { stage: 2, stars: 1, part: 99 } }, mine: ['lune'] } } };
   const m = migrate(JSON.parse(JSON.stringify(old)));
-  eq(m.schema, 10); eq(m.profiles.a.songs, old.profiles.a.songs); eq(m.profiles.a.mine, ['lune']);
+  eq(m.schema, 11); eq(m.profiles.a.songs, old.profiles.a.songs); eq(m.profiles.a.mine, ['lune']);
   const st = fakeStorage(); st.setItem(KEY, JSON.stringify(old));
   const store = createStore(st); eq(store.song('lune').stage, 2);
   store.setSheetPrefs({ lvl: -1 }); eq(store.sheetPrefs().lvl, -1, 'le pupitre garde Complète');
