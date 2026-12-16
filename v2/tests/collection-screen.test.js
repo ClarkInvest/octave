@@ -327,3 +327,10 @@ test('révélation : la promesse donne les ids montrés', async () => {
   eq(await b, ['hurlo']);
   eq(await reveal([], {}), []);
 });
+
+test('album : la carte Toi, avant les séries', () => {
+  const { root } = mount(album);
+  const toi = root.querySelector('a.toi-card[href="#atelier"]');
+  ok(toi, 'carte'); ok(toi.querySelector('[aria-label="Ton avatar"]'), 'avatar'); ok(/Change ta tenue/.test(toi.textContent), 'texte');
+  ok(toi.compareDocumentPosition(root.querySelector('.serie')) & 4, 'avant la première série');
+});

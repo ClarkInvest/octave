@@ -23,6 +23,7 @@ import * as catalogue from './screens/catalogue.js';
 import * as parcours from './screens/parcours.js';
 import * as collection from './screens/collection.js';
 import * as shop from './screens/shop.js';
+import * as atelier from './screens/atelier.js';
 import { ecoute, progres } from './screens/song-tools.js';
 import { createJournal, watch } from './signal/journal.js';
 import { createReports } from './signal/reports.js';
@@ -31,9 +32,9 @@ import { library } from './songs/library.js';
 import { syncMissing } from './songs/catalog.js';
 import { accentOf } from './rewards/shop.js';
 
-export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, decalage: latency, dojo, boucle: loop, ecoute, progres, parcours, partition, collection, boutique: shop };
+export const ROUTES = { bienvenue: welcome, nouveau: welcome, accueil: home, lecon: lesson, jeu: play, morceau: songPage, apprendre: songPlay, jouer: free, resultat: result, moi: me, morceaux: songs, catalogue, famille: soon, cable, decalage: latency, dojo, boucle: loop, ecoute, progres, parcours, partition, collection, boutique: shop, atelier };
 /* l'onglet allumé pour les écrans qui ne sont pas des onglets */
-const TAB_OF = { cable: 'moi', decalage: 'moi', catalogue: 'morceaux', parcours: 'accueil', boutique: 'collection' };
+const TAB_OF = { cable: 'moi', decalage: 'moi', catalogue: 'morceaux', parcours: 'accueil', boutique: 'collection', atelier: 'collection' };
 /* le petit bouton « Signaler un problème », sur les écrans à onglets seulement (jamais pendant un essai) */
 const BUG = '<button class="bug" data-nocapture aria-label="Signaler un problème">' + ICON.bug + '</button>';
 export const TABS = [
@@ -57,7 +58,7 @@ export function resolve(name, store) {
   if (!store.current()) return 'bienvenue';
   if (name === 'bienvenue' || !ROUTES[name]) return 'accueil';
   const kid = store.current().kind === 'enfant';
-  if ((name === 'collection' || name === 'boutique') && !kid) return 'accueil';
+  if ((name === 'collection' || name === 'boutique' || name === 'atelier') && !kid) return 'accueil';
   if (name === 'famille' && kid) return 'collection';
   return name;
 }

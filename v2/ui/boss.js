@@ -3,10 +3,10 @@
    et une marque par manche à gagner. Rien ne bouge, rien n'apparaît au-dessus du clavier. */
 import { kaze, KAZE } from './characters.js';
 
-/** @param {number} total nombre de notes de la manche @param {{wins:number, need:number}} manches */
-export function bossBar(total, { wins = 0, need = 2 } = {}) {
+/** @param {number} total nombre de notes de la manche @param {{wins:number, need:number, me?:string}} manches (me : l'avatar de l'enfant, en miroir face à Kaze) */
+export function bossBar(total, { wins = 0, need = 2, me = '' } = {}) {
   const marks = Array.from({ length: need }, (_, i) => '<i class="' + (i < wins ? 'on' : '') + '"></i>').join('');
-  return '<div class="boss" data-total="' + total + '">' + kaze('defi') +
+  return '<div class="boss" data-total="' + total + '">' + (me ? '<span class="boss-me">' + me + '</span>' : '') + kaze('defi') +
     '<div class="boss-body"><div class="boss-life" role="img" aria-label="Vie de ' + KAZE + '"><i style="width:100%"></i></div>' +
     '<div class="boss-wins" aria-label="Manches gagnées : ' + wins + ' sur ' + need + '">' + marks + '</div></div></div>';
 }

@@ -8,6 +8,7 @@ export function render(root, ctx) {
   const p = ctx.store.current(), inp = ctx.input;
   const help = inp.deniedHelp();
   const lat = ctx.store.latency?.(inp.source?.() || 'ecran') || 0;
+  const kid = p.kind === 'enfant', list = kid ? 'les pièces, la collection et l’avatar' : 'les pièces et la collection', done = kid ? 'effacés' : 'effacées';
   const others = Object.values(ctx.store.data.profiles).filter((o) => o.id !== p.id);
   const profiles = '<h2>Profils</h2><div class="rows">' +
     others.map((o) => '<div class="row"><div><b>' + esc(o.name) + '</b><small>Profil ' + o.kind + '</small></div>' +
@@ -22,11 +23,12 @@ export function render(root, ctx) {
       '<div class="rep-act"><button class="pick" data-share="' + esc(r.id) + '">Envoyer</button><button class="danger" data-del="' + esc(r.id) + '">Supprimer</button></div></div>').join('') + '</div>';
   h(root, '<div class="me"><h1 class="display">' + esc(p.name) + '</h1><p class="muted">Profil ' + p.kind + '</p>' +
     '<div class="rows">' +
+      (kid ? '<div class="row"><div><b>Mon avatar</b><small>Ton visage et ta tenue.</small></div><button class="pick" id="avatar-open">Changer</button></div>' : '') +
       '<div class="row"><div><b>Mon clavier</b><small>' + esc(inp.label()) + '</small>' + (help ? '<small style="color:var(--coral)">' + esc(help) + '</small>' : '') + '</div><button class="pick" id="cable-open">Câble MIDI</button></div>' +
       '<div class="row"><div><b>Décalage du jeu</b><small>' + esc(lat ? 'Réglé : ' + latencyLabel(lat) + '.' : 'Corrige un petit retard entre ton jeu et l’appli.') + '</small></div><button class="pick" id="lat-open">Régler</button></div>' +
       '<div class="row"><div><b>Micro</b><small>Si le câble n’est pas branché, le téléphone écoute le piano.</small></div>' + sw('mic', !!ctx.store.data.input.mic, 'Micro') + '</div>' +
       '<div class="row"><div><b>Voix</b><small>Lit les consignes à voix haute.</small></div>' + sw('voice', p.voice !== false, 'Voix') + '</div>' +
-      '<div class="row"><div><b>Remettre à zéro</b><small>Efface les leçons, les étoiles, les pièces et la collection de ' + esc(p.name) + '.</small></div><button class="danger" id="reset">Effacer</button></div>' +
+      '<div class="row"><div><b>Remettre à zéro</b><small>Efface les leçons, les étoiles, ' + list + ' de ' + esc(p.name) + '.</small></div><button class="danger" id="reset">Effacer</button></div>' +
     '</div>' + profiles + reports +
     '<p class="version">Octave ' + esc(self.OCTAVE_VERSION) + '</p></div>');
 
@@ -37,6 +39,7 @@ export function render(root, ctx) {
   }));
   root.querySelector('#add-profile').addEventListener('click', () => ctx.go('#nouveau'));
   root.querySelector('#cable-open').addEventListener('click', () => ctx.go('#cable'));
+  root.querySelector('#avatar-open')?.addEventListener('click', () => ctx.go('#atelier'));
   root.querySelector('#lat-open').addEventListener('click', () => ctx.go('#decalage'));
   root.querySelector('#report-open').addEventListener('click', () => ctx.report?.());
   root.querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', async () => {
@@ -56,7 +59,7 @@ export function render(root, ctx) {
     if (on) ctx.say('La voix est activée.');
   });
   root.querySelector('#reset').addEventListener('click', async () => {
-    const ok = await confirmSheet({ title: 'Tout effacer ?', text: 'Les leçons, les étoiles, les pièces et la collection de ' + p.name + ' seront effacées. On ne peut pas revenir en arrière.', yes: 'Effacer', no: 'Annuler' });
+    const ok = await confirmSheet({ title: 'Tout effacer ?', text: 'Les leçons, les étoiles, ' + list + ' de ' + p.name + ' seront ' + done + '. On ne peut pas revenir en arrière.', yes: 'Effacer', no: 'Annuler' });
     if (ok) { ctx.store.resetProfile(); ctx.go('#accueil'); }
   });
 }

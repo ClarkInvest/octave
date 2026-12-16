@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : l'atelier de l'avatar (2.22)</title>
+<style>
+  :root { --ink: #05040A; --velvet: #100D1B; --velvet-2: #1A1630; --line: #2B2546; --ivory: #F5EEE2; --mute: #A79FC4; --uv: #FF3DCB; --ice: #3DF2FF; --gold: #FFB547; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0B0915; color: var(--ivory); font: 15px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif; }
+  header.page { padding: 20px 28px 4px; max-width: 1100px; margin: auto; }
+  header.page h1 { font-size: 22px; margin: 0 0 6px; }
+  header.page p { color: var(--mute); margin: 0 0 4px; }
+  .duo { display: flex; gap: 36px; justify-content: center; flex-wrap: wrap; padding: 18px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .col h2 { font-size: 17px; margin: 0; }
+  .col .why { color: var(--mute); font-size: 13px; max-width: 412px; text-align: center; margin: 0; }
+  .phone { width: 412px; height: 915px; background: var(--ink); border-radius: 28px; overflow: hidden; position: relative;
+    box-shadow: 0 0 0 2px #2B2546, 0 30px 80px rgba(0,0,0,.6); display: flex; flex-direction: column; }
+  .phone::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 30% at 50% 18%, rgba(255,61,203,.18), transparent 70%); }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 16px 18px 6px; position: relative; z-index: 1; }
+  .bar .back { width: 36px; height: 36px; border-radius: 50%; background: var(--velvet-2); display: grid; place-items: center; font-size: 18px; }
+  .bar b { font-size: 19px; flex: 1; }
+  .coins { background: var(--velvet-2); border-radius: 99px; padding: 5px 11px; font-size: 14px; color: var(--gold); font-weight: 700; }
+  .stage { height: 330px; display: grid; place-items: center; position: relative; z-index: 1; }
+  .stage svg { height: 310px; }
+  .stage .floor { position: absolute; bottom: 18px; width: 210px; height: 26px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,61,203,.35), transparent); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 8px; position: relative; z-index: 1; }
+  .tab { flex: 0 0 auto; padding: 7px 11px; border-radius: 99px; background: var(--velvet-2); color: var(--mute); font-size: 14px; font-weight: 600; cursor: pointer; border: 0; }
+  .tab.on { background: var(--uv); color: #1B0716; }
+  .tray { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 6px 12px 12px; position: relative; z-index: 1; }
+  .tray h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 10px 4px 8px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tile { background: var(--velvet); border-radius: 14px; aspect-ratio: 1; position: relative; display: grid; place-items: center; cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); border: 0; padding: 4px; }
+  .tile svg { width: 100%; height: 100%; }
+  .tile.on { box-shadow: inset 0 0 0 2.5px var(--uv), 0 0 14px rgba(255,61,203,.35); }
+  .tile .who { position: absolute; left: 4px; right: 4px; bottom: 3px; font-size: 10px; color: var(--mute); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile.lock { cursor: default; }
+  .tile.lock .who { color: #6A6290; }
+  .tile.none { color: var(--mute); font-size: 13px; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 4px; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 0; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+  .sw.on { box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px var(--uv); }
+  .hint { font-size: 12px; color: var(--mute); margin: 10px 4px 0; }
+  /* B : carrousel */
+  .rows { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 16px; position: relative; z-index: 1; }
+  .row { display: flex; align-items: center; gap: 10px; background: var(--velvet); border-radius: 16px; padding: 8px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+  .row .arr { width: 44px; height: 44px; border-radius: 12px; background: var(--velvet-2); display: grid; place-items: center; font-size: 22px; color: var(--uv); }
+  .row .mid { flex: 1; text-align: center; }
+  .row .mid small { display: block; color: var(--mute); font-size: 12px; }
+  .row .mid span { font-weight: 700; }
+  .row .dot { width: 22px; height: 22px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>L'atelier de l'avatar : deux mises en page (au téléphone, 412 × 915)</h1>
+  <p>Les figures sont dessinées par le vrai mannequin de l'appli. Dans cette maquette, Léonard possède Cubo, DJ Nova, Hurlo, Vira et Granit le golem.</p>
+  <p>A se touche pour de vrai : les onglets, les pièces et les couleurs. B est une image fixe.</p>
+</header>
+<div class="duo">
+  <div class="col">
+    <h2>A. La cabine : onglets et vignettes</h2>
+    <p class="why">On voit toutes les pièces d'un coup, avec le personnage qui les prête. Les pièces des personnages qu'il n'a pas encore sont en ombre : ça donne envie de les gagner.</p>
+    <div class="phone" id="a"></div>
+  </div>
+  <div class="col">
+    <h2>B. Le carrousel : flèches par emplacement</h2>
+    <p class="why">Plus simple : une ligne par emplacement, ‹ › pour passer à la pièce suivante. Mais on ne voit qu'une pièce à la fois, et rien de ce qui reste à gagner.</p>
+    <div class="phone" id="b"></div>
+  </div>
+</div>
+<script type="module">
+import { figure } from '../ui/rig.js';
+import { CHARACTERS } from '../rewards/collection.js';
+
+const OWNED = ['cubo', 'dj', 'hurlo', 'vira', 'golem'];
+const SKINS = ['#F3D2B5', '#E8B894', '#D9A47C', '#C68B62', '#8D5A3B', '#5A3A28'];
+const HAIRS = ['court', 'ras', 'houppe', 'boucles', 'pics', 'long', 'queue', 'aucun'];
+const HAIR_COLORS = ['#120C0A', '#3B2A20', '#7A4A2A', '#B5562A', '#E8C77A', '#C9C2DE', '#7B5CFF', '#FF3DCB'];
+const EYES = ['#3A2A1E', '#2E6A5A', '#3A5A9A', '#5A3A22'];
+const COLORS = ['#7B5CFF', '#FF3DCB', '#62E6E8', '#FFB547', '#E2554B', '#3DDC84', '#4B4F6E', '#1B1830', '#F4F1FF'];
+const TABS = [['visage', 'Visage'], ['hat', 'Coiffe'], ['top', 'Haut'], ['legs', 'Bas'], ['shoes', 'Chaussures'], ['back', 'Dos'], ['hand', 'Objet']];
+const CROP = { hat: '34 2 52 52', top: '22 56 76 76', legs: '30 112 58 92', shoes: '30 184 58 30', back: '0 34 120 186', hand: '40 50 80 130', visage: '36 14 46 52' };
+/* garde-robe de départ */
+const BASE = {
+  top: [['tee', {}], ['tee', { long: true }], ['sweat', {}]],
+  legs: [['pantalon', {}], ['short', {}]],
+  shoes: [['baskets', {}]]
+};
+/* pièces prêtées : une par personnage et par emplacement (sans les têtes : le visage reste humain) */
+const LENT = {};
+for (const c of CHARACTERS) {
+  if (!c.look) continue;
+  for (const slot of ['hat', 'top', 'legs', 'shoes', 'back', 'hand']) {
+    const v = c.look[slot];
+    if (!v) continue;
+    if (c.look.head && c.look.head[0] !== 'humain' && (slot === 'hat')) { /* coiffes pensées pour une tête animale : gardées quand même */ }
+    (LENT[slot] ||= []).push({ piece: v, from: c, owned: OWNED.includes(c.id) });
+  }
+}
+const look = {
+  skin: '#E0AE86', head: ['humain', { hair: 'houppe', color: '#3B2A20', eyes: '#3A2A1E' }],
+  hat: ['casque', { color: '#FF3DCB' }], top: ['sweat', { color: '#7B5CFF' }], legs: ['pantalon', { color: '#1B1830', stripe: '#62E6E8' }],
+  shoes: ['baskets', { color: '#F4F1FF', accent: '#FF3DCB' }], hand: ['platine', {}]
+};
+const crop = (svg, slot) => svg.replace('viewBox="0 0 120 220"', 'viewBox="' + CROP[slot] + '"');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const ui = { tab: 'top' };
+
+function piecePreview(slot, piece, locked) {
+  const l = { skin: look.skin, head: ['humain', { hair: 'ras', color: '#3B2A20' }], top: ['tee', { color: '#3A3550' }], legs: ['pantalon', { color: '#2B2640' }], shoes: ['baskets', { color: '#2B2640' }] };
+  l[slot] = piece;
+  if (slot === 'hat') l.head = ['humain', { hair: 'court', color: '#3B2A20' }];
+  return crop(figure(l, { locked }), slot);
+}
+function tile(slot, piece, label, opts = {}) {
+  const on = !opts.locked && look[slot] && look[slot][0] === piece[0] && !!look[slot][1].long === !!piece[1].long && (opts.base || same(look[slot], piece) || look[slot][1].from === label);
+  return '<button class="tile' + (on ? ' on' : '') + (opts.locked ? ' lock' : '') + '" data-slot="' + slot + '" data-p=\'' + (opts.locked ? '' : JSON.stringify(piece).replace(/'/g, '&#39;')) + '\'>' +
+    piecePreview(slot, piece, opts.locked) + '<span class="who">' + label + '</span></button>';
+}
+function tray() {
+  const slot = ui.tab;
+  if (slot === 'visage') {
+    const h = look.head[1];
+    return '<h3>Peau</h3><div class="swatches">' + SKINS.map((c) => '<button class="sw' + (look.skin === c ? ' on' : '') + '" style="background:' + c + '" data-skin="' + c + '"></button>').join('') + '</div>' +
+      '<h3>Coiffure</h3><div class="grid">' + HAIRS.map((s) => {
+        const l = { skin: look.skin, head: ['humain', { ...h, hair: s }] };
+        return '<button class="tile' + (h.hair === s ? ' on' : '') + '" data-hair="' + s + '">' + crop(figure(l), 'visage') + '</button>';
+      }).join('') + '</div>' +
+      '<h3>Cheveux</h3><div class="swatches">' + HAIR_COLORS.map((c) => '<button class="sw' + (h.color === c ? ' on' : '') + '" style="background:' + c + '" data-hc="' + c + '"></button>').join('') + '</div>' +
+      '<h3>Yeux</h3><div class="swatches">' + EYES.map((c) => '<button class="sw' + (h.eyes === c ? ' on' : '') + '" style="background:' + c + '" data-eye="' + c + '"></button>').join('') + '</div>';
+  }
+  const base = (BASE[slot] || []).map((p) => tile(slot, p, 'De départ', { base: true })).join('');
+  const none = slot === 'hat' || slot === 'back' || slot === 'hand' ? '<button class="tile none' + (!look[slot] ? ' on' : '') + '" data-slot="' + slot + '" data-p="">Rien</button>' : '';
+  const lent = (LENT[slot] || []).map((x) => tile(slot, x.piece, x.owned ? x.from.name : '???', { locked: !x.owned }));
+  const color = look[slot] && look[slot][1] ? look[slot][1].color : null;
+  return '<h3>À toi</h3><div class="grid">' + none + base + lent.filter((t) => !t.includes(' lock')).join('') + '</div>' +
+    (look[slot] ? '<h3>Couleur</h3><div class="swatches">' + COLORS.map((c) => '<button class="sw' + (color === c ? ' on' : '') + '" style="background:' + c + '" data-color="' + c + '"></button>').join('') + '</div>' : '') +
+    '<h3>À gagner</h3><div class="grid">' + lent.filter((t) => t.includes(' lock')).join('') + '</div>' +
+    '<p class="hint">Une pièce en ombre se débloque quand tu gagnes ou achètes le personnage qui la porte.</p>';
+}
+function renderA() {
+  const el = document.getElementById('a');
+  el.innerHTML = '<div class="bar"><span class="back">‹</span><b>Mon avatar</b><span class="coins">● 85</span></div>' +
+    '<div class="stage"><div class="floor"></div>' + figure(look, { mood: 'content', label: 'Léonard' }) + '</div>' +
+    '<div class="tabs">' + TABS.map(([id, n]) => '<button class="tab' + (ui.tab === id ? ' on' : '') + '" data-tab="' + id + '">' + n + '</button>').join('') + '</div>' +
+    '<div class="tray">' + tray() + '</div>';
+}
+document.getElementById('a').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) ui.tab = d.tab;
+  else if (d.skin) look.skin = d.skin;
+  else if (d.hair) look.head = ['humain', { ...look.head[1], hair: d.hair }];
+  else if (d.hc) look.head = ['humain', { ...look.head[1], color: d.hc }];
+  else if (d.eye) look.head = ['humain', { ...look.head[1], eyes: d.eye }];
+  else if (d.color && look[ui.tab]) look[ui.tab] = [look[ui.tab][0], { ...look[ui.tab][1], color: d.color }];
+  else if (d.slot && d.p !== undefined) {
+    if (b.classList.contains('lock')) return;
+    if (d.p === '') delete look[d.slot]; else look[d.slot] = JSON.parse(d.p);
+  } else return;
+  renderA(); renderB();
+});
+function renderB() {
+  const names = { hat: 'Casque de DJ Nova', top: 'Sweat', legs: 'Pantalon', shoes: 'Baskets', back: 'Rien', hand: 'Platine de DJ Nova' };
+  const rows = [['Visage', 'Houppe, cheveux châtains', look.skin], ['Coiffe', names.hat, look.hat && look.hat[1].color], ['Haut', names.top, look.top[1].color],
+    ['Bas', names.legs, look.legs[1].color], ['Chaussures', names.shoes, look.shoes[1].color], ['Dos', names.back, null], ['Objet', names.hand, null]];
+  document.getElementById('b').innerHTML = '<div class="bar"><span class="back">‹</span><b>Mon avatar</b><span class="coins">● 85</span></div>' +
+    '<div class="stage" style="height:300px"><div class="floor"></div>' + figure(look, { mood: 'content', label: 'Léonard' }).replace('<svg ', '<svg style="height:280px" ') + '</div>' +
+    '<div class="rows">' + rows.map(([k, v, c]) => '<div class="row"><span class="arr">‹</span><div class="mid"><small>' + k + '</small><span>' + v + '</span></div>' +
+      (c ? '<span class="dot" style="background:' + c + '"></span>' : '') + '<span class="arr">›</span></div>').join('') + '</div>';
+}
+renderA(); renderB();
+</script>
+</body>
+</html>

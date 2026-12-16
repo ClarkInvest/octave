@@ -300,3 +300,9 @@ Vérifie que « Moi » affiche 2.21 (ou plus récent). Profil enfant seulement :
 - [ ] **158. Fluidité sur la Tab A9+.** La scène d'accueil et la révélation restent fluides sur la tablette, sans saccade ni ralentissement à l'ouverture. Note la réaction de Léonard : ____
 - [ ] **159. Premier lancement avec la vraie sauvegarde de Léonard.** Ouvre la 2.21 sur son téléphone, sans rien effacer : ses pièces et ses étoiles sont intactes, et la révélation montre les personnages qu'il a déjà gagnés (un seul à la fois).
 - [ ] **160. Profil d'Axel inchangé.** Passe sur le profil d'Axel : pas d'onglet Collection, pas de boutique ni de pièces, la couleur de l'appli reste l'ultraviolet, et ses leçons et morceaux sont comme avant.
+
+## 2.22 : l'avatar de Léonard
+Vérifie que « Moi » affiche 2.22 (ou plus récent). Profil enfant seulement : l'atelier et l'avatar.
+- [ ] **161. L'atelier au doigt.** Accueil → « Crée ton avatar » (ou « Mon avatar » dans Moi) : sur le téléphone puis sur la tablette, les onglets (Visage, Haut, Objet…) se touchent sans erreur, les pastilles de couleur et les pièces se choisissent d'un doigt, l'avatar change sous les yeux et le choix reste quand on revient à l'accueil. Note la réaction de Léonard : ____
+- [ ] **162. L'avatar au dojo.** Dojo → Combat : l'avatar est dans l'en-tête, tourné vers Kaze, et il ne bouge pas du tout pendant le combat.
+- [ ] **163. Rien ne bouge pendant un essai.** Pendant un essai (leçon, morceau, boucle), aucun avatar n'apparaît ni ne s'anime ; avec « Animations réduites », il ne respire plus ni à l'accueil ni dans l'atelier.

@@ -303,7 +303,7 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - Code mort retiré : `hasFull`, `filterEntries`, `options`, `listSections`.
   - `qa/CASIO.md` : points périmés corrigés et une liste courte « Avant la bascule » (A à H) en tête. Aucun point n'était coché : demander à Axel de cocher.
   - **Attention** : dans le navigateur, un changement d'écran par le hash ne recharge pas les modules ; recharger la page après une modification de JS avant de faire une capture.
-- **Collection de Léonard (2.21), livraison 1 sur 3.** Spec `docs/superpowers/specs/2026-12-08-octave2-collection-design.md`, plan `docs/superpowers/plans/2026-12-08-octave2-collection.md`. Livraison 2 : l'avatar de Léonard. Livraison 3 : l'espace parent, les vrais cadeaux, le code parent. Ensuite les mini-jeux (mode Gamer, échecs), puis la synchronisation et les défis.
+- **Collection de Léonard (2.21), livraison 1 sur 3.** Spec `docs/superpowers/specs/2026-12-08-octave2-collection-design.md`, plan `docs/superpowers/plans/2026-12-08-octave2-collection.md`. Livraison 2 : l'avatar de Léonard (fait, 2.22). Livraison 3 : l'espace parent, les vrais cadeaux, le code parent. Ensuite les mini-jeux (mode Gamer, échecs), puis la synchronisation et les défis.
   - **Enfant seulement.** Onglet Collection (`#collection`, album par séries) à la place de Famille, et boutique (`#boutique`, rayons Personnages, Couleurs, Mini-jeux « bientôt »). Adulte : rien ne change ; `#collection` et `#boutique` renvoient à l'accueil.
   - **Mannequin en blocs** (`ui/rig.js`, `figure(look, { mood, locked, label })`) : emplacements tête, chapeau, haut, jambes, chaussures, dos, main ; trois tons, contour `#17132B`, SVG sans id, silhouette verrouillée. Les pièces sont dans `ui/parts*.js`.
   - **36 personnages en 7 séries** (`rewards/collection.js` : `PRICE`, `RARITY`, `SERIES`, `CHARACTERS`, `portrait`), dont les 12 pièces d'échecs, à gagner au futur mini-jeu d'échecs (« bientôt »). Prix : commune 25, rare 60, couleur 40. Les légendaires ne s'achètent jamais : on les gagne en jouant (`rewards/earn.js`, `CONDITIONS`, `checkEarned`).
@@ -317,6 +317,12 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - **Couleur** : `accentOf(store)` est dans `rewards/shop.js` ; la boutique l'applique sur place (`data-accent`), sans `ctx.refresh()` qui remonterait la page.
   - **Sauvegarde, schéma 9** : `profile.collect = { owned, seen, companion, accent }` (`store-collect.js`, `to9`). « Remettre à zéro » efface aussi les pièces et la collection (l'écran Moi le dit).
   - **Respiration** des personnages seulement sur la scène, la feuille du compagnon et la révélation ; « Animations réduites » arrête tout.
+- **L'avatar de Léonard (2.22).** Spec `docs/superpowers/specs/2026-12-14-octave2-avatar-design.md`, plan `docs/superpowers/plans/2026-12-14-octave2-avatar.md`. Enfant seulement ; l'adulte ne voit rien (son profil reçoit quand même `avatar`).
+  - **Recette** : `profile.avatar = { skin, hair, hairColor, eyes, glasses, wear: { hat, top, legs, shoes, back, hand }, made }`, `wear[slot]` = null ou `{ key, color? }`. Sauvegarde schéma 10 (`to10`, `store-avatar.js` : réparation à la lecture, `setAvatar`).
+  - **Garde-robe** (`rewards/wardrobe.js`) : pièces de départ + pièces prêtées par les personnages possédés (clé du premier prêteur ; exclusions tour, cheval, queue, pattes). `avatarLook` vérifie la possession à l'affichage : une pièce perdue retombe sur celle de départ, la clé reste sauvegardée. Rien ne s'achète dans l'atelier.
+  - **Dessin** : `ui/avatar.js` (visage toujours humain, `avatarFigure(store, opts)`).
+  - **Atelier** : route `#atelier` (`screens/atelier.js`, `ui/wardrobe-tiles.js`, `atelier.css`) ; un adulte est renvoyé à l'accueil.
+  - **Où il apparaît** : pastille et scène de l'accueil, carte « Crée ton avatar » tant que `made` est faux, fête du résultat, en-tête du dojo (immobile, en miroir, face à Kaze), carte « Toi » de l'album, ligne « Mon avatar » de Moi. « Remettre à zéro » efface l'avatar. Rien ne bouge pendant un essai ; « Animations réduites » arrête tout.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.
