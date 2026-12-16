@@ -306,3 +306,10 @@ Vérifie que « Moi » affiche 2.22 (ou plus récent). Profil enfant seulement :
 - [ ] **161. L'atelier au doigt.** Accueil → « Crée ton avatar » (ou « Mon avatar » dans Moi) : sur le téléphone puis sur la tablette, les onglets (Visage, Haut, Objet…) se touchent sans erreur, les pastilles de couleur et les pièces se choisissent d'un doigt, l'avatar change sous les yeux et le choix reste quand on revient à l'accueil. Note la réaction de Léonard : ____
 - [ ] **162. L'avatar au dojo.** Dojo → Combat : l'avatar est dans l'en-tête, tourné vers Kaze, et il ne bouge pas du tout pendant le combat.
 - [ ] **163. Rien ne bouge pendant un essai.** Pendant un essai (leçon, morceau, boucle), aucun avatar n'apparaît ni ne s'anime ; avec « Animations réduites », il ne respire plus ni à l'accueil ni dans l'atelier.
+
+## 2.23 : le morceau t'attend
+Vérifie que « Moi » affiche 2.23 (ou plus récent). Profil adulte, un morceau à l'étape « en rythme, 70 % ».
+- [ ] **164. Le gel sur le Casio.** En rythme, ne rien jouer : après deux notes, le morceau s'arrête, « Je t'attends : joue … » s'affiche et la bonne touche s'allume sur le Casio. Jouer cette touche : le métronome refait le décompte et le morceau repart au début de la mesure.
+- [ ] **165. Une fausse note ne relance pas.** Pendant le gel, une autre touche ne fait rien repartir ; sur un accord, il faut toutes les notes.
+- [ ] **166. Le réglage.** Pause → « M'attendre si je me trompe » coupé : le morceau ne s'arrête plus (le profil de Léonard, lui, est toujours attendu).
+- [ ] **167. Ta progression gardée.** Au premier lancement de la 2.23, les morceaux déjà commencés gardent leurs étoiles, et aucun ne revient à une étape déjà passée.
