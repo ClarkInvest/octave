@@ -1,6 +1,8 @@
 /* La vue de jeu : partition, notes qui tombent, clavier et lumières du Casio, pour un essai.
    « attente » : la chute s'arrête sur la note attendue. « rythme » : une mesure de décompte, puis le temps avance.
    pause() fige l'essai ; resume() le reprend (en rythme, une mesure avant, en guise de décompte).
+   2.23 : en rythme, si waitOn() est vrai, deux groupes de notes ratés de suite figent l'essai (onStall) ;
+   la bonne note (ou resume()) le relance au début de la mesure (onStallEnd).
    Horloge (now), images (raf/caf) et document sont injectables pour les tests. */
 import { renderKeyboard, fitRange } from '../ui/keyboard.js';
 import { createLights } from '../ui/lights.js';
@@ -43,7 +45,8 @@ export function mountPlayView(el, opts) {
   const { tl, mode, names = true, fingers = true, engine: E = window.Engine, now = () => performance.now(),
     raf = (f) => requestAnimationFrame(f), caf = (id) => cancelAnimationFrame(id), doc = document,
     hidden = () => doc.hidden, onDone = () => {}, onPause = () => {}, onNote = () => {}, src = () => 'ecran', lightsOn = () => true,
-    metroOn = () => true, lightsMode = 'all', fall: withFall = true, latency = () => 0, kid = false, makeFall = createFall } = opts;
+    metroOn = () => true, lightsMode = 'all', fall: withFall = true, latency = () => 0, kid = false, makeFall = createFall,
+    waitOn = () => false, onStall = () => {}, onStallEnd = () => {} } = opts;
   const tempo = opts.tempo || tl.tempo;
   let factor = opts.factor ?? 1;
   const firsts = lightsMode === 'first' ? firstOfBars(tl) : null;
@@ -60,6 +63,8 @@ export function mountPlayView(el, opts) {
   let judge = null, running = false, paused = false, frameId = null, t0 = 0, last = 0, tBeats = 0, beat = 1000, litKey = '';
   const marked = new Set();
   const judged = new Set(); /* notes déjà jouées (ou ratées) avant une pause : elles ne se rallument pas à la reprise */
+  /* 2.23 : gel (`waiting` = notes attendues et déjà jouées), dernier temps raté déjà traité, gels de l'essai */
+  let waiting = null, since = -1, stalls = [];
   /* le métronome compte une mesure avant le temps `k` (début de l'essai, ou point de reprise) */
   const count = (k) => { if (metroOn()) metro.start(t0 + (k + tl.bar) * beat, beat, tl.bar); };
 
@@ -73,6 +78,8 @@ export function mountPlayView(el, opts) {
 
   function start() {
     halt();
+    if (waiting) { waiting = null; onStallEnd(); }
+    since = -1; stalls = [];
     beat = beatMs(tempo, factor);
     judge = mode === 'rythme' ? createRhythmJudge(tl, { beatMs: beat, src: src(), kid }) : createWaitJudge(tl);
     marked.clear(); judged.clear();
@@ -96,6 +103,7 @@ export function mountPlayView(el, opts) {
   /* en rythme, on repart au début de la mesure qui précède la pause : elle sert de décompte */
   function resume() {
     if (!paused) return;
+    if (waiting) { waiting = null; onStallEnd(); }
     paused = false; running = true;
     if (mode === 'rythme') {
       const k = Math.floor(tBeats / tl.bar) * tl.bar - tl.bar;
@@ -109,7 +117,7 @@ export function mountPlayView(el, opts) {
     const res = judge.result();
     paint(res);
     halt();
-    onDone(res);
+    onDone({ ...res, stalls: stalls.slice() });
   }
 
   /* lumières (écran et Casio), comme les leçons du Casio : [à jouer maintenant (allumées), la suivante (clignote)].
@@ -165,6 +173,7 @@ export function mountPlayView(el, opts) {
       const ms = t - t0, j = ms - lat();
       tBeats = ms / beat; judge.close(j);
       if (judge.done(j)) return finish();
+      if (!waiting && waitOn() && stall()) return;
     } else {
       const exp = judge.expected();
       tBeats = Math.min(exp.length ? exp[0].t : tl.beats, tBeats + (t - last) / beat); last = t;
@@ -173,7 +182,28 @@ export function mountPlayView(el, opts) {
     frameId = raf(frame);
   }
 
+  /* 2.23 : deux groupes ratés de suite et une note à venir : l'essai se fige sur la note attendue */
+  function stall() {
+    const m = judge.missRun(since), next = judge.upcoming();
+    if (m.n < 2 || !next.length) return false;
+    paint(judge.result());
+    since = m.t;
+    stalls.push({ bar: m.bar });
+    pause();
+    waiting = { notes: next, got: new Set() };
+    lights.show(next.map((n) => n.m), next[0].h === 'g' ? 'g' : 'd', [], false);
+    if (fingers) kb.setFingers(Object.fromEntries(next.filter((n) => n.f).map((n) => [n.m, n.f])));
+    onStall({ notes: next, names: next.map((n) => n.name), bar: m.bar });
+    return true;
+  }
+
   function onInput(ev) {
+    if (waiting && ev.type === 'on') {
+      if (waiting.notes.some((n) => n.m === ev.midi)) { kb.played(ev.midi); waiting.got.add(ev.midi); }
+      else kb.flash(ev.midi);
+      if (waiting.notes.every((n) => waiting.got.has(n.m))) resume();
+      return;
+    }
     if (!running || !judge) return;
     if (mode === 'rythme') {
       const ms = now() - t0 - lat();
@@ -217,7 +247,7 @@ export function mountPlayView(el, opts) {
       return factor;
     },
     stop() {
-      halt(); paused = false;
+      halt(); paused = false; waiting = null;
       off();
       doc.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('resize', onResize);
