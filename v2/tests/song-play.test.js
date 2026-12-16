@@ -60,7 +60,7 @@ test('parties : un morceau long commence par la partie 1, 4 mesures', () => {
   const s = setup('adulte', null, { id: 'LG' });
   ok(/Partie 1 sur 4 · lent, en attente/.test(sub(s)), sub(s));
   eq(s.last().opts.tl.bars, 4); eq(s.last().opts.mode, 'attente');
-  eq(s.root.querySelectorAll('#dots i').length, 7, '4 parties + 3 étapes');
+  eq(s.root.querySelectorAll('#dots i').length, 8, '4 parties + 4 étapes');
   ok(s.root.querySelector('#skip-parts'), 'passer les parties');
   s.click('go'); s.last().finish(resOf(s.last(), 'attente', 0.95));
   eq(s.store.song('LG').part, 1); eq(s.store.song('LG').stage, 0);
@@ -74,12 +74,12 @@ test('parties : enchaînement, puis le morceau entier (adulte : sans l’attente
   ok(/Partie 4 sur 4 · en rythme, 85 %/.test(sub(t)), sub(t));
   t.click('go'); t.last().finish(resOf(t.last(), 'rythme', 0.95));
   eq(t.store.song('LG').part, 10); eq(t.store.song('LG').stage, 1);
-  t.click('next'); ok(/Étape 1 sur 3 · en rythme, 85 %/.test(sub(t)), sub(t)); eq(t.last().opts.tl.bars, 16);
+  t.click('next'); ok(/Étape 1 sur 4 · en rythme, 70 %/.test(sub(t)), sub(t)); eq(t.last().opts.tl.bars, 16);
   ok(!t.root.querySelector('#skip-parts'), 'plus de lien'); t.end();
 });
 test('parties : un morceau déjà commencé ne refait pas ses parties', () => {
-  const s = setup('adulte', null, { id: 'LG', prep: (st) => st.setSongProgress('LG', { part: 99, stage: 2 }) });
-  ok(/Étape 2 sur 3 · en rythme, une lumière par mesure/.test(sub(s)), sub(s)); s.end();
+  const s = setup('adulte', null, { id: 'LG', prep: (st) => st.setSongProgress('LG', { part: 99, stage: 3 }) });
+  ok(/Étape 3 sur 4 · en rythme, une lumière par mesure/.test(sub(s)), sub(s)); s.end();
 });
 test('parties : « Passer les parties » va au morceau entier', () => {
   const s = setup('enfant', null, { id: 'LG' });
@@ -98,7 +98,7 @@ test('parties : la mesure ratée garde son vrai numéro', () => {
 test('morceau : étape validée dans songs, pas dans lessons, essai noté', () => {
   const s = setup();
   eq(s.last().opts.mode, 'attente');
-  ok(/Étape 1 sur 4/.test(s.root.querySelector('#sub').textContent), 'quatre étapes pour l’adulte');
+  ok(/Étape 1 sur 5/.test(s.root.querySelector('#sub').textContent), 'cinq étapes pour l’adulte');
   s.click('go'); s.last().finish(res('attente', 0.9));
   eq(s.store.song('ST').stage, 1); eq(s.store.current().lessons.ST, undefined, 'aucune leçon touchée');
   eq(s.store.song('ST').tries.length, 1); eq(s.store.song('ST').tries[0].acc, 0.9); eq(s.store.song('ST').tries[0].stage, 0);
@@ -106,12 +106,12 @@ test('morceau : étape validée dans songs, pas dans lessons, essai noté', () =
   s.end();
 });
 test('morceau : les lumières s’éteignent petit à petit', () => {
-  const a = setup('adulte', { stage: 2 });
+  const a = setup('adulte', { stage: 3 });
   eq(a.last().opts.lightsMode, 'first'); ok(a.last().opts.fall !== false, 'notes qui tombent');
   a.end();
-  const b = setup('adulte', { stage: 3 });
+  const b = setup('adulte', { stage: 4 });
   eq(b.last().opts.lightsMode, 'none'); ok(b.last().opts.fall !== false, 'les notes tombent encore'); eq(b.last().opts.names, true);
-  ok(/Étape 4 sur 4 · en rythme, sans lumières/.test(b.root.querySelector('#sub').textContent), 'en-tête');
+  ok(/Étape 5 sur 5 · en rythme, sans lumières/.test(b.root.querySelector('#sub').textContent), 'en-tête');
   b.end();
 });
 test('morceau : « partition seule » est un réglage, à toutes les étapes', () => {
@@ -125,7 +125,7 @@ test('morceau : inconnu = retour aux morceaux', () => {
   const s = setup('adulte', null, { id: 'zzz' }); eq(s.went, ['#morceaux']); s.end();
 });
 test('morceau : dernière étape réussie → record et résultat', async () => {
-  const s = setup('adulte', { stage: 3 });
+  const s = setup('adulte', { stage: 4 });
   s.click('go'); s.last().finish(res('rythme', 0.96));
   await wait(700);
   ok(s.went.includes('#resultat-ST'), 'résultat');

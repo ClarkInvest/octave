@@ -50,7 +50,7 @@ test('contenu : blocs adulte', () => LESSONS.forEach((l) => {
   eq(kinds, need);
   ok(l.adulte.parts.every((p) => p.kind === 'decouvrir' || p.label), l.id + ' : libellés des blocs');
   /* chapitre 3 : main droite seule, main gauche seule, puis les deux (L16 à L19) */
-  eq(l.id === 'L1' ? l.adulte.stages : l.adulte.stages.length, l.id === 'L1' ? ['attente'] : ['L16', 'L17', 'L18', 'L19'].includes(l.id) ? 5 : 3);
+  eq(l.id === 'L1' ? l.adulte.stages : l.adulte.stages.length, l.id === 'L1' ? ['attente'] : ['L16', 'L17', 'L18', 'L19'].includes(l.id) ? 6 : 3);
 }));
 test('contenu : défis enfant courts', () => LESSONS.forEach((l) => {
   ok(l.enfant.parts.length >= 3, l.id + ' : 3 défis au moins');

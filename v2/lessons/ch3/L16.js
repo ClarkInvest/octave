@@ -9,7 +9,7 @@ export default {
     rh: 'C4 D4 E4 C4 E4 F4 G4:2 G4 F4 E4 D4 E4:4 E4 E4 F4 F4 G4 F4 E4:2 D4 E4 D4 C4 C4:4',
     lh: 'C3:4 C3:4 G3:4 C3:4 C3:4 C3:4 G3:4 C3:4' },
   adulte: {
-    minutes: 10, stages: ['md', 'mg', 'attente', 'r85', 'r100'],
+    minutes: 10, stages: ['md', 'mg', 'attente', 'r70', 'r85', 'r100'],
     parts: [
       { kind: 'decouvrir', steps: [
         finger(48, 'Main gauche : petit doigt sur Do grave.', { say: 'Pour la première fois, les deux mains jouent ensemble. La gauche pose une ronde et la tient quatre temps, pendant que la droite joue quatre noires. ' + POSTURE })

@@ -10,7 +10,7 @@ export default {
       'F4:0.5 F4:0.5 F4 E4:0.5 E4:0.5 E4 D4:0.5 E4:0.5 F4 E4:2 D4 E4 D4:0.5 C4:0.5 D4 C4:4',
     lh: 'C3:2 G3:2 C3:2 G3:2 C3:2 G3:2 C3:4 F3:2 C3:2 G3:2 C3:2 G3:4 C3:4' },
   adulte: {
-    minutes: 12, stages: ['md', 'mg', 'attente', 'r85', 'r100'],
+    minutes: 12, stages: ['md', 'mg', 'attente', 'r70', 'r85', 'r100'],
     parts: [
       { kind: 'decouvrir', steps: [
         note(48, 'Le concert du chapitre : Do grave à gauche, et la droite en position de Do.', { say: 'Tout le chapitre dans un morceau : des croches à droite, une basse en blanches à gauche, les deux mains ensemble. ' + POSTURE })

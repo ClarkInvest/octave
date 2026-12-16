@@ -49,7 +49,7 @@ test('mes morceaux : trier, avec libellé, et le choix est gardé', () => {
   s.root.querySelector('button[data-sort="az"]').click(); eq(groups(s.root), ['De A à Z']); s.end();
 });
 test('mes morceaux : par progression', () => {
-  const s = setup('adulte', undefined, (st) => { st.setSongProgress('sapin', { stage: 1 }); st.setSongProgress('wish', { stage: 4 }); st.setListPrefs('mine', { sort: 'prog' }); });
+  const s = setup('adulte', undefined, (st) => { st.setSongProgress('sapin', { stage: 1 }); st.setSongProgress('wish', { stage: 5 }); st.setListPrefs('mine', { sort: 'prog' }); });
   eq(groups(s.root), ['En cours', 'Pas encore commencés', 'Finis']);
   ok(s.root.querySelector('.cards').contains(s.card('sapin')), 'sapin en cours'); s.end();
 });
@@ -85,17 +85,17 @@ test('mes morceaux : seulement la liste du profil', () => {
 });
 test('mes morceaux : carte commencée, conseil', () => {
   const s = setup('adulte', undefined, (st) => { st.setSongProgress('sapin', { stage: 1 }); st.setListPrefs('mine', { view: 'compact' }); });
-  ok(/Étape 2 sur 4/.test(s.card('sapin').textContent), 'étape');
+  ok(/Étape 2 sur 5/.test(s.card('sapin').textContent), 'étape');
   ok(/Conseillé après le chapitre 2/.test(s.card('doucenuit').textContent), 'conseil');
   ok(!/Étape/.test(s.card('wish').textContent), 'pas commencé = pas d’étape'); s.end();
 });
 test('mes morceaux : maîtrisé (adulte, dernière étape, 95 %)', () => {
-  const s = setup('adulte', undefined, (st) => { st.setSongProgress('wish', { stage: 4 }); st.recordSong('wish', { stars: 3, best: 0.96 }); });
+  const s = setup('adulte', undefined, (st) => { st.setSongProgress('wish', { stage: 5 }); st.recordSong('wish', { stars: 3, best: 0.96 }); });
   ok(/Maîtrisé/.test(s.card('wish').textContent), 'maîtrisé');
   eq(s.card('wish').querySelectorAll('svg.on').length, 3); s.end();
 });
 test('mes morceaux : fini sans 95 % = pas maîtrisé, enfant jamais', () => {
-  const a = setup('adulte', undefined, (st) => { st.setSongProgress('wish', { stage: 4 }); st.recordSong('wish', { stars: 2, best: 0.9 }); });
+  const a = setup('adulte', undefined, (st) => { st.setSongProgress('wish', { stage: 5 }); st.recordSong('wish', { stars: 2, best: 0.9 }); });
   ok(!/Maîtrisé|Étape/.test(a.card('wish').textContent), 'ni maîtrisé ni étape'); a.end();
   const k = setup('enfant', undefined, (st) => { st.setSongProgress('wish', { stage: 2, passes: 2 }); st.recordSong('wish', { stars: 3, best: 0.97 }); });
   ok(!/Maîtrisé|Étape/.test(k.card('wish').textContent), 'enfant : les étoiles suffisent'); k.end();
