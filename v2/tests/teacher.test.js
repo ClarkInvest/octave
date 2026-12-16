@@ -1,5 +1,5 @@
 import { test, eq, ok } from './harness.js';
-import { analyse, weakBars, drillSteps, FINGER } from '../teacher.js';
+import { analyse, weakBars, drillSteps, FINGER, stalledBars } from '../teacher.js';
 import { buildTimeline } from '../play/timeline.js';
 
 const TROIS = buildTimeline({ rh: 'C4 D4 E4 C4 E4 D4 C4:2 D4 E4 D4 C4 E4 E4 D4 D4 C4:2', tempo: 80, fingers: { 60: 1, 62: 2, 64: 3 } });
@@ -63,4 +63,22 @@ test('professeur : retravail', () => {
   eq(drillSteps({ bars: 5 }, 3), [{ from: 3, to: 3, factor: 0.7, goal: 2, max: 5 }, { from: 2, to: 4, factor: 0.7, goal: 1, max: 3 }]);
   eq(drillSteps({ bars: 5 }, 1)[1], { from: 1, to: 2, factor: 0.7, goal: 1, max: 3 });
   eq(FINGER[5], 'ton petit doigt');
+});
+
+/* 2.23 : les gels */
+test('professeur : mesures où l’élève s’est perdu deux fois', () => {
+  eq(stalledBars({ ...mk(TROIS), stalls: [{ bar: 2 }, { bar: 2 }, { bar: 3 }] }), [2]);
+  eq(stalledBars(mk(TROIS)), []);
+});
+test('professeur : après un gel, la mesure où l’on s’est perdu', () => {
+  const r = { ...mk(TROIS), stalls: [{ bar: 3 }, { bar: 2 }, { bar: 2 }] };
+  const a = analyse(TROIS, r, null);
+  eq([a.kind, a.bar, a.slower], ['stalled', 2, true]); ok(/mesure 2/.test(a.text), a.text);
+  ok(/^Défi/.test(analyse(TROIS, r, null, { kid: true }).text), 'enfant');
+  eq(analyse(TROIS, { ...mk(TROIS), stalls: [{ bar: 3 }, { bar: 2 }] }, null).bar, 2, 'à égalité, la plus petite');
+});
+test('professeur : la même note fausse garde la priorité, sans gel on félicite', () => {
+  const r1 = mk(TROIS, 'rythme', { 5: { wrong: [64] } }), r2 = { ...mk(TROIS, 'rythme', { 5: { wrong: [64] } }), stalls: [{ bar: 3 }] };
+  eq(analyse(TROIS, r2, r1).kind, 'wrongNote');
+  eq(analyse(TROIS, { ...mk(TROIS), stalls: [] }, null).kind, 'praise');
 });

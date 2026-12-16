@@ -237,3 +237,8 @@ test('vue : les touches attendues s’allument pendant le gel', () => {
   const r = rig('rythme', { tl: T4(), waitOn: () => true, lights: { show(now) { log.push(now.slice()); }, clear() {} } });
   r.v.start(); r.at(5400); eq(log.at(-1), [64]); r.end();
 });
+test('vue : « Plus lent » pendant le gel relance l’essai plus lentement', () => {
+  const r = rig('rythme', { tl: T4(), waitOn: () => true });
+  r.v.start(); r.at(5400); eq(r.v.slower(), 0.9);
+  eq(r.out.ends, 1); eq(r.v.running(), true); eq(r.v.paused(), false); r.end();
+});

@@ -213,3 +213,51 @@ test('résultat enfant : l’avatar fête entre Boule et Kaze', () => {
   eq(cast.length, 3); eq(cast[1].getAttribute('aria-label'), 'Ton avatar'); ok(cast[1].classList.contains('m-salut'), 'salut');
   ok(cast[0].classList.contains('boule') && cast[2].classList.contains('kaze'), 'ordre'); s.end();
 });
+
+/* 2.23 : le morceau t’attend */
+const missed45 = { 4: { hit: false, grade: 'miss' }, 5: { hit: false, grade: 'miss' } };
+test('jeu : le morceau attend seulement en rythme sous 100 %', () => {
+  const a = setup('adulte', { stage: 1 }); eq(a.last().opts.waitOn(), true, 'r85'); a.end();
+  const b = setup('adulte', { stage: 2 }); eq(b.last().opts.waitOn(), false, 'r100'); b.end();
+  const c = setup(); eq(c.last().opts.waitOn(), false, 'attente'); c.end();
+});
+test('jeu : pas d’attente pendant un retravail', () => {
+  const s = setup('adulte', { stage: 1 });
+  s.click('go'); s.last().finish(res('rythme', 0.5, missed45));
+  s.click('drill'); eq(s.last().opts.waitOn(), false); s.end();
+});
+test('jeu : réglage coupé, l’adulte n’est plus attendu, l’enfant toujours', () => {
+  const a = setup('adulte', { stage: 1 }); a.store.setInput({ wait: false }); eq(a.last().opts.waitOn(), false); a.end();
+  const k = setup('enfant', { stage: 1 }); k.store.setInput({ wait: false }); eq(k.last().opts.waitOn(), true); k.end();
+});
+test('jeu : le bandeau « Je t’attends »', () => {
+  const s = setup('adulte', { stage: 1 }); s.click('go');
+  s.last().opts.onStall({ names: ['Mi'], notes: [], bar: 1 });
+  const b = s.root.querySelector('.tcard.stall');
+  ok(b && /Je t’attends : joue Mi/.test(b.textContent), 'bandeau');
+  s.last().opts.onStallEnd(); ok(!s.root.querySelector('.tcard.stall'), 'retiré');
+  s.last().opts.onStall({ names: ['Mi', 'Sol'], notes: [], bar: 1 });
+  ok(/joue Mi \+ Sol/.test(s.root.querySelector('.tcard.stall').textContent), 'accord');
+  s.click('pause'); document.querySelector('#p-restart').click();
+  ok(!s.root.querySelector('.tcard.stall'), 'un nouvel essai ne garde pas le bandeau'); s.end();
+});
+test('jeu : bilan après des gels', () => {
+  const s = setup('adulte', { stage: 1 }); s.click('go');
+  s.last().finish({ ...res('rythme', 0.7), stalls: [{ bar: 2 }, { bar: 2 }] });
+  ok(/Je t’ai attendu 2 fois/.test(s.root.textContent), 'nombre de gels');
+  ok(/Travailler la mesure 2/.test(s.root.querySelector('#drill').textContent), 'retravail');
+  ok(s.store.current().weak.some((w) => w.lesson === 'LT' && w.bar === 2), 'mesure faible');
+  ok(!s.root.querySelector('#loop'), 'pas de boucle pour une leçon'); s.end();
+  const t = setup('adulte', { stage: 1 }); t.click('go');
+  t.last().finish({ ...res('rythme', 0.7), stalls: [{ bar: 3 }] });
+  ok(/Je t’ai attendu une fois/.test(t.root.textContent), 'une fois'); t.end();
+});
+test('jeu : le réglage d’attente agit sans recommencer', () => {
+  const s = setup('adulte', { stage: 1 }); s.click('go');
+  s.click('pause'); document.querySelector('[data-pref="wait"]').click();
+  eq(s.store.data.input.wait, false); ok(document.querySelector('#p-resume'), 'Reprendre reste');
+  document.querySelector('#p-resume').click(); eq(s.last().resumed, 1); s.end();
+  const t = setup('adulte', { stage: 1 }); const n = t.views.length;
+  t.click('pause'); document.querySelector('[data-pref="wait"]').click(); document.querySelector('#p-close').click();
+  eq(t.views.length, n, 'entre deux essais, pas de remontage'); t.end();
+});

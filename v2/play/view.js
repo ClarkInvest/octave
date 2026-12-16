@@ -243,7 +243,7 @@ export function mountPlayView(el, opts) {
     slower() {
       if (factor <= FLOOR + 1e-9) return factor;
       factor = Math.max(FLOOR, Math.round((factor - 0.1) * 100) / 100);
-      if (running) start();
+      if (running || waiting) start();   /* 2.23 : pendant un gel aussi, l'essai repart plus lentement */
       return factor;
     },
     stop() {

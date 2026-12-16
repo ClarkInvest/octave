@@ -32,6 +32,24 @@ function wrongNote(tl, res, prev, kid) {
   return { kind: 'wrongNote', text, bar: n.bar };
 }
 
+/** 2.23 : les mesures où le morceau a attendu l'élève au moins `min` fois, triées. */
+export function stalledBars(res, min = 2) {
+  const count = new Map();
+  (res.stalls || []).forEach((s) => count.set(s.bar, (count.get(s.bar) || 0) + 1));
+  return [...count].filter(([, n]) => n >= min).map(([bar]) => bar).sort((a, b) => a - b);
+}
+
+/* 1 bis (2.23). le morceau a attendu l'élève : la mesure où il s'est perdu le plus souvent */
+function stalled(tl, res, kid) {
+  if (!res.stalls?.length) return null;
+  const count = new Map();
+  res.stalls.forEach((s) => count.set(s.bar, (count.get(s.bar) || 0) + 1));
+  const [bar] = [...count].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+  const text = kid ? 'Défi : la mesure ' + bar + ' t’a fait trébucher, on la refait !'
+    : 'Tu t’es perdu en mesure ' + bar + ' : reprends-la plus lentement, puis rejoue le morceau.';
+  return { kind: 'stalled', bar, slower: true, text };
+}
+
 /* 2. une tendance : en avance ou en retard */
 function tendency(tl, res, kid) {
   if (res.mode !== 'rythme') return null;
@@ -80,7 +98,7 @@ function praise(tl, res, kid) {
 
 /** @returns {{kind:string, text:string, bar:number|null, slower:boolean}} */
 export function analyse(tl, res, prev, { kid = false } = {}) {
-  const found = wrongNote(tl, res, prev, kid) || tendency(tl, res, kid) || shortNotes(tl, res, kid) || missed(tl, res, kid) || praise(tl, res, kid);
+  const found = wrongNote(tl, res, prev, kid) || stalled(tl, res, kid) || tendency(tl, res, kid) || shortNotes(tl, res, kid) || missed(tl, res, kid) || praise(tl, res, kid);
   const bar = found.bar ?? weakBars(tl, res)[0]?.bar ?? null;
   return { kind: found.kind, text: found.text, bar, slower: !!found.slower };
 }
