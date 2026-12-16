@@ -7,7 +7,7 @@ function show(extra = {}) {
   const log = [];
   const sheet = openPause({
     kid: false, playing: true, trial: { factor: 0.85, lights: 'all', names: true },
-    prefs: { lights: true, fall: true, metro: true }, helped: null,
+    prefs: { lights: true, fall: true, metro: true, wait: true }, helped: null,
     onResume: () => log.push(['resume']), onRestart: (t) => log.push(['restart', t]), onClose: (t) => log.push(['close', t]),
     onQuit: () => log.push(['quit']), onPref: (k, v) => log.push(['pref', k, v]), ...extra
   });
@@ -80,4 +80,14 @@ test('pause d’une leçon : pas de réglages de l’essai', () => {
 test('pause : toucher le fond reprend l’essai', () => {
   const s = show();
   s.el.click(); eq(s.log, [['resume']]); ok(s.gone());
+});
+
+/* 2.23 : « M’attendre si je me trompe » */
+test('pause : l’adulte règle l’attente sans recommencer', () => {
+  const s = show();
+  ok(/M’attendre si je me trompe/.test(s.q('[data-pref="wait"]').textContent), 'interrupteur');
+  s.click('[data-pref="wait"]'); eq(s.log.at(-1), ['pref', 'wait', false]);
+  ok(s.q('#p-resume'), 'Reprendre reste'); s.sheet.close();
+  const k = show({ kid: true }); ok(!k.q('[data-pref="wait"]'), 'pas pour l’enfant'); k.sheet.close();
+  const b = show({ prefs: { lights: true, fall: true, metro: true } }); ok(!b.q('[data-pref="wait"]'), 'absent sans prefs.wait'); b.sheet.close();
 });

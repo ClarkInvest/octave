@@ -40,8 +40,30 @@ export function createRhythmJudge(tl, { beatMs, src = 'midi', kid = false }) {
   let extras = 0;
   const open = (n) => !res[n.i].hit && res[n.i].grade !== 'miss';
   const nearest = (list, ms) => list.reduce((b, n) => (!b || Math.abs(ms - at(n)) < Math.abs(ms - at(b)) ? n : b), null);
+  /* 2.23 : les groupes de notes (même temps), dans l'ordre du temps */
+  const groups = [];
+  tl.notes.slice().sort((a, b) => a.t - b.t).forEach((n) => {
+    const g = groups.at(-1);
+    if (g && Math.abs(g[0].t - n.t) < 1e-6) g.push(n); else groups.push([n]);
+  });
 
   return {
+    /** 2.23 : groupes entièrement ratés de suite, après le temps `since`, jusqu'au premier groupe encore ouvert.
+     *  @returns {{ n:number, t:number, bar:number }} */
+    missRun(since = -Infinity) {
+      let n = 0, t = since, bar = 0;
+      for (const g of groups) {
+        if (g[0].t <= since + 1e-6) continue;
+        if (g.some(open)) break;
+        if (g.every((x) => res[x.i].grade === 'miss')) { n++; t = g[0].t; bar = g[0].bar; } else { n = 0; t = since; bar = 0; }
+      }
+      return { n, t, bar };
+    },
+    /** 2.23 : les notes encore ouvertes du premier groupe qui en a. */
+    upcoming() {
+      const g = groups.find((x) => x.some(open));
+      return g ? g.filter(open) : [];
+    },
     /** @returns {'hit'|'wrong'|'extra'} */
     press(midi, ms) {
       const cands = tl.notes.filter((n) => open(n) && Math.abs(ms - at(n)) <= near);

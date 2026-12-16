@@ -9,7 +9,7 @@ export default {
     rh: 'C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4',
     lh: 'C3:2 G3:2 C3:2 G3:2 E3:2 G3:2 C3:4 C3:2 G3:2 C3:2 G3:2 E3:2 G3:2 C3:4' },
   adulte: {
-    minutes: 10, stages: ['md', 'mg', 'attente', 'r85', 'r100'],
+    minutes: 10, stages: ['md', 'mg', 'attente', 'r70', 'r85', 'r100'],
     parts: [
       { kind: 'decouvrir', steps: [
         finger(48, 'Main gauche : petit doigt sur Do grave.', { say: 'La basse, c’est la partie la plus grave, le plus souvent à la main gauche. Ici, une blanche à gauche pour deux noires à droite. ' + POSTURE })

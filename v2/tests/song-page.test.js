@@ -20,14 +20,14 @@ function setup(kind = 'adulte', prep) {
 test('page du morceau : titre, Apprendre et Jouer', () => {
   const s = setup();
   ok(/Petit chant/.test(s.root.textContent) && /Traditionnel/.test(s.root.textContent), 'titre et auteur');
-  ok(/4 étapes/.test(s.root.querySelector('#learn').textContent), 'pas commencé : le nombre d’étapes');
+  ok(/5 étapes/.test(s.root.querySelector('#learn').textContent), 'pas commencé : le nombre d’étapes');
   s.click('learn'); s.click('play');
   eq(s.went, ['#apprendre-ST', '#jouer-ST']); s.end();
 });
 test('page du morceau : l’état d’Apprendre', () => {
   const a = setup('adulte', (st) => st.setSongProgress('ST', { stage: 2 }));
-  ok(/Étape 3 sur 4/.test(a.root.querySelector('#learn').textContent)); a.end();
-  const b = setup('adulte', (st) => { st.setSongProgress('ST', { stage: 4 }); st.recordSong('ST', { stars: 3, best: 0.97 }); });
+  ok(/Étape 3 sur 5/.test(a.root.querySelector('#learn').textContent)); a.end();
+  const b = setup('adulte', (st) => { st.setSongProgress('ST', { stage: 5 }); st.recordSong('ST', { stars: 3, best: 0.97 }); });
   ok(/Maîtrisé/.test(b.root.querySelector('#learn').textContent)); eq(b.root.querySelectorAll('.page-stars svg.on').length, 3); b.end();
   const c = setup('enfant', (st) => st.setSongProgress('ST', { stage: 2, passes: 2 }));
   ok(/Terminé/.test(c.root.querySelector('#learn').textContent), 'enfant : terminé'); c.end();

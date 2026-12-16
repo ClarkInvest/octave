@@ -1,5 +1,5 @@
 import { test, eq } from './harness.js';
-import { STAGES, stagesFor, validates, lessonDone } from '../lessons/stages.js';
+import { STAGES, stagesFor, validates, lessonDone, stallAllowed } from '../lessons/stages.js';
 
 const Lx = { adulte: { stages: ['attente', 'r85', 'r100'] }, enfant: { stages: ['attente', 'r85'], passes: 2 } };
 const L1 = { adulte: { stages: ['attente'] }, enfant: {} };
@@ -22,4 +22,13 @@ test('étapes : fin de leçon', () => {
   eq(lessonDone(Lx, 'adulte', { stage: 3, passes: 0 }), true);
   eq(lessonDone(Lx, 'enfant', { stage: 2, passes: 1 }), false);
   eq(lessonDone(Lx, 'enfant', { stage: 2, passes: 2 }), true);
+});
+
+/* 2.23 : étape à 70 % et gel permis */
+test('étapes : en rythme à 70 %', () => {
+  eq(STAGES.r70, { id: 'r70', label: 'en rythme, 70 %', mode: 'rythme', factor: 0.7, names: true, fingers: true });
+});
+test('étapes : le gel n’est permis qu’en rythme sous 100 %', () => {
+  ['r70', 'r85', 'first85'].forEach((id) => eq(stallAllowed(STAGES[id]), true, id));
+  ['attente', 'md', 'r100', 'lecture'].forEach((id) => eq(stallAllowed(STAGES[id]), false, id));
 });

@@ -124,3 +124,14 @@ test('progression : résumé et courbe des essais', () => {
   const m = mount(tools.progres, c, 'ST');
   eq(m.root.querySelectorAll('svg circle').length, 3); ok(/Ton record : 80 %/.test(m.root.textContent)); m.end();
 });
+
+/* 2.23 */
+test('morceau : un essai figé n’est pas enregistré, la boucle est proposée', () => {
+  const c = context(); c.store.setSongProgress('ST', { stage: 1 });
+  const m = mount(songPlay, c);
+  m.click('go'); window.Engine.screen.down(60); window.Engine.screen.up(60);
+  c.last().opts.onStall({ names: ['Mi'], notes: [], bar: 2 }); c.last().opts.onStallEnd();
+  c.last().finish({ ...res(0.6), stalls: [{ bar: 2 }, { bar: 2 }] });
+  eq(c.recordings.get(c.store.current().id, 'ST').last, null, 'pas enregistré');
+  m.click('loop'); eq(c.went.at(-1), '#boucle-ST'); m.end();
+});

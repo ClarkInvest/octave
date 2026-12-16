@@ -14,13 +14,14 @@ function rig(mode, extra = {}) {
   const el = document.createElement('div');
   el.style.cssText = 'position:absolute;left:-9999px;width:412px;height:700px';
   document.body.appendChild(el);
-  const out = { done: null, aborted: null, notes: [], cleared: 0, cancelled: 0, metro: 0 };
+  const out = { done: null, aborted: null, notes: [], cleared: 0, cancelled: 0, metro: 0, stall: null, ends: 0 };
   const lights = { show() {}, clear() { out.cleared++; } };
   const metronome = { start() { out.metro++; }, stop() {}, beatAt: () => ({ beat: 0, inBar: 1 }) };
   const v = mountPlayView(el, {
     tl: buildTimeline({ rh: 'C4 D4 E4:2', tempo: 60 }), mode, factor: 1, lights, metronome, doc,
     now: () => T, raf: (f) => { frames.set(++fid, f); return fid; }, caf: (id) => { out.cancelled++; frames.delete(id); },
-    hidden: () => hid, onDone: (r) => { out.done = r; }, onPause: (r) => { out.paused = r; }, onNote: (x) => out.notes.push(x), ...extra
+    hidden: () => hid, onDone: (r) => { out.done = r; }, onPause: (r) => { out.paused = r; }, onNote: (x) => out.notes.push(x),
+    onStall: (i) => { out.stall = i; }, onStallEnd: () => { out.ends++; }, ...extra
   });
   const at = (t) => { T = t; const fs = [...frames.values()]; frames.clear(); fs.forEach((f) => f()); };
   return { v, el, out, at, doc, setT: (t) => { T = t; }, hide: () => { hid = true; doc.dispatchEvent(new Event('visibilitychange')); },
@@ -182,4 +183,62 @@ test('vue : stop éteint tout', () => {
   const before = r.out.cleared; r.v.stop();
   ok(r.out.cleared > before, 'lumières éteintes'); ok(r.out.cancelled >= 1, 'image annulée');
   tap(60); eq(r.out.notes, [], 'plus d’écoute du clavier'); r.el.remove();
+});
+
+/* 2.23 : le morceau t'attend */
+const T4 = () => buildTimeline({ rh: 'C4 D4 E4 F4', tempo: 60 });
+test('vue : deux notes ratées de suite figent l’essai', () => {
+  const r = rig('rythme', { tl: T4(), waitOn: () => true });
+  r.v.start(); r.at(5400);                       /* Do et Ré ratés */
+  eq(r.v.paused(), true); eq(r.v.running(), false);
+  eq(r.out.stall.names, ['Mi']); eq(r.out.stall.bar, 1); r.end();
+});
+test('vue : la bonne note reprend au début de la mesure, les notes jugées restent jugées', () => {
+  const r = rig('rythme', { tl: T4(), waitOn: () => true });
+  r.v.start(); r.at(5400); tap(64);              /* Mi : reprise */
+  eq(r.out.ends, 1); eq(r.v.paused(), false); eq(r.v.running(), true); eq(r.v.beats(), -4); eq(r.out.metro, 2);
+  r.setT(11400); tap(64); r.setT(12400); tap(65); r.at(13500);   /* t0 = 9400 */
+  eq(r.out.done.notes.map((n) => n.grade), ['miss', 'miss', 'good', 'good']);
+  eq(r.out.done.stalls, [{ bar: 1 }]); ok(Math.abs(r.out.done.accuracy - 0.5) < 1e-9); r.end();
+});
+test('vue : pas de gel sans le réglage', () => {
+  const r = rig('rythme', { tl: T4(), waitOn: () => false });
+  r.v.start(); r.at(5400); eq(r.v.paused(), false); eq(r.out.stall, null); r.end();
+});
+test('vue : pas de gel en attente', () => {
+  const r = rig('attente', { tl: T4(), waitOn: () => true });
+  r.v.start(); r.at(5400); eq(r.v.paused(), false); eq(r.out.stall, null); r.end();
+});
+test('vue : fin de morceau sans note à venir, l’essai se termine', () => {
+  const r = rig('rythme', { tl: buildTimeline({ rh: 'C4 D4', tempo: 60 }), waitOn: () => true });
+  r.v.start(); r.at(7400);
+  eq(r.out.stall, null); ok(r.out.done, 'essai fini'); eq(r.out.done.stalls, []); r.end();
+});
+test('vue : « Reprendre » de la feuille Pause ferme le gel sans le relancer', () => {
+  const r = rig('rythme', { tl: T4(), waitOn: () => true });
+  r.v.start(); r.at(5400); r.v.resume();
+  eq(r.out.ends, 1); eq(r.v.paused(), false);
+  r.at(5400); eq(r.v.paused(), false, 'les mêmes ratés ne regèlent pas'); r.end();
+});
+test('vue : pendant le gel, une fausse note ou la moitié d’un accord ne reprend pas', () => {
+  const r = rig('rythme', { tl: buildTimeline({ rh: 'C4 D4 E4+G4 F4', tempo: 60 }), waitOn: () => true });
+  r.v.start(); r.at(5400);
+  eq(r.out.stall.names, ['Mi', 'Sol']);
+  tap(60); eq(r.v.paused(), true, 'fausse note'); tap(64); eq(r.v.paused(), true, 'accord incomplet');
+  tap(67); eq(r.v.paused(), false, 'accord complet'); r.end();
+});
+test('vue : arrêter la vue pendant le gel ne rappelle rien', () => {
+  const r = rig('rythme', { tl: T4(), waitOn: () => true });
+  r.v.start(); r.at(5400); r.v.stop(); tap(64);
+  eq(r.out.ends, 0); r.end();
+});
+test('vue : les touches attendues s’allument pendant le gel', () => {
+  const log = [];
+  const r = rig('rythme', { tl: T4(), waitOn: () => true, lights: { show(now) { log.push(now.slice()); }, clear() {} } });
+  r.v.start(); r.at(5400); eq(log.at(-1), [64]); r.end();
+});
+test('vue : « Plus lent » pendant le gel relance l’essai plus lentement', () => {
+  const r = rig('rythme', { tl: T4(), waitOn: () => true });
+  r.v.start(); r.at(5400); eq(r.v.slower(), 0.9);
+  eq(r.out.ends, 1); eq(r.v.running(), true); eq(r.v.paused(), false); r.end();
 });

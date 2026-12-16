@@ -323,6 +323,13 @@ etry oublie l'ancien Engine.midi.access (vide) pour que Chrome repose la questio
   - **Dessin** : `ui/avatar.js` (visage toujours humain, `avatarFigure(store, opts)`).
   - **Atelier** : route `#atelier` (`screens/atelier.js`, `ui/wardrobe-tiles.js`, `atelier.css`) ; un adulte est renvoyé à l'accueil.
   - **Où il apparaît** : pastille et scène de l'accueil, carte « Crée ton avatar » tant que `made` est faux, fête du résultat, en-tête du dojo (immobile, en miroir, face à Kaze), carte « Toi » de l'album, ligne « Mon avatar » de Moi. « Remettre à zéro » efface l'avatar. Rien ne bouge pendant un essai ; « Animations réduites » arrête tout.
+- **Le morceau t'attend (2.23).** Spec `docs/superpowers/specs/2026-12-16-octave2-attente-design.md`, plan `docs/superpowers/plans/2026-12-16-octave2-attente.md`. Axel décrochait quand l'appli continuait sans lui.
+  - **Gel** : en rythme, deux groupes de notes ratés de suite (un accord compte pour un) figent l'essai. Bandeau « Je t'attends : joue Mi » (`.tcard.stall`), touches attendues allumées (même si les lumières sont réduites), puis reprise au début de la mesure d'avant, avec le décompte, quand la bonne note (tout l'accord) est jouée. « Reprendre » de la Pause ferme aussi le gel ; « Plus lent » relance l'essai plus lentement. Les notes ratées restent ratées.
+  - **Juge** : `missRun(since)` et `upcoming()`. **Vue** : options `waitOn`, `onStall`, `onStallEnd` ; `res.stalls = [{ bar }]`.
+  - **Où** : étapes en rythme sous 100 % (`stallAllowed`), leçons et morceaux, adulte et enfant. Jamais à 100 % (`r100`, `lecture`), ni en retravail, au dojo, en boucle ou en jeu libre. Un essai figé n'est pas enregistré.
+  - **Réglage** `input.wait` (« M'attendre si je me trompe », feuille Pause, adulte, d'appareil comme `fall` et `metro`, sans migration). L'enfant est toujours attendu.
+  - **Bilan** : « Je t'ai attendu N fois », remarque du professeur (`stalledBars`, kind `stalled`), mesure faible, bouton « Travailler la mesure N » et, pour un morceau, lien « Travailler en boucle » (`#boucle-ID`).
+  - **Étape `r70`** (rythme à 70 %) : morceaux adulte `attente, r70, r85, first85, lecture` ; leçons L16 à L19 adulte `md, mg, attente, r70, r85, r100`. Sauvegarde **schéma 11** (`to11`) : chez l'adulte, les étapes déjà passées avancent d'un cran (morceaux `stage >= 2`, L16–L19 `stage >= 4`) ; personne ne recule.
 
 ## Points ouverts
 - À tester sur les vrais appareils : câble MIDI, duel, lié/détaché.

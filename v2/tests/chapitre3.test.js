@@ -26,7 +26,7 @@ test('chapitre 3 : Deux mains, Le festival, L14 à L19', () => {
 
 test('chapitre 3 : main droite, main gauche, puis les deux (L16 à L19)', () => chapterLessons(CHAPTERS[2]).forEach((l) => {
   const together = ['L16', 'L17', 'L18', 'L19'].includes(l.id);
-  eq(stagesFor(l, 'adulte').map((s) => s.id), together ? ['md', 'mg', 'attente', 'r85', 'r100'] : ['attente', 'r85', 'r100'], l.id + ' adulte');
+  eq(stagesFor(l, 'adulte').map((s) => s.id), together ? ['md', 'mg', 'attente', 'r70', 'r85', 'r100'] : ['attente', 'r85', 'r100'], l.id + ' adulte');
   eq(stagesFor(l, 'enfant').map((s) => s.id), together ? ['mg', 'attente', 'r85'] : ['attente', 'r85'], l.id + ' enfant');
   ok(l.song.rh && l.song.lh, l.id + ' : deux mains');
   if (together) {

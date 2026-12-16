@@ -73,3 +73,6 @@
 @keyframes key-pop { 40% { transform: translateY(-4px) scale(1.04); } }
 /* 2.20.1 : avec deux boutons (Écouter d'abord, Jouer), les liens passent ensemble sur la ligne du dessous */
 .play-foot:has(.btn ~ .btn) .link { flex: 1 0 40%; text-align: center; }
+
+/* 2.23 : le morceau attend la bonne note (essai figé seulement) */
+.tcard.stall { top: 22%; padding: 14px 16px; }

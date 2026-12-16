@@ -8,11 +8,13 @@ import { reportProblem } from './report.js';
 const MIN = 0.5, MAX = 1.2, STEP = 0.05;
 const pct = (x) => Math.round(x * 100) + ' %';
 const LIGHTS = [['all', 'Toutes'], ['first', 'Une par mesure'], ['none', 'Aucune']];
-const PREFS = [['lights', 'Lumières du Casio'], ['fall', 'Notes qui tombent'], ['metro', 'Métronome']];
+/* 2.23 : « M’attendre si je me trompe » (adulte, seulement si prefs.wait est fourni) ; il ne change pas l'essai */
+const PREFS = [['lights', 'Lumières du Casio'], ['fall', 'Notes qui tombent'], ['metro', 'Métronome'], ['wait', 'M’attendre si je me trompe']];
+const NOW = ['lights', 'wait']; /* réglages qui agissent tout de suite, sans recommencer */
 
 /**
  * @param {{ kid:boolean, playing:boolean, trial:{factor:number, lights:string, names:boolean}|null,
- *   prefs:{lights:boolean, fall:boolean, metro:boolean}, helped:((t)=>boolean)|null, quitLabel?:string,
+ *   prefs:{lights:boolean, fall:boolean, metro:boolean, wait?:boolean}, helped:((t)=>boolean)|null, quitLabel?:string,
  *   onResume():void, onRestart(t):void, onClose(t):void, onQuit():void, onPref(key, value):void }} o
  * @returns {{ el:HTMLElement, close():void }}
  */
@@ -40,7 +42,7 @@ export function openPause(o) {
   }
 
   function prefsPart() {
-    const list = o.kid ? PREFS.slice(0, 1) : PREFS;
+    const list = o.kid ? PREFS.slice(0, 1) : PREFS.filter(([k]) => k in prefs);
     return (o.kid ? '' : '<p class="p-title">Toujours</p>') + list.map(([k, label]) =>
       '<button class="p-toggle" data-pref="' + k + '" aria-pressed="' + !!prefs[k] + '"><span>' + esc(label) + '</span><i></i></button>').join('');
   }
@@ -87,7 +89,7 @@ export function openPause(o) {
       prefs[k] = !prefs[k];
       o.onPref(k, prefs[k]);
       /* les lumières du Casio se coupent tout de suite ; les notes qui tombent et le métronome changent l'essai */
-      if (k !== 'lights') changed = true;
+      if (!NOW.includes(k)) changed = true;
       draw();
     }
   });

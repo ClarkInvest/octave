@@ -1,10 +1,12 @@
 /* Les étapes du morceau : l'appli choisit le mode, la vitesse et les aides.
    Adulte : lent en attente, puis en rythme à 85 %, puis à 100 %.
+   2.23 : une étape en rythme à 70 % (r70) entre l'attente et 85 %, pour les morceaux et le chapitre 3.
    Les noms des notes restent affichés partout (2.13.1, demande d'Axel) : seules les lumières diminuent.
    Enfant : lent en attente, puis en rythme à 85 %, à réussir deux fois (le boss). */
 
 export const STAGES = {
   attente: { id: 'attente', label: 'lent, en attente', mode: 'attente', factor: 0.7, names: true, fingers: true },
+  r70: { id: 'r70', label: 'en rythme, 70 %', mode: 'rythme', factor: 0.7, names: true, fingers: true },
   r85: { id: 'r85', label: 'en rythme, 85 %', mode: 'rythme', factor: 0.85, names: true, fingers: true },
   r100: { id: 'r100', label: 'en rythme, 100 %', mode: 'rythme', factor: 1, names: true, fingers: false },
   /* onglet Morceaux : les lumières s'éteignent petit à petit (Casio et clavier à l'écran) */
@@ -21,8 +23,10 @@ const LIGHTS = { none: 0, first: 1, all: 2 };
 export function helped(stage, { lights = 'all', names = false } = {}) {
   return LIGHTS[lights] > LIGHTS[stage.lights || 'all'] || (!!names && !stage.names);
 }
+/** 2.23 : le morceau peut attendre l'élève (gel après deux ratés) en rythme, sous 100 %. */
+export const stallAllowed = (stage) => stage.mode === 'rythme' && stage.factor < 1;
 const DEFAULT = { adulte: ['attente', 'r85', 'r100'], enfant: ['attente', 'r85'] };
-const SONG = { adulte: ['attente', 'r85', 'first85', 'lecture'], enfant: ['attente', 'r85'] };
+const SONG = { adulte: ['attente', 'r70', 'r85', 'first85', 'lecture'], enfant: ['attente', 'r85'] };
 
 export function stagesFor(lesson, kind) {
   return (lesson[kind]?.stages || DEFAULT[kind]).map((id) => STAGES[id]);

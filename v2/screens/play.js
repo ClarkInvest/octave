@@ -6,8 +6,8 @@ import { lessonById as lookup } from '../lessons/index.js';
 import { buildTimeline, slice, beatMs } from '../play/timeline.js';
 import { mountPlayView } from '../play/view.js';
 import { createLights } from '../ui/lights.js';
-import { analyse, weakBars, drillSteps } from '../teacher.js';
-import { STAGES, stagesFor, validates, helped as moreHelp } from '../lessons/stages.js';
+import { analyse, weakBars, drillSteps, stalledBars } from '../teacher.js';
+import { STAGES, stagesFor, validates, stallAllowed, helped as moreHelp } from '../lessons/stages.js';
 import { openPause } from '../ui/pause.js';
 import { starsFor } from '../lessons/score.js';
 import { streakBadge } from '../ui/kid.js';
@@ -100,17 +100,27 @@ export function renderPiece(root, ctx, piece) {
   }
 
   function mountView() {
-    S.view?.stop();
+    S.view?.stop(); unstall();
     const st = stage(), d = S.drill, a = aids();
     const seg = d ? slice(base(), d.step.from, d.step.to) : cur();
     S.view = mount(host, {
       tl: seg, span: tl, mode: st.mode, tempo: tl.tempo, factor: d ? d.step.factor : S.factor, names: a.names, fingers: st.fingers, kid,
       lightsMode: a.lights, fall: st.fall !== false && input().fall !== false, metroOn: () => input().metro !== false,
       src: () => ctx.input?.source?.() || 'ecran', latency: (x) => ctx.store.latency?.(x) || 0, kid, lightsOn: () => input().lights !== false,
-      onDone: (res) => (S.drill ? afterDrill(res) : card(res)), onPause: () => showPause(true), onNote
+      onDone: (res) => (S.drill ? afterDrill(res) : card(res)), onPause: () => showPause(true), onNote,
+      /* 2.23 : le morceau attend l'élève (en rythme sous 100 %, hors retravail ; l'enfant toujours) */
+      waitOn: () => stallAllowed(stage()) && !S.drill && (kid || input().wait !== false), onStall, onStallEnd: unstall
     });
     header();
   }
+
+  /* 2.23 : l'essai est figé sur la note attendue ; il n'est pas enregistré */
+  function onStall({ names }) {
+    S.rec?.stop(); S.rec = null;
+    unstall();
+    host.insertAdjacentHTML('beforeend', '<div class="tcard stall" role="status"><p class="remark">Je t’attends : joue ' + esc(names.join(' + ')) + '</p></div>');
+  }
+  function unstall() { host.querySelectorAll('.tcard.stall').forEach((c) => c.remove()); }
 
   /* la feuille « Pause » (essai figé) ou « Réglages » (entre deux essais) */
   function showPause(playing) {
@@ -128,7 +138,7 @@ export function renderPiece(root, ctx, piece) {
     openPause({
       kid, playing: !!on, quitLabel: 'Quitter',
       trial: S.drill ? null : { factor: S.factor, ...a },
-      prefs: { lights: input().lights !== false, fall: input().fall !== false, metro: input().metro !== false },
+      prefs: { lights: input().lights !== false, fall: input().fall !== false, metro: input().metro !== false, ...(kid ? {} : { wait: input().wait !== false }) },
       helped: bonus || S.drill ? null : (t) => moreHelp(st, t),
       onResume: () => S.view.resume(),
       onRestart: (t) => { apply(t); mountView(); play(); },
@@ -137,7 +147,7 @@ export function renderPiece(root, ctx, piece) {
       onPref: (k, val) => {
         store.setInput({ [k]: val });
         if (k === 'lights' && !val) try { window.Engine?.midi?.allOff(); } catch (e) { /* câble débranché */ }
-        if (k !== 'lights') redo = true;
+        if (k !== 'lights' && k !== 'wait') redo = true;
       }
     });
   }
@@ -221,12 +231,18 @@ export function renderPiece(root, ctx, piece) {
     const recorded = !!(notes?.length && res.mode === 'rythme');
     if (recorded) piece.tools.record({ acc: res.accuracy, at: Date.now(), f: S.factor, tempo: tl.tempo, notes });
     if (!bonus) {
-      weakBars(seg, res).forEach((w) => store.addWeak({ lesson: piece.weakKey, bar: w.bar, misses: w.misses }));
+      const weak = weakBars(seg, res);
+      weak.forEach((w) => store.addWeak({ lesson: piece.weakKey, bar: w.bar, misses: w.misses }));
+      /* 2.23 : une mesure où le morceau a attendu deux fois est une mesure faible */
+      stalledBars(res).forEach((bar) => store.addWeak({ lesson: piece.weakKey, bar,
+        misses: Math.max(weak.find((w) => w.bar === bar)?.misses || 0, 2 * res.stalls.filter((s) => s.bar === bar).length) }));
       piece.onTry(res.accuracy, S.idx, S.factor);
     }
     S.fails = r.validated ? 0 : S.fails + 1;
-    const extra = r.helped ? '<p class="muted">Essai d’entraînement : tu avais ajouté des aides.</p>'
-      : r.slowed && r.stars >= 2 ? '<p class="muted">Réussi à ' + pct(S.factor) + ' du tempo. Prochain essai un peu plus vite.</p>' : '';
+    const n = res.stalls?.length || 0;
+    const extra = (r.helped ? '<p class="muted">Essai d’entraînement : tu avais ajouté des aides.</p>'
+      : r.slowed && r.stars >= 2 ? '<p class="muted">Réussi à ' + pct(S.factor) + ' du tempo. Prochain essai un peu plus vite.</p>' : '') +
+      (n ? '<p class="muted">Je t’ai attendu ' + (n === 1 ? 'une fois' : n + ' fois') + '.</p>' : '');
     /* duel : Kaze à côté du bilan (en dessous, la carte déborderait sur le clavier du téléphone) */
     const duel = isDuel();
     const boss = duel ? '<p class="muted">' + (!r.validated ? 'Pas encore…' : r.done ? KAZE + ' s’incline. Bravo !' : 'Touché ! Encore une manche.') + '</p>'
@@ -242,6 +258,10 @@ export function renderPiece(root, ctx, piece) {
     if (r.coins) store.addCoins(r.coins);
     if (r.done) return finish(r.stars, res.accuracy);
     cardButtons(r, t);
+    if (piece.tools && stalledBars(res).length) {
+      foot.insertAdjacentHTML('beforeend', '<button class="link" id="loop">Travailler en boucle</button>');
+      foot.querySelector('#loop').addEventListener('click', () => ctx.go('#boucle-' + id));
+    }
     if (recorded) {
       foot.insertAdjacentHTML('beforeend', '<button class="link" id="replay">Réécouter mon essai</button>');
       foot.querySelector('#replay').addEventListener('click', piece.tools.replay);

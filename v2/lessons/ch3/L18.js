@@ -11,7 +11,7 @@ export default {
     rh: RH + ' C4:0.5 D4:0.5 E4:0.5 F4:0.5 G4:2 G4:0.5 F4:0.5 E4:0.5 D4:0.5 C4:2 ' + RH + ' E4:0.5 F4:0.5 G4:0.5 E4:0.5 D4:2 C4:4',
     lh: 'C3:2 G3:2 C3:2 G3:2 C3:2 G3:2 G3:2 C3:2 C3:2 G3:2 C3:2 G3:2 G3:4 C3:4' },
   adulte: {
-    minutes: 10, stages: ['md', 'mg', 'attente', 'r85', 'r100'],
+    minutes: 10, stages: ['md', 'mg', 'attente', 'r70', 'r85', 'r100'],
     parts: [
       { kind: 'decouvrir', steps: [
         finger(60, 'Main droite : pouce sur le Do du milieu.', { say: 'Une croche dure un demi-temps : deux croches tiennent dans une noire. On dit « ti-ti » pour deux croches, « ta » pour une noire. ' + POSTURE })

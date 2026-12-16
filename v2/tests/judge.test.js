@@ -67,3 +67,34 @@ test('juge attente : accord = toutes les notes du groupe', () => {
   eq(w.expected().length, 2); eq(w.press(64), 'ok'); eq(w.expected().map((n) => n.m), [60]); eq(w.press(64), 'ignored');
 });
 test('étoiles par précision', () => { eq(starsFor(0.79), 1); eq(starsFor(0.8), 2); eq(starsFor(0.95), 3); });
+
+/* 2.23 : le morceau t'attend */
+const tl5 = () => buildTimeline({ rh: 'C4 D4 E4 F4 G4:2', tempo: 60 });
+test('juge : deux notes ratées de suite', () => {
+  const j = createRhythmJudge(tl5(), { beatMs: 1000 });
+  j.press(60, 0); j.close(1400);
+  eq(j.missRun(), { n: 1, t: 1, bar: 1 }); j.close(2400);
+  eq(j.missRun(), { n: 2, t: 2, bar: 1 });
+  eq(j.upcoming().map((n) => n.m), [65]);
+});
+test('juge : une réussite entre deux ratés remet le compteur à zéro', () => {
+  const j = createRhythmJudge(tl5(), { beatMs: 1000 });
+  j.press(60, 0); j.close(1400); j.press(64, 2000); j.close(3400);
+  eq(j.missRun().n, 1);
+});
+test('juge : missRun ne compte que ce qui suit « since »', () => {
+  const j = createRhythmJudge(tl5(), { beatMs: 1000 });
+  j.close(2400);                                  /* Do, Ré, Mi ratés */
+  eq(j.missRun().n, 3); eq(j.missRun(1).n, 1);    /* après le temps 1 : seul Mi */
+  eq(j.missRun(2), { n: 0, t: 2, bar: 0 });
+});
+test('juge : un accord raté d’un coup compte pour un seul groupe', () => {
+  const j = createRhythmJudge(buildTimeline({ rh: 'C4+E4+G4 D4 E4:2', tempo: 60 }), { beatMs: 1000 });
+  j.close(400);
+  eq(j.missRun().n, 1); eq(j.upcoming().map((n) => n.m), [62]);
+});
+test('juge : plus de note à venir à la fin', () => {
+  const j = createRhythmJudge(buildTimeline({ rh: 'C4 D4', tempo: 60 }), { beatMs: 1000 });
+  j.close(2400);
+  eq(j.missRun().n, 2); eq(j.upcoming(), []);
+});

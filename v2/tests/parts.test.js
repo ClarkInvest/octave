@@ -19,7 +19,7 @@ const ids = (plan) => plan.stages.map((s) => (s.part ? s.group + ':' + s.id + ':
 test('plan adulte : chaque partie lente puis à 85 %, les enchaînements, puis le morceau entier sans l’attente', () => {
   const plan = learnPlan(song(12), 'adulte');
   eq(ids(plan), ['p1:attente:1-4', 'p1:r85:1-4', 'p2:attente:5-8', 'p2:r85:5-8', 'p2:r85:1-8',
-    'p3:attente:9-12', 'p3:r85:9-12', 'r85', 'first85', 'lecture']);
+    'p3:attente:9-12', 'p3:r85:9-12', 'r70', 'r85', 'first85', 'lecture']);
   eq([plan.count, plan.steps.length, plan.skip], [3, 7, 1]);
   eq(plan.stages[0].label, 'Partie 1 sur 3 · lent, en attente');
   eq(plan.stages[4].label, 'Parties 1 à 2 · en rythme, 85 %');
@@ -30,7 +30,7 @@ test('plan enfant : chaque partie lente, puis attente et Kaze', () => {
   eq(learnPlan(song(12), 'enfant').skip, 0);
 });
 test('plan : un morceau court garde les étapes d’avant', () => {
-  eq(ids(learnPlan(song(4), 'adulte')), ['attente', 'r85', 'first85', 'lecture']);
+  eq(ids(learnPlan(song(4), 'adulte')), ['attente', 'r70', 'r85', 'first85', 'lecture']);
   eq(ids(learnPlan(song(4), 'enfant')), ['attente', 'r85']);
 });
 test('plan : indice de l’écran ↔ sauvegarde', () => {

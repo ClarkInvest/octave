@@ -22,7 +22,7 @@ test('catalogue : conseil de niveau, jamais de verrou', () => {
   eq(advice({ level: 3 }), 'Conseillé après le chapitre 2');
 });
 test('étapes d’un morceau : les lumières s’éteignent, les notes tombent toujours', () => {
-  eq(songStagesFor('adulte').map((s) => s.id), ['attente', 'r85', 'first85', 'lecture']);
+  eq(songStagesFor('adulte').map((s) => s.id), ['attente', 'r70', 'r85', 'first85', 'lecture']);
   eq(songStagesFor('enfant').map((s) => s.id), ['attente', 'r85']);
   const f = STAGES.first85, l = STAGES.lecture;
   eq([f.mode, f.factor, f.lights, f.fingers], ['rythme', 0.85, 'first', false]);

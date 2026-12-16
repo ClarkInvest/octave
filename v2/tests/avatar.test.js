@@ -8,7 +8,7 @@ import { figure, unknownParts } from '../ui/rig.js';
 import { avatarFigure, avatarHead } from '../ui/avatar.js';
 
 /* 2.22 : l'avatar de Léonard (schéma 10) */
-const DEF_INPUT = { source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true, latency: {} };
+const DEF_INPUT = { source: 'auto', channel: 1, leftChannel: 1, lights: true, volume: 0.6, mic: false, out: '', lightSound: false, fall: true, metro: true, latency: {}, wait: true };
 const COLLECT = { owned: { boule: 1, kaze: 1, hurlo: 5 }, seen: ['boule', 'kaze'], companion: null, accent: 'magenta' };
 const V9 = () => ({ schema: 9, current: 'k', input: DEF_INPUT, profiles: {
   k: { id: 'k', name: 'Léonard', kind: 'enfant', voice: true, coins: 37, weak: [], lessons: { L1: { stars: 2, best: 0.9, at: 1, stage: 3, passes: 0, part: 0 } }, songs: {}, mine: ['lune'], collect: { ...COLLECT } },
@@ -19,7 +19,7 @@ const kid = () => { const st = createStore(fakeStorage()); st.addProfile('Léona
 test('avatar : schéma 9 → 10', () => {
   const s = fakeStorage(); s.setItem(KEY, JSON.stringify(V9()));
   const st = createStore(s);
-  eq(st.notice, null); eq(st.data.schema, 10);
+  eq(st.notice, null); eq(st.data.schema, 11);
   eq(st.data.profiles.k.avatar, freshAvatar()); eq(st.data.profiles.a.avatar, freshAvatar());
   eq(st.current().coins, 37); eq(st.lesson('L1').stars, 2); eq(st.current().collect.owned.hurlo, 5);
 });
@@ -34,12 +34,12 @@ test('avatar : migrate idempotent', () => {
   const e = V9(); e.profiles.k.avatar = { ...freshAvatar(), hair: 'pics', made: true };
   const m = migrate(e);
   eq(m.profiles.k.avatar, { ...freshAvatar(), hair: 'pics', made: true });
-  eq(m.schema, 10);
+  eq(m.schema, 11);
 });
 test('avatar : sauvegarde de schéma 2 jusqu’au 10', () => {
   const s = fakeStorage(); s.setItem(KEY, JSON.stringify(V2));
   const st = createStore(s);
-  eq(st.notice, null); eq(st.data.schema, 10);
+  eq(st.notice, null); eq(st.data.schema, 11);
   eq(st.avatar(), freshAvatar());
 });
 test('avatar : setAvatar', () => {
